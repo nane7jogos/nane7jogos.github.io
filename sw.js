@@ -1,5 +1,5 @@
-const C="qgd-v21",A=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable-512.png","privacidade.html"];
+const C="qgd-v22",A=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable-512.png","privacidade.html"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(A.map(u=>c.add(u).catch(()=>{})))));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET"||new URL(r.url).origin!==location.origin)return;{const pa=new URL(r.url).pathname.toLowerCase();if(pa.startsWith("/setecraft")||pa.startsWith("/parkour"))return;}
+self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET"||new URL(r.url).origin!==location.origin)return;{const pa=new URL(r.url).pathname;if(!/^\/[^\/]*$/.test(pa))return;}
 e.respondWith(fetch(r).then(res=>{if(res&&res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res}).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||caches.match("index.html"))))});
