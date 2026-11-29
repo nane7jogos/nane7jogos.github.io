@@ -40,3 +40,6 @@ As páginas que deslizam (Online, Loja, Configurações) ficam em `PÁGINAS: des
 
 ## Rodada 2
 Procure `NOVA RODADA (RODADA 2)` no `index.html`. Quem zera as 56 fases vê o botão "Nova rodada": volta para a fase 1 trancada, mantém tudo que ganhou, robô +10% (`smart+.1` em `start()`), Quickpay em dobro (`COIN_T*2` em `end()`) e libera avatares exclusivos (lista `EXC`), que só entram nas caixas depois de terminar a 1ª rodada.
+
+## Atualização automática e backup
+No fim do `index.html` (perto de `serviceWorker.register`): o app procura versão nova ao abrir, a cada 10 min e ao voltar para ele, e recarrega sozinho (só fora de partida). O progresso fica em `localStorage` (chaves `qgd-`), preservado nas atualizações. Em Configurações há "Backup do progresso" (copiar/restaurar código).

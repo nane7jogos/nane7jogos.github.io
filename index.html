@@ -342,6 +342,7 @@ html,body{touch-action:pan-y}
 </section>
 </main>
 <div id="settings"><div class="setwrap"><div class="sethead"><button class="lang" id="setback" aria-label="Voltar">←</button><h2 id="settitle"></h2></div>
+<div class="setsec"><div class="lbl2" id="bkLbl"></div><div class="row" style="flex-wrap:wrap"><button class="lang" id="bkCopy"></button><button class="lang" id="bkRest"></button></div><div class="sub" id="bkMsg" style="font-size:13px;min-height:1em"></div></div>
 <div class="setsec"><div class="lbl2" id="themeLbl"></div><div class="row"><button class="lang" id="th-auto"></button><button class="lang" id="th-light"></button><button class="lang" id="th-dark"></button></div></div>
 <div class="setsec"><div class="lbl2" id="langLbl"></div><div class="row"><button class="lang" id="l-pt">🇧🇷 PT</button><button class="lang" id="l-en">🇺🇸 EN</button><button class="lang" id="l-es">🇪🇸 ES</button></div></div></div></div>
 <div id="shop"><div class="setwrap"><div class="sethead"><button class="lang" id="shopback" aria-label="Voltar">←</button><h2 id="shoptitle"></h2></div>
@@ -1175,6 +1176,21 @@ document.addEventListener("visibilitychange",()=>{if(!Mu.on||!Mu.ctx)return;if(d
 muUi();show(1);
 start();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+(function(){
+const T={pt:["💾 Backup do progresso","📋 Copiar código","📥 Restaurar","Código copiado! Guarde em um lugar seguro (ex.: suas notas ou WhatsApp).","Cole aqui o código de backup:","Progresso restaurado! 🎉","Código inválido."],en:["💾 Progress backup","📋 Copy code","📥 Restore","Code copied! Keep it somewhere safe.","Paste your backup code here:","Progress restored! 🎉","Invalid code."],es:["💾 Copia del progreso","📋 Copiar código","📥 Restaurar","¡Código copiado! Guárdalo en un lugar seguro.","Pega aquí tu código de copia:","¡Progreso restaurado! 🎉","Código inválido."]};
+const tx=i=>(T[lang]||T.en)[i],keys=()=>{const k=[];try{for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(n&&n.startsWith("qgd-"))k.push(n)}}catch(e){}return k};
+const lab=()=>{const a=$("bkLbl");if(!a)return;a.textContent=tx(0);$("bkCopy").textContent=tx(1);$("bkRest").textContent=tx(2)};
+const _st=stTxt;stTxt=function(){_st();lab()};lab();
+$("bkCopy").onclick=async()=>{const o={};keys().forEach(k=>o[k]=localStorage.getItem(k));const code="QD1:"+btoa(unescape(encodeURIComponent(JSON.stringify(o))));let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch(e){}if(!ok){prompt(tx(3),code)}$("bkMsg").textContent=tx(3)};
+$("bkRest").onclick=()=>{const c=prompt(tx(4),"");if(!c)return;try{if(!c.trim().startsWith("QD1:"))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(c.trim().slice(4)))));Object.keys(o).forEach(k=>{if(k.startsWith("qgd-")&&typeof o[k]==="string")localStorage.setItem(k,o[k])});$("bkMsg").textContent=tx(5);setTimeout(()=>location.reload(),900)}catch(e){$("bkMsg").textContent=tx(6)}};
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+})();
+(function(){if(!('serviceWorker' in navigator))return;let had=!!navigator.serviceWorker.controller,pend=false;
+const go=()=>{if(typeof inGame!=="undefined"&&inGame&&!over){pend=true;return}location.reload()};
+navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had){had=true;return}go()});
+setInterval(()=>{if(pend&&!(inGame&&!over))location.reload()},4000);
+navigator.serviceWorker.getRegistration().then(r=>{if(!r)return;const up=()=>{try{r.update()}catch(e){}};up();setInterval(up,600000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)up()})}).catch(()=>{})})();
+
 </script>
 </body>
 </html>
