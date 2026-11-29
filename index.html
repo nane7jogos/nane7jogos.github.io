@@ -342,6 +342,7 @@ html,body{touch-action:pan-y}
 </section>
 </main>
 <div id="settings"><div class="setwrap"><div class="sethead"><button class="lang" id="setback" aria-label="Voltar">←</button><h2 id="settitle"></h2></div>
+<div class="setsec" id="clSec"><div class="lbl2" id="clLbl"></div><div class="row" style="flex-wrap:wrap"><button class="lang" id="clOn"></button><button class="lang" id="clUse"></button></div><div class="sub" id="clMsg" style="font-size:13px;min-height:1em;word-break:break-all"></div></div>
 <div class="setsec"><div class="lbl2" id="bkLbl"></div><div class="row" style="flex-wrap:wrap"><button class="lang" id="bkCopy"></button><button class="lang" id="bkRest"></button></div><div class="sub" id="bkMsg" style="font-size:13px;min-height:1em"></div></div>
 <div class="setsec"><div class="lbl2" id="themeLbl"></div><div class="row"><button class="lang" id="th-auto"></button><button class="lang" id="th-light"></button><button class="lang" id="th-dark"></button></div></div>
 <div class="setsec"><div class="lbl2" id="langLbl"></div><div class="row"><button class="lang" id="l-pt">🇧🇷 PT</button><button class="lang" id="l-en">🇺🇸 EN</button><button class="lang" id="l-es">🇪🇸 ES</button></div></div></div></div>
@@ -1184,6 +1185,18 @@ const _st=stTxt;stTxt=function(){_st();lab()};lab();
 $("bkCopy").onclick=async()=>{const o={};keys().forEach(k=>o[k]=localStorage.getItem(k));const code="QD1:"+btoa(unescape(encodeURIComponent(JSON.stringify(o))));let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch(e){}if(!ok){prompt(tx(3),code)}$("bkMsg").textContent=tx(3)};
 $("bkRest").onclick=()=>{const c=prompt(tx(4),"");if(!c)return;try{if(!c.trim().startsWith("QD1:"))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(c.trim().slice(4)))));Object.keys(o).forEach(k=>{if(k.startsWith("qgd-")&&typeof o[k]==="string")localStorage.setItem(k,o[k])});$("bkMsg").textContent=tx(5);setTimeout(()=>location.reload(),900)}catch(e){$("bkMsg").textContent=tx(6)}};
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+})();
+(function(){if(typeof NET_URL==="undefined"||!NET_URL){const e=$("clSec");if(e)e.style.display="none";return}
+const T={pt:["☁️ Salvamento automático","☁️ Ligar salvamento","📋 Copiar meu código","📥 Usar outro código","Seu código (guarde-o!): ","Cole o código de salvamento:","Progresso recuperado! 🎉","Código não encontrado.","Salvo às ","Sem conexão. Tentarei de novo.","Falta liberar 'saves' nas regras do Firebase."],en:["☁️ Auto-save","☁️ Turn on auto-save","📋 Copy my code","📥 Use another code","Your code (keep it!): ","Paste the save code:","Progress recovered! 🎉","Code not found.","Saved at ","No connection. Will retry.","'saves' is not allowed in the Firebase rules."],es:["☁️ Guardado automático","☁️ Activar guardado","📋 Copiar mi código","📥 Usar otro código","Tu código (¡guárdalo!): ","Pega el código de guardado:","¡Progreso recuperado! 🎉","Código no encontrado.","Guardado a las ","Sin conexión. Reintentaré.","Falta permitir 'saves' en las reglas de Firebase."]};
+const tx=i=>(T[lang]||T.en)[i],U=NET_URL.replace(/\/+$/,"")+"/saves/";let code="",last="",msg="";try{code=localStorage.getItem("qgd-cloud")||""}catch(e){}
+const snap=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(n&&n.startsWith("qgd-")&&n!=="qgd-cloud")o[n]=localStorage.getItem(n)}}catch(e){}return JSON.stringify(o)};
+const ui=()=>{const l=$("clLbl");if(!l)return;l.textContent=tx(0);$("clOn").textContent=code?tx(2):tx(1);$("clUse").textContent=tx(3);$("clMsg").textContent=(code?tx(4)+code+"  ":"")+msg};
+const _s=stTxt;stTxt=function(){_s();ui()};
+async function push(){if(!code)return;const d=snap();if(d===last)return;try{const r=await fetch(U+code+".json",{method:"PUT",body:JSON.stringify(d)});if(r.ok){last=d;const n=new Date();msg=tx(8)+n.getHours()+":"+String(n.getMinutes()).padStart(2,"0")}else msg=tx(10)}catch(e){msg=tx(9)}ui()}
+const gen=()=>{const a="ABCDEFGHJKMNPQRSTUVWXYZ23456789",b=new Uint8Array(12);crypto.getRandomValues(b);let o="QD";for(let i=0;i<12;i++){if(i%4===0)o+="-";o+=a[b[i]%a.length]}return o};
+$("clOn").onclick=async()=>{if(!code){code=gen();try{localStorage.setItem("qgd-cloud",code)}catch(e){}last="";await push()}else{try{await navigator.clipboard.writeText(code);msg="✔"}catch(e){prompt(tx(4),code)}}ui()};
+$("clUse").onclick=async()=>{const c=(prompt(tx(5),"")||"").trim().toUpperCase();if(!/^QD-[A-Z0-9-]{8,30}$/.test(c))return;try{const r=await fetch(U+c+".json");const v=r.ok?await r.json():null;if(!v){msg=tx(7);ui();return}const o=JSON.parse(v);Object.keys(o).forEach(k=>{if(k.startsWith("qgd-")&&k!=="qgd-cloud"&&typeof o[k]==="string")localStorage.setItem(k,o[k])});localStorage.setItem("qgd-cloud",c);msg=tx(6);ui();setTimeout(()=>location.reload(),900)}catch(e){msg=tx(9);ui()}};
+setInterval(push,15000);document.addEventListener("visibilitychange",()=>{if(document.hidden)push()});setTimeout(push,4000);ui();
 })();
 (function(){if(!('serviceWorker' in navigator))return;let had=!!navigator.serviceWorker.controller,pend=false;
 const go=()=>{if(typeof inGame!=="undefined"&&inGame&&!over){pend=true;return}location.reload()};

@@ -21,7 +21,7 @@ PARA A PLAY STORE
 
 MODO ONLINE FORA DO CLAUDE (opcional)
 - Precisa de um banco gratis no Firebase. No index.html, ache a linha  const NET_URL="";  e coloque o endereco do banco.
-- Regras do banco: { "rules": { "rooms": { "$room": { ".read": true, ".write": true } } } }
+- Regras do banco: { "rules": { "rooms": { "$room": { ".read": true, ".write": true } }, "saves": { "$code": { ".read": true, ".write": true } } } }
 - Sem isso o botao Online fica oculto; contra o robo, no mesmo aparelho e a campanha funcionam normalmente (ate offline).
 
 COMO ACRESCENTAR NOVAS FASES (atualizacao futura)

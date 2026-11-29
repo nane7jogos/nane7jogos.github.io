@@ -43,3 +43,6 @@ Procure `NOVA RODADA (RODADA 2)` no `index.html`. Quem zera as 56 fases vê o bo
 
 ## Atualização automática e backup
 No fim do `index.html` (perto de `serviceWorker.register`): o app procura versão nova ao abrir, a cada 10 min e ao voltar para ele, e recarrega sozinho (só fora de partida). O progresso fica em `localStorage` (chaves `qgd-`), preservado nas atualizações. Em Configurações há "Backup do progresso" (copiar/restaurar código).
+
+## Salvamento na nuvem
+Em Configurações, "Salvamento automático": gera um código secreto (QD-XXXX-XXXX-XXXX) e envia o progresso ao Firebase em `/saves/<código>` a cada mudança (verifica a cada 15 s). Precisa da regra `saves` no Firebase (veja LEIA-ME.txt).
