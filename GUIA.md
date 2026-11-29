@@ -37,3 +37,6 @@ Para publicar, use https://www.pwabuilder.com com o endereço https://quickgamed
 ## Online (2, 3 ou 4 jogadores) e páginas
 Procure `ONLINE PARA 4 JOGADORES` no `index.html`. A regra de cada rodada fica em `function g4resolve` (cartas iguais se anulam, 1 vence 10, Dobro/Inverter/Escudo) e os textos em `const L4`. Quem vence leva 3 Quickpay (procure `coins+=3` em `function g4end`). As salas são separadas por tamanho (`qgd2-`, `qgd3-`, `qgd4-` + código).
 As páginas que deslizam (Online, Loja, Configurações) ficam em `PÁGINAS: deslizar`. O jogo abre offline (Evento, Robô e Mesmo aparelho) graças ao `sw.js`.
+
+## Rodada 2
+Procure `NOVA RODADA (RODADA 2)` no `index.html`. Quem zera as 56 fases vê o botão "Nova rodada": volta para a fase 1 trancada, mantém tudo que ganhou, robô +10% (`smart+.1` em `start()`), Quickpay em dobro (`COIN_T*2` em `end()`) e libera avatares exclusivos (lista `EXC`), que só entram nas caixas depois de terminar a 1ª rodada.
