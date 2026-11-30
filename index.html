@@ -1197,6 +1197,14 @@ const _s=stTxt;stTxt=function(){_s();ui()};
 $("pf1").onclick=()=>sw("1");$("pf2").onclick=()=>sw("2");
 $("pfUnl").onclick=()=>{if(cur!=="2")return;try{localStorage.setItem("qgd-cl",String(LV.length));localStorage.setItem("qgd-done","1");localStorage.setItem("qgd-cm",String(LV.length))}catch(e){}location.reload()};
 $("pfCoin").onclick=()=>{if(cur!=="2")return;try{localStorage.setItem("qgd-coins",String((parseInt(localStorage.getItem("qgd-coins")||"0")||0)+100))}catch(e){}location.reload()};
+const X=[["➕ Abrir 1 fase","➕ Open 1 level","➕ Abrir 1 fase",()=>{const n=Math.min(LV.length,cleared+1);return{"qgd-cl":String(n)}}],
+["➖ Fechar 1 fase","➖ Lock 1 level","➖ Cerrar 1 fase",()=>({"qgd-cl":String(Math.max(0,cleared-1))})],
+["🔒 Fechar todas as fases","🔒 Lock all levels","🔒 Cerrar todas las fases",()=>({"qgd-cl":"0"})],
+["🛍️ Liberar tudo da loja","🛍️ Unlock all shop items","🛍️ Liberar toda la tienda",()=>({"qgd-ua":JSON.stringify(["👧","👦"].concat(AV_POOL,EXC)),"qgd-uc":JSON.stringify(["gray"].concat(COL_POOL)),"qgd-unc":JSON.stringify(SK.slice()),"qgd-unf":JSON.stringify(FONT_IDS.slice()),"qgd-ucs":JSON.stringify(CS_POOL.slice())})],
+["🔐 Trancar a loja","🔐 Lock the shop","🔐 Cerrar la tienda",()=>({"qgd-ua":JSON.stringify(["👧","👦"]),"qgd-uc":JSON.stringify(["gray"]),"qgd-unc":"[]","qgd-unf":"[]","qgd-ucs":"[]","qgd-av":"👧","qgd-skin":"gray","qgd-nc":"","qgd-nf":"","qgd-cs":""})],
+["⭐ Alternar Rodada 1/2","⭐ Toggle Round 1/2","⭐ Alternar Ronda 1/2",()=>({"qgd-rd":rd>1?"1":"2"})]];
+const li=lang==="pt"?0:lang==="es"?2:1;
+X.forEach(x=>{const b=document.createElement("button");b.className="lang";b.textContent=x[li];b.onclick=()=>{if(cur!=="2")return;try{const o=x[3]();Object.keys(o).forEach(k=>localStorage.setItem(k,o[k]))}catch(e){}location.reload()};$("pfTest").appendChild(b)});
 ui();})();
 (function(){if(typeof NET_URL==="undefined"||!NET_URL){const e=$("clSec");if(e)e.style.display="none";return}
 const T={pt:["☁️ Salvamento automático","☁️ Ligar salvamento","📋 Copiar meu código","📥 Usar outro código","Seu código (guarde-o!): ","Cole o código de salvamento:","Progresso recuperado! 🎉","Código não encontrado.","Salvo às ","Sem conexão. Tentarei de novo.","Falta liberar 'saves' nas regras do Firebase."],en:["☁️ Auto-save","☁️ Turn on auto-save","📋 Copy my code","📥 Use another code","Your code (keep it!): ","Paste the save code:","Progress recovered! 🎉","Code not found.","Saved at ","No connection. Will retry.","'saves' is not allowed in the Firebase rules."],es:["☁️ Guardado automático","☁️ Activar guardado","📋 Copiar mi código","📥 Usar otro código","Tu código (¡guárdalo!): ","Pega el código de guardado:","¡Progreso recuperado! 🎉","Código no encontrado.","Guardado a las ","Sin conexión. Reintentaré.","Falta permitir 'saves' en las reglas de Firebase."]};
