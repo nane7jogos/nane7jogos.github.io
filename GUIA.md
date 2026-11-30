@@ -53,3 +53,6 @@ O perfil Teste também tem: abrir/fechar 1 fase, fechar todas, liberar/trancar t
 
 ## Bolinhas de pelúcia e corações de times
 Procure `AVATARES NOVOS` no `index.html`. São desenhos SVG (cores e siglas, sem escudos oficiais) ligados a caracteres especiais (U+E001–E01D) que entram nas caixas como avatares comuns. Para acrescentar um time, ponha uma linha na lista `TM` (sigla, padrão h/v/s/d, cores, cor da letra) e aumente o limite `` se passar de E01F.
+
+## Estampas = avatares, contorno e cadeados
+As estampas das cartas agora incluem todos os avatares (`CS_POOL` é preenchida a partir de `AV_POOL`). Itens da Rodada 2 (avatares exclusivos e corações de time) ficam no conjunto `R2` e só entram nas caixas depois de zerar o jogo; cadeado "🔒1" = 1ª rodada, "🔒2" = 2ª rodada. O contorno fino branco+preto vem do CSS em `AVATARES NOVOS`.

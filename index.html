@@ -1059,11 +1059,11 @@ const dx=r.left+r.width/2-sx,dy=r.top+16-sy,an=c.animate([{transform:"translate(
 an.onfinish=()=>{c.remove();if(!alive)return;coinDisp++;nb.textContent=coinDisp;oc.classList.remove("pulse");void oc.offsetWidth;oc.classList.add("pulse");Fx.coin()}},1100+i*240)}
 const cvs=ov.querySelectorAll("canvas");ov.className=kind;if(kind==="win")startFireworks(cvs[0],cvs[1],()=>alive);else cvs.forEach(c=>c.remove())}
 /* ===== NOVA RODADA (RODADA 2) ===== */
-const EXC=["🐉","🦁","🚀","💎","🏆","👾"];AVS.push(...EXC);
+const EXC=["🐉","🦁","🚀","💎","🏆","👾"];AVS.push(...EXC);const R2=new Set(EXC.concat(Array.from({length:14},(_,i)=>String.fromCharCode(0xE010+i))));
 Object.assign(L.pt,{nr:"🔁 Nova rodada ⭐",nrSure:"Começar Rodada 2? Toque de novo",nrDone:"Rodada 2 começou! Você não perdeu nada. ⭐",rd2:"⭐ Rodada 2: robôs 10% mais fortes e prêmios em dobro (2x Quickpay)."});
 Object.assign(L.en,{nr:"🔁 New round ⭐",nrSure:"Start Round 2? Tap again",nrDone:"Round 2 started! You lost nothing. ⭐",rd2:"⭐ Round 2: robots 10% stronger and double rewards (2x Quickpay)."});
 Object.assign(L.es,{nr:"🔁 Nueva ronda ⭐",nrSure:"¿Empezar la Ronda 2? Toca otra vez",nrDone:"¡La Ronda 2 empezó! No perdiste nada. ⭐",rd2:"⭐ Ronda 2: robots 10% más fuertes y premios dobles (2x Quickpay)."});
-const _li=lockedItems;lockedItems=function(){const o=_li();if(done)EXC.forEach(id=>{if(!ua.includes(id))o.push({t:"a",id})});return o};
+const _li=lockedItems;lockedItems=function(){return _li().filter(x=>done||!R2.has(x.id))};
 const _lvUI=lvUI;let nrP=false,nrT=null;
 lvUI=function(){_lvUI();const b=$("newround");if(!b)return;const show=mode==="camp"&&cleared>=LV.length;b.style.display=show?"inline-block":"none";b.textContent=nrP?t("nrSure"):t("nr");
 if(mode==="camp"&&rd>1){const i=lang==="pt"?0:lang==="es"?2:1;$("lvinfo").textContent="⭐ "+$("lvinfo").textContent;$("lvdesc").textContent+="\n"+[L.pt,L.en,L.es][i].rd2}};
@@ -1071,7 +1071,7 @@ $("newround").onclick=()=>{if(!nrP){nrP=true;$("newround").textContent=t("nrSure
 clearTimeout(nrT);nrP=false;rd=2;cleared=0;maxLv=0;lv=0;try{localStorage.setItem("qgd-rd","2");localStorage.removeItem("qgd-lv");localStorage.removeItem("qgd-cl")}catch(e){}start();lvUI();setMsg(()=>t("nrDone"))};
 /* ===== AVATARES NOVOS: BOLINHAS E CORAÇÕES DE TIMES ===== */
 (function(){
-const PL=[["#ff8fb8","#e0507f"],["#6db8ff","#2f7fd1"],["#b48cff","#7a4fd1"],["#7ddc8a","#38a84a"],["#ffd95a","#d9a514"]],SV={};let uid=0;
+const PL=[["#ff8fb8","#e0507f"],["#6db8ff","#2f7fd1"],["#b48cff","#7a4fd1"],["#7ddc8a","#38a84a"],["#ffd95a","#d9a514"],["#ff4d5e","#c42036"],["#ffa04d","#d9701a"],["#4dd8c8","#1e9c8e"],["#b98560","#7d5233"],["#ffffff","#c9ced6"],["#4a4f5c","#22252d"]],SV={};let uid=0;
 PL.forEach((c,i)=>{let fur="";for(let a=0;a<12;a++){const r=a*Math.PI/6;fur+='<circle cx="'+(50+39*Math.cos(r)).toFixed(1)+'" cy="'+(54+39*Math.sin(r)).toFixed(1)+'" r="11" fill="'+c[0]+'"/>'}
 SV[String.fromCharCode(0xE001+i)]=()=>'<svg viewBox="0 0 100 100" class="pua"><circle cx="24" cy="22" r="13" fill="'+c[0]+'"/><circle cx="76" cy="22" r="13" fill="'+c[0]+'"/><circle cx="24" cy="23" r="6" fill="#ffc9dc"/><circle cx="76" cy="23" r="6" fill="#ffc9dc"/><ellipse cx="34" cy="94" rx="11" ry="6" fill="'+c[1]+'"/><ellipse cx="66" cy="94" rx="11" ry="6" fill="'+c[1]+'"/>'+fur+'<circle cx="50" cy="54" r="40" fill="'+c[0]+'"/><circle cx="38" cy="52" r="5.5" fill="#222"/><circle cx="62" cy="52" r="5.5" fill="#222"/><circle cx="36.5" cy="50" r="1.8" fill="#fff"/><circle cx="60.5" cy="50" r="1.8" fill="#fff"/><ellipse cx="27" cy="63" rx="7" ry="4.5" fill="#ff7aa5" opacity=".6"/><ellipse cx="73" cy="63" rx="7" ry="4.5" fill="#ff7aa5" opacity=".6"/><path d="M43 61 Q50 69 57 61" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/></svg>'});
 const HP="M50 92 C20 68 5 50 5 33 C5 17 17 7 31 7 C40 7 46 12 50 19 C54 12 60 7 69 7 C83 7 95 17 95 33 C95 50 80 68 50 92Z";
@@ -1082,12 +1082,19 @@ else if(k==="h"){const n=c.length===3?3:6,hh=100/n;for(let j=0;j<n;j++)b+='<rect
 else if(k==="v"){const n=c.length===3?3:6,w=100/n;for(let j=0;j<n;j++)b+='<rect x="'+(j*w)+'" width="'+(w+.5)+'" height="100" fill="'+c[j%c.length]+'"/>'}
 else b='<rect width="100" height="100" fill="'+c[0]+'"/><polygon points="0,78 0,52 100,12 100,38" fill="'+c[1]+'"/>';
 return '<svg viewBox="0 0 100 100" class="pua t"><defs><clipPath id="'+id+'"><path d="'+HP+'"/></clipPath></defs><g clip-path="url(#'+id+')">'+b+'</g><path d="'+HP+'" fill="none" stroke="#222" stroke-width="5" stroke-linejoin="round"/><text x="50" y="52" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="27" fill="'+t[3]+'" stroke="'+(t[3]==="#fff"?"#000":"#fff")+'" stroke-width="3.5" paint-order="stroke">'+t[0]+'</text></svg>'}});
-const ids=Object.keys(SV);AVS.push(...ids);AV_POOL.push(...ids);
-const st=document.createElement("style");st.textContent="svg.pua{width:1em;height:1em;vertical-align:-.14em;display:inline-block}svg.pua.t{width:1.15em;height:1.15em;vertical-align:-.2em}";document.head.appendChild(st);
+const ids=Object.keys(SV);AVS.push(...ids);AV_POOL.push(...ids,...EXC);
+const LEG=["❤️","👑","⭐","😊","😢","😍"];AV_POOL.forEach(ch=>{if(!LEG.includes(ch)&&!CS_POOL.includes(ch)){CS_E[ch]=ch;CS_POOL.push(ch)}});
+const _ac=applyCs;applyCs=function(id){_ac(id);const h=document.documentElement;h.removeAttribute("data-cs-svg");h.style.removeProperty("--csE");h.style.removeProperty("--csU");
+if(id&&!/^(heart|crown|star|happy|sad|love)$/.test(id)){const g=CS_E[id]||id;if(SV[g]){h.setAttribute("data-cs-svg","1");h.style.setProperty("--csU",'url("data:image/svg+xml,'+encodeURIComponent(SV[g]().replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" '))+'")')}else h.style.setProperty("--csE",JSON.stringify(g))}};
+const lk=(r,ids)=>[...r.children].forEach((b,i)=>{if(b.disabled&&b.textContent==="🔒")b.textContent=R2.has(ids[i])?"🔒2":"🔒1"});
+const _au=avUI;avUI=function(){_au();lk($("avRow"),AVS)};const _cu=csUI;csUI=function(){_cu();lk($("csRow"),[""].concat(CS_POOL))};
+applyCs(cs0);
+const st=document.createElement("style");st.textContent=":root[data-cs-svg] .card.back::after{content:\"\";font-size:0;background:var(--csU) center/62% no-repeat;filter:drop-shadow(.5px 0 0 #fff) drop-shadow(-.5px 0 0 #fff) drop-shadow(0 .5px 0 #fff) drop-shadow(0 -.5px 0 #fff) drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000)}.avatar,.av,.boxv,:root[data-cs] .card.back::after{text-shadow:.5px 0 #fff,-.5px 0 #fff,0 .5px #fff,0 -.5px #fff,1.1px 0 #000,-1.1px 0 #000,0 1.1px #000,0 -1.1px #000,.8px .8px #000,-.8px .8px #000,.8px -.8px #000,-.8px -.8px #000}svg.pua{filter:drop-shadow(.5px 0 0 #fff) drop-shadow(-.5px 0 0 #fff) drop-shadow(0 .5px 0 #fff) drop-shadow(0 -.5px 0 #fff) drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000)}.av:disabled{text-shadow:none}svg.pua{width:1em;height:1em;vertical-align:-.14em;display:inline-block}svg.pua.t{width:1.15em;height:1.15em;vertical-align:-.2em}";document.head.appendChild(st);
 const RX=/[-]/;let busy=false;
 function conv(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const t=n.parentNode&&n.parentNode.nodeName;return(t==="SCRIPT"||t==="STYLE"||t==="text"||t==="TEXTAREA")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}}),L=[];let n;while(n=w.nextNode())if(RX.test(n.nodeValue))L.push(n);
 L.forEach(n=>{const f=document.createDocumentFragment();n.nodeValue.split(/([-])/).forEach(p=>{if(!p)return;if(SV[p]){const s=document.createElement("span");s.className="puaw";s.innerHTML=SV[p]();f.appendChild(s)}else f.appendChild(document.createTextNode(p))});if(n.parentNode)n.parentNode.replaceChild(f,n)})}
-const mo=new MutationObserver(ms=>{if(busy)return;busy=true;try{ms.forEach(m=>{if(m.type==="characterData"){if(RX.test(m.target.nodeValue))conv(m.target.parentNode)}else m.addedNodes.forEach(a=>{if(a.nodeType===3){if(RX.test(a.nodeValue))conv(a.parentNode)}else if(a.nodeType===1)conv(a)})})}finally{busy=false}});
+const fx=n=>{if(n.nodeValue==="🔒"&&n.parentNode&&n.parentNode.tagName==="BUTTON"&&/\blang\b/.test(n.parentNode.className))n.nodeValue="🔒1"};
+const mo=new MutationObserver(ms=>{if(busy)return;busy=true;try{ms.forEach(m=>{if(m.type==="characterData"){fx(m.target);if(RX.test(m.target.nodeValue))conv(m.target.parentNode)}else m.addedNodes.forEach(a=>{if(a.nodeType===3){fx(a);if(RX.test(a.nodeValue))conv(a.parentNode)}else if(a.nodeType===1)conv(a)})})}finally{busy=false}});
 mo.observe(document.body,{childList:true,subtree:true,characterData:true});conv(document.body);
 })();
 /* ===== ONLINE PARA 4 JOGADORES ===== */
