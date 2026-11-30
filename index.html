@@ -1058,7 +1058,7 @@ const dx=r.left+r.width/2-sx,dy=r.top+16-sy,an=c.animate([{transform:"translate(
 an.onfinish=()=>{c.remove();if(!alive)return;coinDisp++;nb.textContent=coinDisp;oc.classList.remove("pulse");void oc.offsetWidth;oc.classList.add("pulse");Fx.coin()}},1100+i*240)}
 const cvs=ov.querySelectorAll("canvas");ov.className=kind;if(kind==="win")startFireworks(cvs[0],cvs[1],()=>alive);else cvs.forEach(c=>c.remove())}
 /* ===== NOVA RODADA (RODADA 2) ===== */
-const EXC=["🐉","🦁","🚀","💎","🌈","🔥","🏆","👾"];AVS.push(...EXC);
+const EXC=["🐉","🦁","🚀","💎","🏆","👾"];AVS.push(...EXC);
 Object.assign(L.pt,{nr:"🔁 Nova rodada ⭐",nrSure:"Começar Rodada 2? Toque de novo",nrDone:"Rodada 2 começou! Você não perdeu nada. ⭐",rd2:"⭐ Rodada 2: robôs 10% mais fortes e prêmios em dobro (2x Quickpay)."});
 Object.assign(L.en,{nr:"🔁 New round ⭐",nrSure:"Start Round 2? Tap again",nrDone:"Round 2 started! You lost nothing. ⭐",rd2:"⭐ Round 2: robots 10% stronger and double rewards (2x Quickpay)."});
 Object.assign(L.es,{nr:"🔁 Nueva ronda ⭐",nrSure:"¿Empezar la Ronda 2? Toca otra vez",nrDone:"¡La Ronda 2 empezó! No perdiste nada. ⭐",rd2:"⭐ Ronda 2: robots 10% más fuertes y premios dobles (2x Quickpay)."});
