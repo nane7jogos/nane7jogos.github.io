@@ -356,7 +356,7 @@ html,body{touch-action:pan-y}
 <div class="setsec"><div class="lbl2" id="fnLbl"></div><div class="row" id="fnRow"></div></div>
 <div class="setsec"><div class="lbl2" id="ncLbl"></div><div class="row" id="ncRow"></div></div>
 <div class="setsec"><div class="lbl2" id="colorLbl"></div><div class="row"><button class="lang" id="sk-gray"></button><button class="lang" id="sk-pink"></button><button class="lang" id="sk-blue"></button><button class="lang" id="sk-orange"></button><button class="lang" id="sk-red"></button><button class="lang" id="sk-purple"></button><button class="lang" id="sk-gold"></button><button class="lang" id="sk-green"></button><button class="lang" id="sk-white"></button><button class="lang" id="sk-black"></button></div></div>
-<div class="setsec"><div class="lbl2" id="csLbl"></div><div class="row" id="csRow"></div></div></div></div>
+<div class="setsec"><div class="lbl2" id="csLbl"></div><div class="row" id="csRow"></div></div><div class="setsec"><div class="lbl2" id="bgLbl"></div><div class="row" id="bgRow"></div></div></div></div>
 
 <div id="g4" style="display:none"><div class="g4w">
 <div class="g4top"><button class="lang" id="g4back" aria-label="Voltar">←</button><b id="g4title"></b><span id="g4rd"></span></div>
@@ -1097,6 +1097,26 @@ const fx=n=>{if(n.nodeValue==="🔒"&&n.parentNode&&n.parentNode.tagName==="BUTT
 const mo=new MutationObserver(ms=>{if(busy)return;busy=true;try{ms.forEach(m=>{if(m.type==="characterData"){fx(m.target);if(RX.test(m.target.nodeValue))conv(m.target.parentNode)}else m.addedNodes.forEach(a=>{if(a.nodeType===3){fx(a);if(RX.test(a.nodeValue))conv(a.parentNode)}else if(a.nodeType===1)conv(a)})})}finally{busy=false}});
 mo.observe(document.body,{childList:true,subtree:true,characterData:true});conv(document.body);
 })();
+/* ===== FUNDO DAS CARTAS (CORES BEBÊ) ===== */
+(function(){
+const BG=["#ffd6e7","#cfe8ff","#cdf5e1","#fff6b8","#e3d6ff","#ffdcc7","#f0d4ff","#c9f4f2","#ffd0d0","#e6f7b5","#ffe5b8","#d4d9ff","#ffe0ee","#d7f0ff","#dcebd2","#fff3dc","#f4f7fb","#e8eaf0"];
+let ubg=[],bg="";try{ubg=JSON.parse(localStorage.getItem("qgd-ubg")||"[]");bg=localStorage.getItem("qgd-bg")||""}catch(e){}if(!Array.isArray(ubg))ubg=[];if(bg&&!ubg.includes(bg))bg="";
+const h=document.documentElement,st=document.createElement("style");st.textContent=':root[data-bg] .card.back{background:radial-gradient(circle,#ffffffcc 2.5px,transparent 3px) 0 0/13px 13px,var(--cbg)!important;border-color:#fff}';document.head.appendChild(st);
+function ap(){if(bg){h.setAttribute("data-bg","1");h.style.setProperty("--cbg",bg)}else{h.removeAttribute("data-bg");h.style.removeProperty("--cbg")}try{localStorage.setItem("qgd-bg",bg)}catch(e){}}ap();
+const LB={pt:"🎨 Fundo das cartas",en:"🎨 Card background",es:"🎨 Fondo de las cartas"};
+function bgUI(){const r=$("bgRow");if(!r)return;$("bgLbl").textContent=LB[lang]||LB.en;r.innerHTML="";[""].concat(BG).forEach(id=>{const ok=id===""||ubg.includes(id),b=document.createElement("button");b.className="lang av"+(bg===id?" on":"");if(id===""){b.textContent="🃏"}else if(ok){const sw=document.createElement("span");sw.style.cssText="display:inline-block;width:1em;height:1.3em;border-radius:5px;border:1.5px solid #222;box-shadow:0 0 0 1px #fff;background:"+id;b.appendChild(sw)}else b.textContent="🔒";b.disabled=!ok;b.onclick=()=>{bg=id;ap();bgUI()};r.appendChild(b)})}
+const _st=stTxt;stTxt=function(){_st();bgUI()};
+const _li=lockedItems;lockedItems=function(){const o=_li();BG.forEach(id=>{if(!ubg.includes(id))o.push({t:"b",id})});return o};
+const _si=saveInv;saveInv=function(){_si();try{localStorage.setItem("qgd-ubg",JSON.stringify(ubg))}catch(e){}};
+const _ob=openBox;openBox=function(pz){if(pz.t!=="b")return _ob(pz);const ov=document.createElement("div");ov.id="boxov";ov.innerHTML='<div class="boxc"><div class="boxe">🎁</div><div class="boxr"></div><div class="boxtap"></div></div>';document.body.appendChild(ov);
+const e=ov.querySelector(".boxe"),r=ov.querySelector(".boxr"),tp=ov.querySelector(".boxtap");let s=0;tp.textContent=t("tapBox");
+e.onclick=ev=>{ev.stopPropagation();if(s)return;s=1;e.className="boxe pop";e.textContent="🎉";r.textContent=t("boxGot");const v=document.createElement("div");v.className="boxv";const sw=document.createElement("span");sw.style.cssText="display:inline-block;width:52px;height:68px;border-radius:10px;border:2px solid #222;box-shadow:0 0 0 2px #fff;vertical-align:middle;background:"+pz.id;v.appendChild(sw);v.append(" 🎨");r.appendChild(v);tp.textContent=t("tapClose");Fx.chime();setTimeout(()=>{s=2},500)};ov.onclick=()=>{if(s===2)ov.remove()}};
+$("buyBtn").onclick=()=>{const it=lockedItems();if(!it.length||coins<BOX_PRICE)return;const all=it.concat([{t:"$",id:"coin"}]),pz=all[Math.random()*all.length|0];coins-=BOX_PRICE;
+if(pz.t==="a")ua.push(pz.id);else if(pz.t==="c")uc.push(pz.id);else if(pz.t==="n")unc.push(pz.id);else if(pz.t==="f")unf.push(pz.id);else if(pz.t==="k")ucs.push(pz.id);else if(pz.t==="b")ubg.push(pz.id);else coins+=7;
+coinDisp=coins;saveInv();coinUI();stTxt();openBox(pz)};
+const _rs=$("reset").onclick;$("reset").onclick=function(){const was=resetP;_rs.apply(this,arguments);if(was&&!done){ubg=[];bg="";ap();try{localStorage.removeItem("qgd-ubg")}catch(e){}}};
+window.__bgAll=BG;bgUI();
+})();
 /* ===== ONLINE PARA 4 JOGADORES ===== */
 const L4={
 pt:{title:"🎲 Online 4",btn:"🎲 Online 4",code:"Código da sala",join:"Entrar",hint:(n,c,N)=>"Sala "+c+": "+n+"/"+N+" jogadores. Passe o código para os outros!",full:"Sala cheia ou partida em andamento.",bad:"Digite um código de sala.",noRoom:"Não foi possível conectar.",round:(r)=>"Rodada "+r+"/10",pick:"Escolha uma carta",wait:"Esperando os outros…",win:(n,p)=>"👑 "+n+" ganhou +"+p,none:"Cartas iguais se anularam: ninguém pontuou",shield:"🛡️ Escudo! Ninguém pontuou",one:(n)=>"⚡ O 1 vence o 10! "+n+" +1",left:(n)=>n+" saiu da partida.",you:"Você",pl:(i)=>"Jogador "+i,over:"Fim de jogo!",youWin:"🏆 Você venceu!",winners:(n)=>"🏆 Venceu: "+n,again:"Jogar de novo",exit:"Sair",waitAgain:"Esperando os outros…",
@@ -1229,8 +1249,8 @@ $("pfCoin").onclick=()=>{if(cur!=="2")return;try{localStorage.setItem("qgd-coins
 const X=[["➕ Abrir 1 fase","➕ Open 1 level","➕ Abrir 1 fase",()=>{const n=Math.min(LV.length,cleared+1);return{"qgd-cl":String(n)}}],
 ["➖ Fechar 1 fase","➖ Lock 1 level","➖ Cerrar 1 fase",()=>({"qgd-cl":String(Math.max(0,cleared-1))})],
 ["🔒 Fechar todas as fases","🔒 Lock all levels","🔒 Cerrar todas las fases",()=>({"qgd-cl":"0"})],
-["🛍️ Liberar tudo da loja","🛍️ Unlock all shop items","🛍️ Liberar toda la tienda",()=>({"qgd-ua":JSON.stringify(["👧","👦"].concat(AV_POOL,EXC)),"qgd-uc":JSON.stringify(["gray"].concat(COL_POOL)),"qgd-unc":JSON.stringify(SK.slice()),"qgd-unf":JSON.stringify(FONT_IDS.slice()),"qgd-ucs":JSON.stringify(CS_POOL.slice())})],
-["🔐 Trancar a loja","🔐 Lock the shop","🔐 Cerrar la tienda",()=>({"qgd-ua":JSON.stringify(["👧","👦"]),"qgd-uc":JSON.stringify(["gray"]),"qgd-unc":"[]","qgd-unf":"[]","qgd-ucs":"[]","qgd-av":"👧","qgd-skin":"gray","qgd-nc":"","qgd-nf":"","qgd-cs":""})],
+["🛍️ Liberar tudo da loja","🛍️ Unlock all shop items","🛍️ Liberar toda la tienda",()=>({"qgd-ua":JSON.stringify(["👧","👦"].concat(AV_POOL,EXC)),"qgd-uc":JSON.stringify(["gray"].concat(COL_POOL)),"qgd-unc":JSON.stringify(SK.slice()),"qgd-unf":JSON.stringify(FONT_IDS.slice()),"qgd-ucs":JSON.stringify(CS_POOL.slice()),"qgd-ubg":JSON.stringify(window.__bgAll||[])})],
+["🔐 Trancar a loja","🔐 Lock the shop","🔐 Cerrar la tienda",()=>({"qgd-ua":JSON.stringify(["👧","👦"]),"qgd-uc":JSON.stringify(["gray"]),"qgd-unc":"[]","qgd-unf":"[]","qgd-ucs":"[]","qgd-ubg":"[]","qgd-bg":"","qgd-av":"👧","qgd-skin":"gray","qgd-nc":"","qgd-nf":"","qgd-cs":""})],
 ["⭐ Alternar Rodada 1/2","⭐ Toggle Round 1/2","⭐ Alternar Ronda 1/2",()=>({"qgd-rd":rd>1?"1":"2"})]];
 const li=lang==="pt"?0:lang==="es"?2:1;
 X.forEach(x=>{const b=document.createElement("button");b.className="lang";b.textContent=x[li];b.onclick=()=>{if(cur!=="2")return;try{const o=x[3]();Object.keys(o).forEach(k=>localStorage.setItem(k,o[k]))}catch(e){}location.reload()};$("pfTest").appendChild(b)});

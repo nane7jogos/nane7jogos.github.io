@@ -56,3 +56,6 @@ Procure `AVATARES NOVOS` no `index.html`. São desenhos SVG (cores e siglas, sem
 
 ## Estampas = avatares, contorno e cadeados
 As estampas das cartas agora incluem todos os avatares (`CS_POOL` é preenchida a partir de `AV_POOL`). Itens da Rodada 2 (avatares exclusivos e corações de time) ficam no conjunto `R2` e só entram nas caixas depois de zerar o jogo; cadeado "🔒1" = 1ª rodada, "🔒2" = 2ª rodada. O contorno fino branco+preto vem do CSS em `AVATARES NOVOS`.
+
+## Fundo das cartas (cores bebê)
+Procure `FUNDO DAS CARTAS` no `index.html`: lista `BG` com 18 cores clarinhas, que entram nas caixas (tipo "b") e pintam as costas das cartas (CSS `:root[data-bg]`). Salvo em `qgd-ubg` (liberadas) e `qgd-bg` (escolhida).
