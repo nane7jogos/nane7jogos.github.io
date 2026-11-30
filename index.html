@@ -732,12 +732,12 @@ Object.assign(L.pt,{shopLbl:"🎁 Caixa surpresa",shopInfo:(c,p)=>"Você tem "+c
 Object.assign(L.en,{shopLbl:"🎁 Surprise box",shopInfo:(c,p)=>"You have "+c+" Quickpay. Each box costs "+p+" and holds a random avatar, game color, name color or card back stamp.",buyBtn:p=>"Open box · "+p+" 🪙",shopAll:"🏆 You have everything!",boxGot:"You got:",tapClose:"Tap to close",themeL:"Theme",thAuto:"🌓 Auto",thLight:"☀️ Light",thDark:"🌙 Dark",coinsGain:"+7 Quickpay"});
 Object.assign(L.es,{shopLbl:"🎁 Caja sorpresa",shopInfo:(c,p)=>"Tienes "+c+" Quickpay. Cada caja cuesta "+p+" y trae al azar: avatar, color del juego, color del nombre o estampa de las cartas.",buyBtn:p=>"Abrir caja · "+p+" 🪙",shopAll:"🏆 ¡Ya lo tienes todo!",boxGot:"Obtuviste:",tapClose:"Toca para cerrar",themeL:"Tema",thAuto:"🌓 Auto",thLight:"☀️ Claro",thDark:"🌙 Oscuro",coinsGain:"+7 Quickpay"});
 let coins=0,coinDisp=0;try{coins=parseInt(localStorage.getItem("qgd-coins")||"0")||0}catch(e){}coinDisp=coins;
-const BOX_PRICE=50;
+window.BOXP=function(){var r=1;try{r=parseInt(localStorage.getItem("qgd-rd")||"1")||1}catch(e){}return r>1?100:50};/* caixa: 50 na rodada 1, 100 na rodada 2 */
 function coinUI(){$("coinN").textContent=coinDisp}
 function lockedPool(){return COL_POOL.filter(c=>!uc.includes(c)).map(id=>({t:"c",id})).concat(AV_POOL.filter(a=>!ua.includes(a)).map(id=>({t:"a",id})))}
 function saveInv(){try{localStorage.setItem("qgd-coins",coins);localStorage.setItem("qgd-uc",JSON.stringify(uc));localStorage.setItem("qgd-ua",JSON.stringify(ua))}catch(e){}}
-function shopUI(){const lp=lockedPool(),b=$("buyBtn");$("shopLbl").textContent=t("shopLbl");$("shopInfo").textContent=t("shopInfo",coins,BOX_PRICE);
-if(!lp.length){b.textContent=t("shopAll");b.disabled=true}else{b.textContent=t("buyBtn",BOX_PRICE);b.disabled=coins<BOX_PRICE}}
+function shopUI(){const lp=lockedPool(),b=$("buyBtn");$("shopLbl").textContent=t("shopLbl");$("shopInfo").textContent=t("shopInfo",coins,BOXP());
+if(!lp.length){b.textContent=t("shopAll");b.disabled=true}else{b.textContent=t("buyBtn",BOXP());b.disabled=coins<BOXP()}}
 Object.assign(Fx,{coin(){if(!this.ok())return;const c=this.get(),t=c.currentTime,f=1500+Math.random()*500;[[f,0],[f*1.5,.06]].forEach(([fr,d])=>{const o=c.createOscillator(),g=c.createGain();o.type="triangle";o.frequency.setValueAtTime(fr,t+d);g.gain.setValueAtTime(.0001,t+d);g.gain.linearRampToValueAtTime(.2,t+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d+.3);o.connect(g);g.connect(this.bus);o.start(t+d);o.stop(t+d+.32)})},
 chime(){if(!this.ok())return;const c=this.get(),t=c.currentTime;[523,659,784,1047].forEach((fr,i)=>{const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=fr;g.gain.setValueAtTime(.0001,t+i*.1);g.gain.linearRampToValueAtTime(.18,t+i*.1+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.1+.6);o.connect(g);g.connect(this.bus);o.start(t+i*.1);o.stop(t+i*.1+.65)})}});
 function openBox(it){const ov=document.createElement("div");ov.id="boxov";ov.innerHTML='<div class="boxc"><div class="boxe">🎁</div><div class="boxr"></div><div class="boxtap"></div></div>';document.body.appendChild(ov);
@@ -745,7 +745,7 @@ const e=ov.querySelector(".boxe"),r=ov.querySelector(".boxr"),tp=ov.querySelecto
 setTimeout(()=>{e.className="boxe pop";e.textContent="🎉";r.textContent=t("boxGot");const v=document.createElement("div");v.className="boxv";
 if(it.t==="a")v.textContent=it.id;else{const sw=document.createElement("span");sw.className="sw";sw.style.background=TC[it.id];v.appendChild(sw);v.append(" "+t("sk"+it.id[0].toUpperCase()+it.id.slice(1)))}
 r.appendChild(v);tp.textContent=t("tapClose");Fx.chime();done=true},1300);ov.onclick=()=>{if(done)ov.remove()}}
-$("buyBtn").onclick=()=>{const lp=lockedPool();if(!lp.length||coins<BOX_PRICE)return;const it=lp[Math.random()*lp.length|0];coins-=BOX_PRICE;coinDisp=coins;if(it.t==="c")uc.push(it.id);else ua.push(it.id);saveInv();coinUI();stTxt();openBox(it)};
+$("buyBtn").onclick=()=>{const lp=lockedPool();if(!lp.length||coins<BOXP())return;const it=lp[Math.random()*lp.length|0];coins-=BOXP();coinDisp=coins;if(it.t==="c")uc.push(it.id);else ua.push(it.id);saveInv();coinUI();stTxt();openBox(it)};
 $("coinBtn").onclick=()=>{stTxt();$("settings").style.display="block";$("shopBox").scrollIntoView()};
 let theme="auto";try{theme=localStorage.getItem("qgd-theme")||"auto"}catch(e){}
 function setTheme(m){if(!["auto","light","dark"].includes(m))m="auto";theme=m;const h=document.documentElement;if(m==="auto")h.removeAttribute("data-theme");else h.setAttribute("data-theme",m);try{localStorage.setItem("qgd-theme",m)}catch(e){}["auto","light","dark"].forEach(x=>$("th-"+x).classList.toggle("on",x===m))}
@@ -831,7 +831,7 @@ const e=ov.querySelector(".boxe"),r=ov.querySelector(".boxr"),tp=ov.querySelecto
 setTimeout(()=>{e.className="boxe pop";e.textContent="🎉";r.textContent=t("boxGot");const v=document.createElement("div");v.className="boxv";
 if(it.t==="a")v.textContent=it.id;else if(it.t==="k")v.textContent=CS_E[it.id]+" 🃏";else{const sw=document.createElement("span");sw.className="sw";sw.style.background=TC[it.id];v.appendChild(sw);v.append(" "+t("sk"+it.id[0].toUpperCase()+it.id.slice(1)))}
 r.appendChild(v);tp.textContent=t("tapClose");Fx.chime();ok=true},1300);ov.onclick=()=>{if(ok)ov.remove()}}
-$("buyBtn").onclick=()=>{const lp=lockedPool();if(!lp.length||coins<BOX_PRICE)return;const it=lp[Math.random()*lp.length|0];coins-=BOX_PRICE;coinDisp=coins;if(it.t==="c")uc.push(it.id);else if(it.t==="a")ua.push(it.id);else ucs.push(it.id);saveInv();coinUI();stTxt();openBox(it)};
+$("buyBtn").onclick=()=>{const lp=lockedPool();if(!lp.length||coins<BOXP())return;const it=lp[Math.random()*lp.length|0];coins-=BOXP();coinDisp=coins;if(it.t==="c")uc.push(it.id);else if(it.t==="a")ua.push(it.id);else ucs.push(it.id);saveInv();coinUI();stTxt();openBox(it)};
 function stTxt(){$("settitle").textContent="⚙️ "+t("settings");$("langLbl").textContent="🌍 "+t("langL");$("colorLbl").textContent="🎨 "+t("colorL");$("themeLbl").textContent="🎭 "+t("themeL");$("csLbl").textContent=t("csLbl");
 $("th-auto").textContent=t("thAuto");$("th-light").textContent=t("thLight");$("th-dark").textContent=t("thDark");
 const EM={gray:"⚪",pink:"🌸",blue:"💙",orange:"🍊",red:"❤️",purple:"💜",gold:"🌟",green:"🍀",white:"🤍",black:"🖤"},NM={gray:"skGray",pink:"skPink",blue:"skBlue",orange:"skOrange",red:"skRed",purple:"skPurple",gold:"skGold",green:"skGreen",white:"skWhite",black:"skBlack"};
@@ -899,8 +899,8 @@ b.onclick=()=>{ncol=id;try{localStorage.setItem("qgd-nc",ncol)}catch(e){}ncUI();
 function csUI(){const r=$("csRow");r.innerHTML="";[""].concat(CS_POOL).forEach(id=>{const ok=id===""||ucs.includes(id),b=document.createElement("button");b.className="lang av"+(cs0===id?" on":"");b.textContent=id===""?"⚡":(ok?CS_E[id]:"🔒");b.disabled=!ok;b.onclick=()=>{applyCs(id);csUI()};r.appendChild(b)})}
 function lockedPool(){return [["a",AV_POOL.filter(a=>!ua.includes(a))],["c",COL_POOL.filter(c=>!uc.includes(c))],["n",SK.filter(c=>!unc.includes(c))],["k",CS_POOL.filter(k=>!ucs.includes(k))]].filter(x=>x[1].length)}
 function saveInv(){try{localStorage.setItem("qgd-coins",coins);localStorage.setItem("qgd-uc",JSON.stringify(uc));localStorage.setItem("qgd-ua",JSON.stringify(ua));localStorage.setItem("qgd-ucs",JSON.stringify(ucs));localStorage.setItem("qgd-unc",JSON.stringify(unc))}catch(e){}}
-function shopUI(){const g=lockedPool(),b=$("buyBtn");$("shopLbl").textContent=t("shopLbl");$("shopInfo").textContent=t("shopInfo",coins,BOX_PRICE);
-if(!g.length){b.textContent=t("shopAll");b.disabled=true}else{b.textContent=t("buyBtn",BOX_PRICE);b.disabled=coins<BOX_PRICE}}
+function shopUI(){const g=lockedPool(),b=$("buyBtn");$("shopLbl").textContent=t("shopLbl");$("shopInfo").textContent=t("shopInfo",coins,BOXP());
+if(!g.length){b.textContent=t("shopAll");b.disabled=true}else{b.textContent=t("buyBtn",BOXP());b.disabled=coins<BOXP()}}
 function openBox(it){const ov=document.createElement("div");ov.id="boxov";ov.innerHTML='<div class="boxc"><div class="boxe">🎁</div><div class="boxr"></div><div class="boxtap"></div></div>';document.body.appendChild(ov);
 const e=ov.querySelector(".boxe"),r=ov.querySelector(".boxr"),tp=ov.querySelector(".boxtap");let ok=false;
 setTimeout(()=>{e.className="boxe pop";e.textContent="🎉";r.textContent=t("boxGot");const v=document.createElement("div");v.className="boxv";
@@ -908,8 +908,8 @@ if(it.t==="a")v.textContent=it.id;else if(it.t==="k")v.textContent=CS_E[it.id]+"
 else if(it.t==="n"){const sp=document.createElement("span");sp.textContent="Aa";sp.style.cssText="font-weight:900;font-size:56px;color:"+TC[it.id]+";-webkit-text-stroke:"+nstroke(it.id);v.appendChild(sp);v.append(" ✏️")}
 else{const sw=document.createElement("span");sw.className="sw";sw.style.background=TC[it.id];v.appendChild(sw);v.append(" "+t("sk"+it.id[0].toUpperCase()+it.id.slice(1)))}
 r.appendChild(v);tp.textContent=t("tapClose");Fx.chime();ok=true},1300);ov.onclick=()=>{if(ok)ov.remove()}}
-$("buyBtn").onclick=()=>{const g=lockedPool();if(!g.length||coins<BOX_PRICE)return;const grp=g[Math.random()*g.length|0],id=grp[1][Math.random()*grp[1].length|0];
-coins-=BOX_PRICE;coinDisp=coins;if(grp[0]==="a")ua.push(id);else if(grp[0]==="c")uc.push(id);else if(grp[0]==="n")unc.push(id);else ucs.push(id);saveInv();coinUI();stTxt();openBox({t:grp[0],id})};
+$("buyBtn").onclick=()=>{const g=lockedPool();if(!g.length||coins<BOXP())return;const grp=g[Math.random()*g.length|0],id=grp[1][Math.random()*grp[1].length|0];
+coins-=BOXP();coinDisp=coins;if(grp[0]==="a")ua.push(id);else if(grp[0]==="c")uc.push(id);else if(grp[0]==="n")unc.push(id);else ucs.push(id);saveInv();coinUI();stTxt();openBox({t:grp[0],id})};
 function stTxt(){$("settitle").textContent="⚙️ "+t("settings");$("langLbl").textContent="🌍 "+t("langL");$("colorLbl").textContent="🎨 "+t("colorL");$("themeLbl").textContent="🎭 "+t("themeL");$("csLbl").textContent=t("csLbl");$("ncLbl").textContent=t("ncLbl");
 $("th-auto").textContent=t("thAuto");$("th-light").textContent=t("thLight");$("th-dark").textContent=t("thDark");
 const EM={gray:"⚪",pink:"🌸",blue:"💙",orange:"🍊",red:"❤️",purple:"💜",gold:"🌟",green:"🍀",white:"🤍",black:"🖤"},NM={gray:"skGray",pink:"skPink",blue:"skBlue",orange:"skOrange",red:"skRed",purple:"skPurple",gold:"skGold",green:"skGreen",white:"skWhite",black:"skBlack"};
@@ -1002,7 +1002,7 @@ function nameFx(el,on,o){if(!el)return;["fontFamily","fontStyle","fontWeight","l
 function fnUI(){const r=$("fnRow");r.innerHTML="";[""].concat(FONT_IDS).forEach(id=>{const ok=id===""||unf.includes(id),b=document.createElement("button");b.className="lang ncb"+(nfont===id?" on":"");b.textContent=ok?"Aa":"🔒";b.disabled=!ok;if(ok)Object.assign(b.style,FONT_CSS[id]);b.onclick=()=>{nfont=id;try{localStorage.setItem("qgd-nf",nfont)}catch(e){}fnUI();nameFx($("nameIn"),true);render()};r.appendChild(b)})}
 function lockedItems(){const o=[];AV_POOL.forEach(id=>{if(!ua.includes(id))o.push({t:"a",id})});COL_POOL.forEach(id=>{if(!uc.includes(id))o.push({t:"c",id})});SK.forEach(id=>{if(!unc.includes(id))o.push({t:"n",id})});FONT_IDS.forEach(id=>{if(!unf.includes(id))o.push({t:"f",id})});CS_POOL.forEach(id=>{if(!ucs.includes(id))o.push({t:"k",id})});return o}
 function saveInv(){try{localStorage.setItem("qgd-coins",coins);localStorage.setItem("qgd-uc",JSON.stringify(uc));localStorage.setItem("qgd-ua",JSON.stringify(ua));localStorage.setItem("qgd-ucs",JSON.stringify(ucs));localStorage.setItem("qgd-unc",JSON.stringify(unc));localStorage.setItem("qgd-unf",JSON.stringify(unf))}catch(e){}}
-function shopUI(){const it=lockedItems(),n=it.length+1,b=$("buyBtn");$("shopLbl").textContent=t("shopLbl");$("shopInfo").textContent=t("shopInfo",coins,BOX_PRICE,n);if(!it.length){b.textContent=t("shopAll");b.disabled=true}else{b.textContent=t("buyBtn",BOX_PRICE);b.disabled=coins<BOX_PRICE}}
+function shopUI(){const it=lockedItems(),n=it.length+1,b=$("buyBtn");$("shopLbl").textContent=t("shopLbl");$("shopInfo").textContent=t("shopInfo",coins,BOXP(),n);if(!it.length){b.textContent=t("shopAll");b.disabled=true}else{b.textContent=t("buyBtn",BOXP());b.disabled=coins<BOXP()}}
 function openBox(pz){const ov=document.createElement("div");ov.id="boxov";ov.innerHTML='<div class="boxc"><div class="boxe">🎁</div><div class="boxr"></div><div class="boxtap"></div></div>';document.body.appendChild(ov);
 const e=ov.querySelector(".boxe"),r=ov.querySelector(".boxr"),tp=ov.querySelector(".boxtap");let st=0;tp.textContent=t("tapBox");
 e.onclick=ev=>{ev.stopPropagation();if(st)return;st=1;e.className="boxe pop";e.textContent="🎉";r.textContent=t("boxGot");const v=document.createElement("div");v.className="boxv";
@@ -1014,7 +1014,7 @@ else if(pz.t==="$"){const cn=document.createElement("span");cn.className="coin";
 else{const sw=document.createElement("span");sw.className="sw";sw.style.background=TC[pz.id];v.appendChild(sw);v.append(" "+t("sk"+pz.id[0].toUpperCase()+pz.id.slice(1)))}
 r.appendChild(v);tp.textContent=t("tapClose");Fx.chime();setTimeout(()=>{st=2},500)};
 ov.onclick=()=>{if(st===2)ov.remove()}}
-$("buyBtn").onclick=()=>{const it=lockedItems();if(!it.length||coins<BOX_PRICE)return;const all=it.concat([{t:"$",id:"coin"}]),pz=all[Math.random()*all.length|0];coins-=BOX_PRICE;
+$("buyBtn").onclick=()=>{const it=lockedItems();if(!it.length||coins<BOXP())return;const all=it.concat([{t:"$",id:"coin"}]),pz=all[Math.random()*all.length|0];coins-=BOXP();
 if(pz.t==="a")ua.push(pz.id);else if(pz.t==="c")uc.push(pz.id);else if(pz.t==="n")unc.push(pz.id);else if(pz.t==="f")unf.push(pz.id);else if(pz.t==="k")ucs.push(pz.id);else coins+=7;
 coinDisp=coins;saveInv();coinUI();stTxt();openBox(pz)};
 function stTxt(){$("settitle").textContent="⚙️ "+t("settings");$("langLbl").textContent="🌍 "+t("langL");$("themeLbl").textContent="🎭 "+t("themeL");
@@ -1068,7 +1068,7 @@ const _lvUI=lvUI;let nrP=false,nrT=null;
 lvUI=function(){_lvUI();const b=$("newround");if(!b)return;const show=mode==="camp"&&cleared>=LV.length;b.style.display=show?"inline-block":"none";b.textContent=nrP?t("nrSure"):t("nr");
 if(mode==="camp"&&rd>1){const i=lang==="pt"?0:lang==="es"?2:1;$("lvinfo").textContent="⭐ "+$("lvinfo").textContent;$("lvdesc").textContent+="\n"+[L.pt,L.en,L.es][i].rd2}};
 $("newround").onclick=()=>{if(!nrP){nrP=true;$("newround").textContent=t("nrSure");clearTimeout(nrT);nrT=setTimeout(()=>{nrP=false;lvUI()},4000);return}
-clearTimeout(nrT);nrP=false;rd=2;cleared=0;maxLv=0;lv=0;try{localStorage.setItem("qgd-rd","2");localStorage.removeItem("qgd-lv");localStorage.removeItem("qgd-cl")}catch(e){}start();lvUI();setMsg(()=>t("nrDone"))};
+clearTimeout(nrT);nrP=false;rd=2;cleared=0;maxLv=0;lv=0;try{localStorage.setItem("qgd-rd","2");localStorage.removeItem("qgd-lv");localStorage.removeItem("qgd-cl")}catch(e){}start();lvUI();try{coinUI()}catch(e){}setMsg(()=>t("nrDone"))};
 /* ===== AVATARES NOVOS: BOLINHAS E CORAÇÕES DE TIMES ===== */
 (function(){
 const PL=[["#ff8fb8","#e0507f"],["#6db8ff","#2f7fd1"],["#b48cff","#7a4fd1"],["#7ddc8a","#38a84a"],["#ffd95a","#d9a514"],["#ff4d5e","#c42036"],["#ffa04d","#d9701a"],["#4dd8c8","#1e9c8e"],["#b98560","#7d5233"],["#ffffff","#c9ced6"],["#4a4f5c","#22252d"]],SV={};let uid=0;
@@ -1111,7 +1111,7 @@ const _si=saveInv;saveInv=function(){_si();try{localStorage.setItem("qgd-ubg",JS
 const _ob=openBox;openBox=function(pz){if(pz.t!=="b")return _ob(pz);const ov=document.createElement("div");ov.id="boxov";ov.innerHTML='<div class="boxc"><div class="boxe">🎁</div><div class="boxr"></div><div class="boxtap"></div></div>';document.body.appendChild(ov);
 const e=ov.querySelector(".boxe"),r=ov.querySelector(".boxr"),tp=ov.querySelector(".boxtap");let s=0;tp.textContent=t("tapBox");
 e.onclick=ev=>{ev.stopPropagation();if(s)return;s=1;e.className="boxe pop";e.textContent="🎉";r.textContent=t("boxGot");const v=document.createElement("div");v.className="boxv";const sw=document.createElement("span");sw.style.cssText="display:inline-block;width:52px;height:68px;border-radius:10px;border:2px solid #222;box-shadow:0 0 0 2px #fff;vertical-align:middle;background:"+pz.id;v.appendChild(sw);v.append(" 🎨");r.appendChild(v);tp.textContent=t("tapClose");Fx.chime();setTimeout(()=>{s=2},500)};ov.onclick=()=>{if(s===2)ov.remove()}};
-$("buyBtn").onclick=()=>{const it=lockedItems();if(!it.length||coins<BOX_PRICE)return;const all=it.concat([{t:"$",id:"coin"}]),pz=all[Math.random()*all.length|0];coins-=BOX_PRICE;
+$("buyBtn").onclick=()=>{const it=lockedItems();if(!it.length||coins<BOXP())return;const all=it.concat([{t:"$",id:"coin"}]),pz=all[Math.random()*all.length|0];coins-=BOXP();
 if(pz.t==="a")ua.push(pz.id);else if(pz.t==="c")uc.push(pz.id);else if(pz.t==="n")unc.push(pz.id);else if(pz.t==="f")unf.push(pz.id);else if(pz.t==="k")ucs.push(pz.id);else if(pz.t==="b")ubg.push(pz.id);else coins+=7;
 coinDisp=coins;saveInv();coinUI();stTxt();openBox(pz)};
 const _rs=$("reset").onclick;$("reset").onclick=function(){const was=resetP;_rs.apply(this,arguments);if(was&&!done){ubg=[];bg="";ap();try{localStorage.removeItem("qgd-ubg")}catch(e){}}};
