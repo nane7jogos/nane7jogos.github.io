@@ -312,6 +312,18 @@ html,body{touch-action:pan-y}
 #pgdots{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:none;justify-content:center;gap:10px;z-index:60;pointer-events:none}
 #pgdots button{pointer-events:auto;border:2px solid var(--line);background:var(--card);border-radius:99px;width:42px;height:32px;font-size:16px;opacity:.65;transition:transform .15s,opacity .15s;font-family:inherit}
 #pgdots button.on{opacity:1;border-color:var(--accent2);transform:scale(1.18)}
+
+#adov{position:fixed;inset:0;z-index:99999;background:rgba(10,8,20,.88);display:flex;align-items:center;justify-content:center;padding:16px;animation:adIn .25s ease-out both;font-family:inherit}
+@keyframes adIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+#adov .adtag{position:absolute;top:max(12px,env(safe-area-inset-top));left:14px;background:#ffd84a;color:#2a2000;font:700 12px/1 system-ui,sans-serif;padding:6px 10px;border-radius:99px;letter-spacing:.3px}
+#adov .adx{position:absolute;top:max(8px,env(safe-area-inset-top));right:10px;width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.45);color:#fff;font:700 22px/1 system-ui,sans-serif;cursor:pointer}
+#adov .adcard{width:min(92vw,560px);border-radius:22px;overflow:hidden;background:var(--adc,#2b4fa8);box-shadow:0 12px 40px rgba(0,0,0,.5);cursor:pointer;color:#fff;text-align:center}
+#adov .adcard img.adimg{display:block;width:100%;height:auto}
+#adov .adalt{padding:22px 18px 6px}
+#adov .adalt img{width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#adov .adalt .adn{font:800 26px/1.15 system-ui,sans-serif;margin:12px 0 6px}
+#adov .adalt .add{font:500 16px/1.35 system-ui,sans-serif;opacity:.92}
+#adov .adbtn{display:inline-block;margin:14px 0 18px;background:#ff5a93;color:#fff;font:800 18px/1 system-ui,sans-serif;padding:14px 26px;border-radius:99px;border:0;box-shadow:0 4px 0 rgba(0,0,0,.25)}
 </style>
 </head>
 <body>
@@ -1062,7 +1074,7 @@ ov.querySelector(".endt").textContent=title;ov.querySelector(".lockrow").textCon
 ov.querySelector(".l2").textContent=a+" × "+b;ov.querySelector(".l1").textContent=((cm&&campWin)||onlineWin)?"🪙 +"+(gain?coinAmt:0)+" Quickpay":"";ov.querySelector(".endtap").textContent=t("tapCont");
 document.body.appendChild(ov);
 let alive=true;const t0=performance.now();
-const close=()=>{if(!alive)return;alive=false;ov.remove();Fx.duck(false);coinDisp=coins;coinUI();if(mode==="camp"&&campWin&&lv<LV.length-1)lv++;toMenu()};
+const close=()=>{if(!alive)return;alive=false;ov.remove();Fx.duck(false);coinDisp=coins;coinUI();if(mode==="camp"&&campWin&&lv<LV.length-1)lv++;toMenu();try{qgdAdMaybe()}catch(e){}};
 ov.onclick=()=>{if(performance.now()-t0>700)close()};
 if(gain){const r=$("coinBtn").getBoundingClientRect(),lr=ov.querySelector(".l1").getBoundingClientRect(),oc=document.createElement("div");oc.id="ovcoin";oc.style.cssText="left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;height:"+r.height+"px";oc.innerHTML='<span class="coin"></span><b></b>';const nb=oc.querySelector("b");nb.textContent=coinDisp;ov.appendChild(oc);
 for(let i=0;i<coinAmt;i++)setTimeout(()=>{if(!alive)return;const c=document.createElement("span");c.className="coin fly";const sx=lr.left+lr.width/2+(Math.random()-.5)*70,sy=lr.top+lr.height/2;c.style.left=(sx-17)+"px";c.style.top=(sy-17)+"px";ov.appendChild(c);
@@ -1285,6 +1297,29 @@ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had){had=tr
 setInterval(()=>{if(pend&&idle())location.reload()},4000);document.addEventListener("visibilitychange",()=>{if(document.hidden&&pend)location.reload()});
 navigator.serviceWorker.getRegistration().then(r=>{if(!r)return;const up=()=>{try{r.update()}catch(e){}};up();setInterval(up,600000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)up()})}).catch(()=>{})})();
 
+
+/* Propaganda dos outros jogos da Nane7jogos (regras de anúncio pago: só em pausas, ≥5 min de jogo, rótulo "Anúncio", X na hora) */
+(function(){
+const ADS=[
+{u:"/Parkour-STAR-/",img:"/Parkour-STAR-/share.png",ic:"/Parkour-STAR-/icon-192.png",n:"Parkour STAR",c:"#2b4fa8",e:"🏃‍♀️⭐",d:{pt:"Corra, pule e pegue estrelas em 70 fases 3D!",en:"Run, jump and grab stars in 70 3D levels!",es:"¡Corre, salta y atrapa estrellas en 70 niveles 3D!"}},
+{u:"/Vida-na-Cidade-RP/",img:"/Vida-na-Cidade-RP/share-v4.png",ic:"/Vida-na-Cidade-RP/icon-192.png",n:"Vida na Cidade RP",c:"#1c2040",e:"🏙️🏠",d:{pt:"Trabalhe, compre casa, carro e roupas numa cidade 3D!",en:"Work, buy a house, a car and clothes in a 3D city!",es:"¡Trabaja, compra casa, coche y ropa en una ciudad 3D!"}}];
+const GAP=5*60*1000,TX={pt:["Anúncio","▶ Jogar grátis","Fechar"],en:["Ad","▶ Play free","Close"],es:["Anuncio","▶ Jugar gratis","Cerrar"]};
+let play=0,idx=0;try{play=+localStorage.getItem("qgd-adplay")||0;idx=+localStorage.getItem("qgd-adidx")||0}catch(e){}
+const save=()=>{try{localStorage.setItem("qgd-adplay",play);localStorage.setItem("qgd-adidx",idx)}catch(e){}};
+setInterval(()=>{let g=false;try{g=inGame}catch(e){}if(g&&!document.hidden){play+=1000;if(play%10000===0)save()}},1000);
+window.qgdAdMaybe=function(){if(play<GAP||navigator.onLine===false||document.getElementById("adov"))return;
+const a=ADS[idx%ADS.length];idx=(idx+1)%ADS.length;play=0;save();
+let L="pt";try{L=TX[lang]?lang:"pt"}catch(e){}const T=TX[L];
+const ov=document.createElement("div");ov.id="adov";ov.setAttribute("role","dialog");ov.setAttribute("aria-label",T[0]+": "+a.n);
+const alt='<div class="adalt"><img alt="" src="'+a.ic+'" onerror="this.replaceWith(Object.assign(document.createElement(\'div\'),{textContent:\''+a.e+'\',style:\'font-size:64px\'}))"><div class="adn">'+a.n+'</div><div class="add">'+a.d[L]+'</div></div>';
+ov.innerHTML='<div class="adtag">'+T[0]+'</div><button class="adx" aria-label="'+T[2]+'">✕</button><div class="adcard" style="--adc:'+a.c+'">'+(L==="pt"?'<img class="adimg" alt="'+a.n+'" src="'+a.img+'">':alt+'<button class="adbtn">'+T[1]+'</button>')+'</div>';
+const im=ov.querySelector("img.adimg");if(im)im.onerror=()=>{im.outerHTML=alt+'<button class="adbtn">'+T[1]+'</button>'};
+const t0=performance.now();let alive=true;
+const close=()=>{if(!alive)return;alive=false;ov.remove()};
+ov.querySelector(".adx").onclick=e=>{e.stopPropagation();close()};
+ov.querySelector(".adcard").onclick=e=>{e.stopPropagation();if(performance.now()-t0<800)return;try{window.open(a.u,"_blank","noopener")}catch(_){}close()};
+document.body.appendChild(ov)};
+})();
 </script>
 </body>
 </html>
