@@ -226,9 +226,9 @@ main{padding:calc(56px + env(safe-area-inset-top,0px)) 14px 14px;gap:0}
 :root[data-skin="white"] .btn,:root[data-skin="white"] .lang.on,:root[data-skin="white"] .mode.on,:root[data-skin="white"] .pts,:root[data-skin="white"] .pow.on,:root[data-skin="black"] .btn,:root[data-skin="black"] .lang.on,:root[data-skin="black"] .mode.on,:root[data-skin="black"] .pts,:root[data-skin="black"] .pow.on{color:#22242b}
 :root[data-cs="heart"]{--csE:"❤️"}:root[data-cs="crown"]{--csE:"👑"}:root[data-cs="star"]{--csE:"⭐"}:root[data-cs="happy"]{--csE:"😊"}:root[data-cs="sad"]{--csE:"😢"}:root[data-cs="love"]{--csE:"😍"}
 
-:root[data-cs] .card.back::after{content:var(--csE);background:none;font-size:34px;filter:none}
-:root[data-cs] .arena .card.back::after{font-size:46px}
-:root[data-cs] .card.mini::after{font-size:20px!important}
+:root[data-cs] .card.back::after{content:var(--csE);background:none;font-size:46px;filter:none}
+:root[data-cs] .arena .card.back::after{font-size:66px}
+:root[data-cs] .card.mini::after{font-size:27px!important}
 #settings .setsec{background:transparent;border:0;padding:4px 2px;margin-bottom:12px}
 #settings .row{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:8px;padding:8px;margin-top:10px;background:var(--card);border:2px solid var(--line);border-radius:24px;box-shadow:0 3px 0 var(--line);scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 #settings .row::-webkit-scrollbar{display:none}
@@ -1089,7 +1089,7 @@ if(id&&!/^(heart|crown|star|happy|sad|love)$/.test(id)){const g=CS_E[id]||id;if(
 const lk=(r,ids)=>[...r.children].forEach((b,i)=>{if(b.disabled&&b.textContent==="🔒")b.textContent=R2.has(ids[i])?"🔒2":"🔒1"});
 const _au=avUI;avUI=function(){_au();lk($("avRow"),AVS)};const _cu=csUI;csUI=function(){_cu();lk($("csRow"),[""].concat(CS_POOL))};
 applyCs(cs0);
-const st=document.createElement("style");st.textContent=":root[data-cs-svg] .card.back::after{content:\"\";font-size:0;background:var(--csU) center/62% no-repeat;filter:drop-shadow(.5px 0 0 #fff) drop-shadow(-.5px 0 0 #fff) drop-shadow(0 .5px 0 #fff) drop-shadow(0 -.5px 0 #fff) drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000)}.avatar,.av,.boxv,:root[data-cs] .card.back::after{text-shadow:.5px 0 #fff,-.5px 0 #fff,0 .5px #fff,0 -.5px #fff,1.1px 0 #000,-1.1px 0 #000,0 1.1px #000,0 -1.1px #000,.8px .8px #000,-.8px .8px #000,.8px -.8px #000,-.8px -.8px #000}svg.pua{filter:drop-shadow(.5px 0 0 #fff) drop-shadow(-.5px 0 0 #fff) drop-shadow(0 .5px 0 #fff) drop-shadow(0 -.5px 0 #fff) drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000)}.av:disabled{text-shadow:none}svg.pua{width:1em;height:1em;vertical-align:-.14em;display:inline-block}svg.pua.t{width:1.15em;height:1.15em;vertical-align:-.2em}";document.head.appendChild(st);
+const st=document.createElement("style");st.textContent=":root[data-cs-svg] .card.back::after{content:\"\";font-size:0;background:var(--csU) center/88% no-repeat;filter:drop-shadow(.5px 0 0 #fff) drop-shadow(-.5px 0 0 #fff) drop-shadow(0 .5px 0 #fff) drop-shadow(0 -.5px 0 #fff) drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000)}.avatar,.av,.boxv,:root[data-cs] .card.back::after{text-shadow:.5px 0 #fff,-.5px 0 #fff,0 .5px #fff,0 -.5px #fff,1.1px 0 #000,-1.1px 0 #000,0 1.1px #000,0 -1.1px #000,.8px .8px #000,-.8px .8px #000,.8px -.8px #000,-.8px -.8px #000}svg.pua{filter:drop-shadow(.5px 0 0 #fff) drop-shadow(-.5px 0 0 #fff) drop-shadow(0 .5px 0 #fff) drop-shadow(0 -.5px 0 #fff) drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000)}.av:disabled{text-shadow:none}svg.pua{width:1em;height:1em;vertical-align:-.14em;display:inline-block}svg.pua.t{width:1.15em;height:1.15em;vertical-align:-.2em}";document.head.appendChild(st);
 const RX=/[-]/;let busy=false;
 function conv(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const t=n.parentNode&&n.parentNode.nodeName;return(t==="SCRIPT"||t==="STYLE"||t==="text"||t==="TEXTAREA")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}}),L=[];let n;while(n=w.nextNode())if(RX.test(n.nodeValue))L.push(n);
 L.forEach(n=>{const f=document.createDocumentFragment();n.nodeValue.split(/([-])/).forEach(p=>{if(!p)return;if(SV[p]){const s=document.createElement("span");s.className="puaw";s.innerHTML=SV[p]();f.appendChild(s)}else f.appendChild(document.createTextNode(p))});if(n.parentNode)n.parentNode.replaceChild(f,n)})}
@@ -1268,9 +1268,9 @@ $("clUse").onclick=async()=>{const c=(prompt(tx(5),"")||"").trim().toUpperCase()
 setInterval(push,15000);document.addEventListener("visibilitychange",()=>{if(document.hidden)push()});setTimeout(push,4000);ui();
 })();
 (function(){if(!('serviceWorker' in navigator))return;let had=!!navigator.serviceWorker.controller,pend=false;
-const go=()=>{if(typeof inGame!=="undefined"&&inGame&&!over){pend=true;return}location.reload()};
+const idle=()=>typeof ld!=="undefined"&&ld==="idle"&&!(typeof inGame!=="undefined"&&inGame);const go=()=>{if(idle())location.reload();else pend=true};
 navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had){had=true;return}go()});
-setInterval(()=>{if(pend&&!(inGame&&!over))location.reload()},4000);
+setInterval(()=>{if(pend&&idle())location.reload()},4000);document.addEventListener("visibilitychange",()=>{if(document.hidden&&pend)location.reload()});
 navigator.serviceWorker.getRegistration().then(r=>{if(!r)return;const up=()=>{try{r.update()}catch(e){}};up();setInterval(up,600000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)up()})}).catch(()=>{})})();
 
 </script>
