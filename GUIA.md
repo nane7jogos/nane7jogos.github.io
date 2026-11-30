@@ -48,7 +48,7 @@ No fim do `index.html` (perto de `serviceWorker.register`): o app procura versã
 Em Configurações, "Salvamento automático": gera um código secreto (QD-XXXX-XXXX-XXXX) e envia o progresso ao Firebase em `/saves/<código>` a cada mudança (verifica a cada 15 s). Precisa da regra `saves` no Firebase (veja LEIA-ME.txt).
 
 ## Perfis (Jogo de verdade / Teste)
-Em Configurações, "Perfil neste celular": guarda o progresso de cada perfil em `qgp-1` e `qgp-2` (o perfil ativo fica em `qgp-cur`) e troca o conteúdo de `qgd-*` ao mudar. Idioma, tema e música são comuns aos dois. O perfil Teste tem botões "Liberar todas as fases" e "+100 moedas".
+Em Configurações, "Perfil neste celular": guarda o progresso de cada perfil em `qgd-prof-1` e `qgd-prof-2` (o perfil ativo fica em `qgd-prof-cur`) e troca o conteúdo de `qgd-*` ao mudar. Idioma, tema e música são comuns aos dois. O perfil Teste tem botões "Liberar todas as fases" e "+100 moedas".
 O perfil Teste também tem: abrir/fechar 1 fase, fechar todas, liberar/trancar toda a loja e alternar Rodada 1/2 (lista `X` no bloco de perfis).
 
 ## Bolinhas de pelúcia e corações de times
