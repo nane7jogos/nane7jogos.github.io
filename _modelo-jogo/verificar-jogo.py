@@ -2,7 +2,10 @@
 """Confere os pontos que já deram problema nos jogos da Nane7jogos.
 Uso:  python3 verificar-jogo.py PASTA_DO_JOGO [OUTRA_PASTA ...]
 Passe todas as pastas de uma vez para também conferir se algum 'id' se repete.
-Resultado: OK, AVISO (olhar) ou ERRO (corrigir antes de dizer que está pronto)."""
+Resultado: OK, AVISO (olhar) ou ERRO (corrigir antes de dizer que está pronto).
+Também confere (lições de 01/12/2026): botão com `hidden` protegido no CSS, sw.js repassando
+e.request, bloco "Modo de abertura" + "Instalar como app" na Config, código de recuperação
+(cópia na nuvem) com o nome certo e o prefixo do jogo na tabela do CLAUDE.md."""
 import json, os, re, sys
 
 def ler(p):
@@ -19,11 +22,27 @@ def png_tam(p):
     except Exception:
         return None
 
+def achar_claude_md(pasta):
+    """Sobe as pastas até achar o CLAUDE.md da raiz do repositório (onde fica a tabela de prefixos)."""
+    d = os.path.abspath(pasta); achado = None
+    while True:
+        c = os.path.join(d, 'CLAUDE.md')
+        if os.path.exists(c): achado = c
+        if os.path.isdir(os.path.join(d, '.git')) or os.path.dirname(d) == d: return achado
+        d = os.path.dirname(d)
+
+def prefixos_da_tabela(cm):
+    """Tudo que está entre crases nas linhas da tabela de prefixos do CLAUDE.md."""
+    t = ler(cm) or ''
+    return set(re.findall(r'`([^`]+)`', '\n'.join(l for l in t.splitlines() if l.strip().startswith('|'))))
+
 def verificar(pasta):
     r = []  # (nivel, texto)
     ok = lambda t: r.append(('OK', t))
     av = lambda t: r.append(('AVISO', t))
     er = lambda t: r.append(('ERRO', t))
+    modelo = os.path.basename(os.path.abspath(pasta)) == '_modelo-jogo'
+    pref = None; chaves = []
     mf = next((n for n in ('manifest.webmanifest', 'manifest.json') if os.path.exists(os.path.join(pasta, n))), None)
     mid = None
     if not mf:
@@ -67,6 +86,11 @@ def verificar(pasta):
         else: av('sw.js não apaga caches antigos')
         (ok if re.search(r"fetch\(", sw) and ('no-cache' in sw or 'no-store' in sw) else av)('Rede primeiro com no-cache/no-store' if 'no-cache' in sw or 'no-store' in sw else 'Não vi "no-cache" no fetch: o jogo pode ficar preso numa versão antiga')
         if 'localStorage' in sw and 'clear' in sw: er('sw.js usa localStorage.clear')
+        alias = set(re.findall(r'(?:const|let|var)\s+(\w+)\s*=\s*(?:e|ev|evt|event)\.request\b', sw)) | {'e.request', 'ev.request', 'evt.request', 'event.request'}
+        chamadas = re.findall(r'fetch\(\s*([\w.]+)', sw)
+        if any(c in alias for c in chamadas): ok('sw.js repassa o pedido original (e.request) ao fetch')
+        elif any(c.endswith('.url') for c in chamadas): av('sw.js busca pelo endereço (req.url) em vez de repassar e.request: usar fetch(e.request,{cache:\'no-cache\'}) como no SeteCraft e no Racha Nitro')
+        else: av('Não vi o sw.js repassar e.request ao fetch')
     ix = ler(os.path.join(pasta, 'index.html'))
     if ix is None: er('Não achei index.html')
     else:
@@ -77,6 +101,43 @@ def verificar(pasta):
         (ok if 'og:image' in ix else av)('imagem de compartilhamento (og:image)' + ('' if 'og:image' in ix else ' faltando'))
         chaves = sorted(set(re.findall(r"localStorage\.(?:get|set|remove)Item\(\s*['\"]([^'\"]+)['\"]", ix)))
         if chaves: ok('chaves de save literais (conferir o prefixo): ' + ', '.join(chaves[:12]))
+        # Botão/elemento com hidden: o CSS com display pode vencer o hidden (Parkour STAR, 01/12/2026)
+        css = ' '.join(re.findall(r'<style[^>]*>(.*?)</style>', ix, re.S)); css = re.sub(r'\s', '', css)
+        geral = re.search(r'(?:^|[},])\[hidden\]\{[^}]*display:none!important', css)
+        ids = set(re.findall(r'<[a-zA-Z]+[^>]*\bid=["\']([\w-]+)["\'][^>]*\shidden(?=[\s>=/])', ix))
+        ids |= set(re.findall(r'<[a-zA-Z]+[^>]*\shidden\b[^>]*\bid=["\']([\w-]+)["\']', ix))
+        ids |= set(re.findall(r"(?:\$|getElementById)\(\s*['\"]([\w-]+)['\"]\s*\)\.hidden\s*=", ix))
+        if ids or re.search(r'\.hidden\s*=', ix):
+            if geral: ok('elementos com hidden protegidos ([hidden]{display:none!important})')
+            else:
+                sem = sorted(i for i in ids if not re.search(r'#' + re.escape(i) + r'\[hidden\]\{[^}]*display:none!important', css))
+                if sem: er('hidden sem proteção no CSS (o botão pode aparecer mesmo oculto): ' + ', '.join(sem[:8]) + '. Acrescentar [hidden]{display:none!important}')
+                else: ok('elementos com hidden protegidos (#id[hidden])')
+        # Bloco da Config
+        tem_modo, tem_inst = 'Modo de abertura' in ix, 'Instalar como app' in ix
+        (ok if tem_modo and tem_inst else av)('Config com "Modo de abertura" e "Instalar como app"' if tem_modo and tem_inst else
+            'Falta na Config: ' + ' e '.join(x for x, t in (('"Modo de abertura"', tem_modo), ('botão "Instalar como app"', tem_inst)) if not t) + ' (copiar do _modelo-jogo)')
+        # Código de recuperação (cópia na nuvem)
+        nomes = set(re.findall(r'rooms/salvo-([a-z0-9]+)-', ix))
+        if not nomes: av('Sem "Código de recuperação" (cópia na nuvem rooms/salvo-<jogo>-<código>): copiar do _modelo-jogo')
+        else:
+            (ok if '{8}' in ix or 'i<8' in ix.replace(' ', '') else av)('código de recuperação com 8 letras' if '{8}' in ix or 'i<8' in ix.replace(' ', '') else 'não vi o código de 8 letras na cópia na nuvem')
+            if pref and not modelo and any(n + '-' != pref.group(1) for n in nomes):
+                av(f'nome na nuvem (salvo-{"/".join(sorted(nomes))}-) diferente do prefixo {pref.group(1)}: conferir')
+            else: ok('cópia na nuvem: salvo-' + '/'.join(sorted(nomes)) + '-<código>')
+    # Restos do modelo esquecidos num jogo de verdade
+    if not modelo:
+        restos = [n for n in ('index.html', 'sw.js', 'manifest.webmanifest', 'manifest.json') if 'modelojogo' in (ler(os.path.join(pasta, n)) or '') or 'Nome do Jogo' in (ler(os.path.join(pasta, n)) or '')]
+        (er if restos else ok)('Sobrou "modelojogo"/"Nome do Jogo" do modelo em: ' + ', '.join(restos) if restos else 'nada esquecido do modelo')
+    # Prefixo na tabela do CLAUDE.md
+    cm = achar_claude_md(pasta)
+    if modelo: pass
+    elif not cm: av('Não achei o CLAUDE.md (tabela de prefixos): criar e pôr o prefixo do jogo')
+    elif sw is not None and pref:
+        tab = prefixos_da_tabela(cm)
+        (ok if pref.group(1) in tab else er)(f'prefixo {pref.group(1)} ' + ('está na tabela do CLAUDE.md' if pref.group(1) in tab else f'NÃO está na tabela de {cm}: acrescentar em TODOS os CLAUDE.md'))
+        fora = [c for c in chaves if not any(c.startswith(t.rstrip('*')) for t in tab)] if ix else []
+        if fora: av('chaves de save fora da tabela do CLAUDE.md: ' + ', '.join(fora[:8]))
     return r, mid
 
 def main():
