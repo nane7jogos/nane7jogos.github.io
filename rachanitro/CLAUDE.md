@@ -37,4 +37,8 @@ Objeto JSON com moedas, recordes (`best`, `bestMap`), carros e pilotos comprados
 
 ## Online
 
-O online (sala livre até 6 e campeonato até 3) usa a sala do Claude e só funciona quando o jogo é aberto pelo link do Claude. Neste site, o botão avisa que o online ainda não está ligado. Para ligar aqui, o caminho combinado é usar o Firebase (como o salvamento na nuvem do Quick Duel), com um caminho só deste jogo (ex.: `rachanitro/...`), sem mexer nos dados do Quick Duel.
+- No link do Claude, o online usa a sala do Claude.
+- Neste site, o online usa o Firebase do mesmo projeto do Quick Duel (`quick-duel-b29fe`), mas só no caminho `/rachanitro/salas/<sala>/p/<jogador>`. Nunca ler nem gravar em `rooms` ou `saves` (são do Quick Duel).
+- Salas: `racha-<código>` (livre, até 6) e `camp-<código>` (campeonato, até 3). Cada jogador grava `{p: presença, t: hora do servidor}` e apaga o próprio nó ao sair; nós com mais de 1 hora são limpos ao entrar.
+- Regra necessária no Firebase (Realtime Database → Regras), junto das que já existem:
+  `"rachanitro": { "salas": { "$sala": { ".read": true, ".write": true } } }`

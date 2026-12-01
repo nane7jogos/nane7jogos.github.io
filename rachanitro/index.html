@@ -946,11 +946,36 @@ resetUI();
 
 /* ---------- online: sala livre (até 6) e campeonato (até 3) ---------- */
 let roomNS=null,grp=null,unsubP=null,roomCode='',rk='livre';const seenGo=new Map(),ghosts=new Map();
-setTimeout(async()=>{try{if(window.claude&&window.claude.use)roomNS=await window.claude.use('room')}catch(e){roomNS=null}},0);
+/* Firebase (mesmo projeto do Quick Duel, espaço próprio /rachanitro/salas) para o site do GitHub */
+const FB_URL='https://quick-duel-b29fe-default-rtdb.firebaseio.com';let fbBlocked=false;
+function fbRoomNS(base){const pid='p'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+ return{join:async name=>{const url=`${base}/rachanitro/salas/${name}/p`;
+  const r0=await fetch(url+'.json').catch(()=>null);if(!r0)throw new Error('upstream_error');if(r0.status===401||r0.status===403){fbBlocked=true;throw new Error('not_permitted')}
+  const init=await r0.json().catch(()=>null)||{};const peers=new Map(),subs=new Set(),now0=Date.now();
+  for(const id in init){const v=init[id];if(v&&typeof v==='object'){if(typeof v.t==='number'&&now0-v.t>36e5){fetch(`${url}/${id}.json`,{method:'DELETE'}).catch(()=>{});continue}peers.set(id,{p:v.p||{},r:now0-9000})}}
+  let mine={},closed=false,sending=false,dirty=true,lastSent=0,es=null,snap=Object.freeze([]),raf=0;
+  const build=()=>{const now=Date.now(),arr=[{peer:pid,presence:Object.freeze({...mine}),sameTab:true,isMe:true,kind:'viewer',guest:false,by:null,updatedAt:now}];
+   peers.forEach((v,id)=>{if(id!==pid&&now-v.r<9000)arr.push({peer:id,presence:v.p,sameTab:false,isMe:false,kind:'viewer',guest:false,by:null,updatedAt:v.r})});snap=Object.freeze(arr)};
+  const emit=()=>{if(raf||closed)return;raf=requestAnimationFrame(()=>{raf=0;build();subs.forEach(f=>{try{f({peers:snap,joined:[],left:[],updated:[]})}catch(e){}})})};
+  const send=async()=>{if(closed||sending)return;const now=Date.now();if(!dirty&&now-lastSent<2000)return;if(now-lastSent<150)return;sending=true;dirty=false;lastSent=now;
+   try{await fetch(`${url}/${pid}.json`,{method:'PUT',body:JSON.stringify({p:mine,t:{'.sv':'timestamp'}})})}catch(e){dirty=true}sending=false};
+  const tick=setInterval(()=>{send();emit()},250);
+  const onEv=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(!m)return;const parts=(m.path||'/').split('/').filter(Boolean),d=m.data,now=Date.now();
+   if(!parts.length){if(e.type==='put')peers.clear();if(d&&typeof d==='object')for(const id in d){const v=d[id];if(v&&typeof v==='object')peers.set(id,{p:v.p||{},r:now});else if(v===null)peers.delete(id)}}
+   else{const id=parts[0];if(id===pid)return;if(parts.length===1){if(d===null)peers.delete(id);else if(typeof d==='object'){const old=peers.get(id);peers.set(id,{p:(d.p!==undefined?d.p:(old&&old.p))||{},r:now})}}
+    else if(parts[1]==='p'){const old=peers.get(id)||{p:{}};let p=parts.length===2?(d||{}):Object.assign({},old.p,{[parts[2]]:d});peers.set(id,{p,r:now})}else{const old=peers.get(id);if(old)old.r=now}}
+   emit()};
+  try{es=new EventSource(url+'.json');es.addEventListener('put',onEv);es.addEventListener('patch',onEv)}catch(e){}
+  const bye=()=>{try{fetch(`${url}/${pid}.json`,{method:'DELETE',keepalive:true})}catch(e){}};addEventListener('pagehide',bye);
+  build();
+  return{name,peers:()=>snap,presence:async patch=>{for(const k in patch){if(patch[k]===null)delete mine[k];else mine[k]=patch[k]}dirty=true;build();send()},
+   onPeers:(fn)=>{subs.add(fn);setTimeout(()=>{build();try{fn({peers:snap,joined:snap,left:[],updated:[]})}catch(e){}},0);return()=>subs.delete(fn)},
+   connected:()=>!closed,leave:async()=>{if(closed)return;closed=true;clearInterval(tick);if(es)es.close();removeEventListener('pagehide',bye);bye();subs.clear()}}}}}
+setTimeout(async()=>{try{if(window.claude&&window.claude.use)roomNS=await window.claude.use('room')}catch(e){roomNS=null}if(!roomNS&&FB_URL&&!window.claude)roomNS=fbRoomNS(FB_URL)},0);
 const UI={livre:{ov:'#ovOnline',name:'#onName',code:'#onCode',out:'#onOut',in:'#onIn',room:'#onRoom',count:'#onCount',list:'#onList',msg:'#onMsg',max:6,pre:'racha-'},
  camp:{ov:'#ovCamp',name:'#cpName',code:'#cpCode',out:'#cpOut',in:'#cpIn',room:'#cpRoom',count:'#cpCount',list:'#cpList',msg:'#cpMsg',max:3,pre:'camp-'}};
 const msg=(k,m)=>{$(UI[k].msg).textContent=m};
-const NOON=window.claude?'O online funciona quando o jogo é aberto pelo link do Claude e compartilhado com os amigos.':'O online ainda não está ligado nesta versão do site. O resto do jogo funciona normalmente.';
+const NOON='O online funciona quando o jogo é aberto pelo link do Claude e compartilhado com os amigos.';
 window.__rnSafe=()=>state==='menu'&&!grp;
 const humans=()=>grp?grp.peers().filter(p=>p.kind==='viewer'):[];
 const prizeReady=()=>Date.now()-(S.lastPrize||0)>=864e5;
@@ -966,7 +991,7 @@ $('#onNew').onclick=()=>newCode('livre');$('#cpNew').onclick=()=>newCode('camp')
 async function joinRoom(k){const u=UI[k],code=$(u.code).value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);S.name=$(u.name).value.trim().slice(0,14);save();
  if(code.length<3){msg(k,'Use um código de 3 a 6 letras ou números.');return}
  if(!roomNS){msg(k,NOON);return}
- if(grp)leaveRoom();msg(k,'Entrando…');try{grp=await roomNS.join(u.pre+code.toLowerCase())}catch(e){grp=null;msg(k,'Não deu para entrar agora. Tente de novo em instantes.');return}
+ if(grp)leaveRoom();msg(k,'Entrando…');try{grp=await roomNS.join(u.pre+code.toLowerCase())}catch(e){grp=null;msg(k,fbBlocked?'O online do site ainda não foi liberado no Firebase (falta a regra rachanitro).':'Não deu para entrar agora. Confira a internet e tente de novo.');return}
  rk=k;roomCode=code;seenGo.clear();grp.presence(myPres()).catch(()=>{});
  unsubP=grp.onPeers(onPeersCh,()=>{msg(rk,'A conexão da sala caiu.');leaveRoom()});
  $(u.room).textContent=code;$(u.out).hidden=true;$(u.in).hidden=false;msg(k,k==='camp'?'Passe o código para até 2 amigos. Valendo prêmio precisa de pelo menos 2 pilotos.':'Passe o código para os amigos. Quando todos estiverem aqui, aperte Largar.');
@@ -1037,3 +1062,4 @@ if('serviceWorker' in navigator){addEventListener('load',()=>{
 </script>
 </body>
 </html>
+
