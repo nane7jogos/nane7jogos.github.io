@@ -19,7 +19,8 @@ O nome da pasta começa com `_`, então o GitHub Pages **não publica** o modelo
 6. No jogo de verdade, fazer `window.__safe` devolver `false` durante a partida (assim a atualização automática não recarrega no meio do jogo).
 7. Conferir:  `python3 _modelo-jogo/verificar-jogo.py pastaDoJogo pastaOutroJogo ...` (passar também as pastas dos outros jogos para detectar `id` repetido). Tem que dar "TUDO CERTO (sem ERRO)".
 8. Adicionar o prefixo novo à tabela do `CLAUDE.md` de TODOS os repositórios e criar o `CLAUDE.md` do jogo.
-9. No celular: Chrome, menu ⋮, "Instalar app" (nunca "Criar atalho"); `chrome://webapks` deve listar o jogo; abrir pelo ícone novo e ver o ícone do jogo nos recentes.
+9. Testar a cópia na nuvem sem internet de verdade: `node _modelo-jogo/testar-nuvem.js pastaDoJogo chaveDoSave nomeDoJogo` (ex.: `node _modelo-jogo/testar-nuvem.js superpizza superpizza-save superpizza`). Tem que dar "TUDO CERTO". Precisa dos ids `bkCode`, `bkMsg`, `bkIn`, `bkNow`, `bkGet`.
+10. No celular: Chrome, menu ⋮, "Instalar app" (nunca "Criar atalho"); `chrome://webapks` deve listar o jogo; abrir pelo ícone novo e ver o ícone do jogo nos recentes.
 
 Diagnóstico no celular: abrir o jogo com `?diag=1` no fim do endereço mostra por 20 segundos o modo (fullscreen/standalone/browser), a orientação e o service worker.
 
