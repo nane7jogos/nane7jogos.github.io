@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <meta name="description" content="Corrida 3D: desvie do trânsito, monte seu carro e dispute o campeonato.">
 <meta property="og:title" content="Racha Nitro">
 <meta property="og:description" content="Desvie. Acelere. Vença.">
@@ -248,6 +248,7 @@ input[type=range]{width:min(260px,100%);accent-color:var(--amb);height:44px}
             <button class="btn big" id="bPlay">Correr</button>
             <button class="btn ghost" id="bOnline">Online · até 6</button>
             <button class="btn ghost" id="bCamp">Campeonato · 3 pilotos</button>
+            <button class="btn ghost" id="bInst" hidden>Instalar como app</button>
           </div>
           <p class="tip" id="menuTip">Recorde: 0,00 km</p>
           <p class="scrollhint"><svg width="16" height="16" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg>Role para baixo para ver as fotos dos carros</p>
@@ -363,6 +364,7 @@ input[type=range]{width:min(260px,100%);accent-color:var(--amb);height:44px}
       <div class="rowc"><div><b>Gráficos</b><small>Alto liga sombras e resolução máxima. Use Baixo se travar.</small></div><div class="opts" data-k="gfx"><button data-v="alto">Alto</button><button data-v="medio">Médio</button><button data-v="baixo">Baixo</button></div></div>
       <div class="rowc"><div><b>Câmera</b><small>Distância atrás do carro</small></div><div class="opts" data-k="cam"><button data-v="perto">Perto</button><button data-v="longe">Longe</button></div></div>
       <div class="rowc"><div><b>Botões na tela</b><small>Setas grandes para celular</small></div><div class="opts" data-k="btns"><button data-v="auto">Auto</button><button data-v="sim">Sempre</button><button data-v="nao">Nunca</button></div></div>
+      <div class="rowc"><div><b>Modo de abertura</b><small id="cMode">Verificando…</small></div><button class="btn ghost" id="cInst" hidden>Instalar como app</button></div>
       <div class="rowc"><div><b>Tela cheia</b><small>Melhor no celular deitado</small></div><button class="btn ghost" id="cFull">Tela cheia</button></div>
       <div class="rowc"><div><b>Zerar progresso</b><small>Apaga moedas, carros e pilotos deste aparelho</small></div><div id="cReset"><button class="btn ghost" id="cRes1">Zerar</button></div></div>
       <p class="credit">Músicas "Turbo na Pista" (corrida) e "Garagem Neon" (menus), compostas para este jogo e tocadas ao vivo pelo navegador. Pilotos e carros são criações originais. O progresso fica salvo neste aparelho.</p>
@@ -1051,6 +1053,17 @@ function updGhosts(){if(!grp){if(ev.on)$('#hEv').textContent=`faltam ${fkm(Math.
   if(vis){v.set(x,2.6,z).project(cam);if(v.z<1){g.l.hidden=false;g.l.style.left=((v.x*.5+.5)*w)+'px';g.l.style.top=((-v.y*.5+.5)*h)+'px'}else g.l.hidden=true}else g.l.hidden=true}
  ghosts.forEach((g,k)=>{if(!alive.has(k)){scene.remove(g.m);disposeCar(g.m);g.l.remove();ghosts.delete(k)}})}
 
+/* ---------- instalar como app ---------- */
+let instEv=null;const isApp=()=>matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function modeTxt(){const m=['fullscreen','standalone','minimal-ui','browser'].find(x=>matchMedia(`(display-mode: ${x})`).matches)||'browser';
+ $('#cMode').textContent=isApp()?`Aberto como app instalado (${m==='fullscreen'?'tela cheia':m}).`:'Aberto no navegador. Para virar app, use Instalar como app ou o menu ⋮ do Chrome → Instalar app.';
+ const can=!!instEv&&!isApp();$('#bInst').hidden=!can;$('#cInst').hidden=!can}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;modeTxt()});
+addEventListener('appinstalled',()=>{instEv=null;modeTxt();$('#cMode').textContent='Instalado! Feche esta aba e abra o Racha Nitro pelo ícone novo na tela inicial.'});
+const doInst=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;modeTxt()};
+$('#bInst').onclick=doInst;$('#cInst').onclick=doInst;modeTxt();
+/* no app instalado, se o Android ainda mostrar as barras, o primeiro toque pede tela cheia */
+let fsTried=false;addEventListener('pointerdown',()=>{if(fsTried||document.fullscreenElement||matchMedia('(display-mode: fullscreen)').matches||!isApp())return;fsTried=true;try{const d=document.documentElement;(d.requestFullscreen?d.requestFullscreen({navigationUI:'hide'}):Promise.reject()).catch(()=>{})}catch(e){}},{capture:true});
 /* ---------- início ---------- */
 updCoins();renderMenu();renderOpts();
 initGL();initShop();renderShop();renderGallery();setTimeout(snapCars,400);
@@ -1063,7 +1076,7 @@ requestAnimationFrame(frame);
 if('serviceWorker' in navigator){addEventListener('load',()=>{
  let had=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had){had=true;return}window.__rnUpdate=true;if(window.__rnSafe&&window.__rnSafe())location.reload()});
- navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(r=>{r.update();setInterval(()=>r.update(),30*60*1000)}).catch(()=>{});
+ navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(r=>{r.update();setInterval(()=>r.update(),30*60*1000)}).catch(()=>{});
 })}
 </script>
 </body>

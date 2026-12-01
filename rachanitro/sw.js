@@ -2,9 +2,9 @@
    Regras: cache com prefixo rachanitro-, rede primeiro para os arquivos do jogo,
    no activate apaga SÓ caches rachanitro- antigos. Nunca toca em caches de outros jogos. */
 const PREFIX = 'rachanitro-';
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = PREFIX + VERSION;
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './icon-maskable-192.png', './apple-touch-icon.png'];
 const CDN = /^(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)$/;
 
 self.addEventListener('install', e => {
