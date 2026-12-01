@@ -75,3 +75,10 @@ Fontes: [taxa](https://support.google.com/googleplay/android-developer/answer/61
 - Teste do menu do ícone: segurar o ícone na tela inicial. "Informações do app" + "Configurações…" do site = app de verdade (WebAPK). Só "Remover" = atalho antigo do Chrome. Atalhos antigos aparecem nas pastas com o selinho do Chrome no cantinho.
 - Regra de trabalho: antes de pedir novos testes à Marilane, olhar o que ela já mandou (capturas) e perguntar uma coisa só por vez. Ela usa só o celular.
 - Racha Nitro ganhou cópia na nuvem com código de 8 letras (01/12/2026, sw v12): chaves `rachanitro-bk` e `rachanitro-bkT`, caminho `rooms/salvo-rachanitro-<código>/b.json`, igual ao modelo. Recuperar grava o save e recarrega a página. Só funciona no site (https), nunca dentro do Claude.
+
+## Resumo da conversa sobre a skill de jogos (01/12/2026)
+
+- A skill `nane7jogos-jogos` existe. Versão nova proposta: mais curta (sem tabela de prefixos nem pendências, manda ler `CLAUDE.md`, este arquivo e `_modelo-jogo/`), descrição com as palavras da Marilane, roteiro fixo de entrega e parte de segurança das crianças.
+- Ainda a fazer: (1) reforçar `verificar-jogo.py` com CSS do botão `hidden`, `sw.js` repassando `e.request`, bloco "Instalar como app" na Config, código de recuperação e prefixo novo na tabela; (2) guardar no `_modelo-jogo/` o teste automático da cópia na nuvem; (3) testar a skill com casos reais ("instalou como Chrome", "criar jogo novo", "subir fase do Quick Duel").
+- Conectores/plugins avaliados: Firebase (Google) para apertar as regras do banco antes de divulgar; Pwa2play (comunidade) para Play Store, analisar antes de usar. Nada deixa ver a tela do celular da Marilane.
+- Casos em aberto: Racha Nitro com ícone do Chrome nos recentes (estético); Quick Duel fases 11+ (testar para 4 jogadores); Parkour STAR com `id` `./` (só trocar com a combinação dela); Play Store e anúncios adiados; regras do Firebase abertas.
