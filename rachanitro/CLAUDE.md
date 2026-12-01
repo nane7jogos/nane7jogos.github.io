@@ -29,7 +29,8 @@ Antes de mexer em qualquer coisa, leia e siga estas regras. Elas valem para todo
 - `index.html` — o jogo inteiro (Three.js r128 via CDN).
 - `manifest.webmanifest` — app instalável, abre deitado (`landscape`) em tela cheia.
 - `sw.js` — service worker com as regras acima.
-- `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — ícones do app.
+- `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — ícones do app (carro azul de trás, avenida ao entardecer).
+- `share.png` (1200×630) — imagem do link compartilhado; `feature-graphic-1024x500.png` — destaque para a Play Store.
 
 ## Save (`rachanitro-save`)
 
