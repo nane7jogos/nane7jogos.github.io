@@ -25,11 +25,12 @@ mesmo armazenamento no celular. Para um jogo nunca atrapalhar o outro:
    | SeteCraft | `setecraft`, `ilhaCfg`, `ilhaLenhador3d` | `setecraft-` |
    | Parkour STAR | `pulapula3d` | `parkourstar-` (cópia antiga em /parkour: `pulapula-`) |
    | Vida na Cidade RP (repositório próprio) | `vidaCidadeRP`, `vidaCidadeRPon`, `vidaCidadeRPId`, `vidaCidadeRPSala`, `vidaCidadeRPBk`, `vidaCidadeRPBkT`, `vcrpCfg` | `vidacidaderp-` |
+   | Racha Nitro (pasta /rachanitro/) | `rachanitro-` (hoje só `rachanitro-save`; o save antigo `rachaNitro` é só lido) | `rachanitro-` |
 
    Um jogo novo ganha um prefixo novo, que entra nesta tabela.
 6. **Ao desinstalar um app do celular, nunca marcar "apagar dados".** Isso apagaria o
    progresso de todos os jogos ao mesmo tempo.
 7. **O `id` do manifesto é único por jogo e começa com `/`.** O `id` é lido a partir da raiz
    do site, então `"./"` vira `https://nane7jogos.github.io/` em TODOS os jogos e o Chrome
-   confunde os apps. Use o caminho do jogo, como `"/setecraft/"`. (Quick Duel: `./index.html`
+   confunde os apps. Use o caminho do jogo, como `"/setecraft/"` ou `"/rachanitro/"`. (Quick Duel: `./index.html`
    = `/index.html`; a cópia antiga em /parkour e o Parkour STAR ainda usam `"./"`.)

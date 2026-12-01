@@ -1,0 +1,40 @@
+# Racha Nitro — regras desta pasta
+
+Jogo de corrida 3D da Nane7jogos. Endereço: https://nane7jogos.github.io/rachanitro/
+
+Antes de mexer em qualquer coisa, leia e siga estas regras. Elas valem para todos os jogos da Nane7jogos e nunca mudam.
+
+## Regras obrigatórias
+
+1. **Pasta e escopo próprios.** O jogo vive só na pasta `/rachanitro/` do repositório nane7jogos.github.io. Nada fora desta pasta pertence a ele. O manifesto usa `start_url` e `scope` = `"./"`.
+2. **Service worker só deste jogo** (`sw.js`):
+   - o nome do cache começa com `rachanitro-`;
+   - no `activate`, apaga SÓ caches que começam com `rachanitro-`;
+   - só responde a arquivos de dentro desta pasta (e às bibliotecas de CDN que o jogo usa). Nunca toca em arquivos ou caches de outros jogos.
+3. **Saves com nome próprio:**
+   - toda chave do localStorage começa com `rachanitro-` (hoje só existe `rachanitro-save`);
+   - nunca usar `localStorage.clear()`;
+   - nunca apagar chaves nem caches de outro jogo.
+4. **Atualizar nunca pode exigir desinstalar:**
+   - os arquivos do jogo são buscados na rede primeiro (network-first, `no-store`);
+   - save antigo é sempre convertido para o formato novo, nunca apagado (o save antigo `rachaNitro` é só lido e mantido);
+   - o progresso dos jogadores não pode se perder.
+5. **Prefixos deste jogo:** saves `rachanitro-` · cache `rachanitro-`.
+6. Ao desinstalar o app do celular, NUNCA marcar "apagar dados" (apagaria o progresso de todos os jogos do site).
+7. **Id do manifesto único e começando com "/":** `"/rachanitro/"`. Não trocar para `"./"`.
+8. Ao publicar uma versão nova, aumentar `VERSION` em `sw.js` (ex.: `v1` → `v2`). O jogo recarrega sozinho só na tela inicial, nunca no meio de uma corrida.
+
+## Arquivos
+
+- `index.html` — o jogo inteiro (Three.js r128 via CDN).
+- `manifest.webmanifest` — app instalável, abre deitado (`landscape`) em tela cheia.
+- `sw.js` — service worker com as regras acima.
+- `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — ícones do app.
+
+## Save (`rachanitro-save`)
+
+Objeto JSON com moedas, recordes (`best`, `bestMap`), carros e pilotos comprados, pintura (`paint`), peças compradas (`ownParts`) e montadas por carro (`fit`), volumes (`volMenu`, `volGame`, `sfx`), brilho, gráficos, câmera, botões, nome e `lastPrize` (hora do último prêmio do campeonato). Campos novos sempre ganham valor padrão quando faltam; nada é apagado.
+
+## Online
+
+O online (sala livre até 6 e campeonato até 3) usa a sala do Claude e só funciona quando o jogo é aberto pelo link do Claude. Neste site, o botão avisa que o online ainda não está ligado. Para ligar aqui, o caminho combinado é usar o Firebase (como o salvamento na nuvem do Quick Duel), com um caminho só deste jogo (ex.: `rachanitro/...`), sem mexer nos dados do Quick Duel.
