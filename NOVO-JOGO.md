@@ -5,6 +5,8 @@ Ler junto com o CLAUDE.md. Regra de ouro: nunca pedir para desinstalar e nunca m
 
 ## Parte 1: criar um jogo novo sem erros
 
+**Atalho:** a pasta `_modelo-jogo/` deste repositório já traz tudo isto pronto (manifesto, service worker, save, código de recuperação, botão de instalar, diagnóstico). Copiar e seguir o `_modelo-jogo/LEIA-ME.md`. Depois rodar `python3 _modelo-jogo/verificar-jogo.py <pastas dos jogos>`: tem que dar "TUDO CERTO (sem ERRO)". Os passos abaixo explicam o porquê de cada item.
+
 1. **Nome e prefixo.** Escolher um prefixo que não está na tabela do CLAUDE.md. Vale para chaves de save (localStorage) e para o nome do cache. Ex.: Racha Nitro usa `rachanitro-`.
 2. **Lugar.** Pasta do site principal (`nane7jogos.github.io/nomedojogo/`) ou repositório próprio. Nunca misturar arquivos de dois jogos.
 3. **Manifesto.**

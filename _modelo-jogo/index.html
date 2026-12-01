@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nome do Jogo</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#101820">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="Descrição curta do jogo.">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<!-- Divulgação (cartão do WhatsApp): trocar o endereço e criar share.png (1200x630) -->
+<meta property="og:title" content="Nome do Jogo">
+<meta property="og:description" content="Descrição curta do jogo.">
+<meta property="og:url" content="https://nane7jogos.github.io/modelojogo/">
+<meta property="og:image" content="https://nane7jogos.github.io/modelojogo/share.png">
+<meta property="og:type" content="website">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#101820;color:#fff;font-family:system-ui,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1{margin:0;font-size:28px}
+button{font:700 18px system-ui;padding:12px 20px;border-radius:14px;border:0;background:#ffb020;color:#101820}
+button.ghost{background:#2a3744;color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#cfg{display:none;max-width:520px;width:92%;background:#1a2530;border-radius:16px;padding:14px;gap:10px;flex-direction:column}
+#cfg.on{display:flex}
+#cfg small{color:#a9b7c4}
+input{font:700 18px system-ui;padding:10px;border-radius:12px;border:2px solid #3a4a5a;background:#101820;color:#fff;text-transform:uppercase;width:100%}
+#rot{position:fixed;inset:0;background:#101820;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;z-index:50}
+#diag{position:fixed;left:0;right:0;top:0;z-index:99;background:#000c;color:#fff;font:13px/1.4 monospace;padding:8px;white-space:pre-wrap;pointer-events:none}
+</style>
+</head>
+<body>
+<h1>Nome do Jogo</h1>
+<!-- ======= TROCAR POR O JOGO DE VERDADE. Este contador só mostra como salvar. ======= -->
+<div id="pts" style="font-size:48px;font-weight:800">0</div>
+<div class="row"><button id="tap">Tocar (+1)</button><button class="ghost" id="bCfg">Config</button></div>
+
+<div id="cfg">
+  <b>Modo de abertura</b>
+  <small id="cMode">Verificando…</small>
+  <button id="cInst" hidden>Instalar como app</button>
+  <b>Código de recuperação</b>
+  <small>O jogo guarda uma cópia na internet sozinho. Anote este código: se trocar de celular, digite aqui para voltar tudo.</small>
+  <div id="bkCode" style="font:800 22px monospace;letter-spacing:3px"></div>
+  <small id="bkMsg"></small>
+  <input id="bkIn" maxlength="9" placeholder="Código para recuperar">
+  <div class="row"><button id="bkGet">Recuperar com o código</button><button class="ghost" id="bkNow">Fazer cópia agora</button></div>
+</div>
+
+<!-- Aviso de girar (só se o jogo é deitado). Para jogo em pé, apagar este bloco e o código "rot" no script. -->
+<div id="rot"><div style="font-size:56px">📱</div><h2 style="margin:0">Gire o celular</h2><div>Este jogo é para jogar com o celular deitado.</div><button id="rotOk">Jogar assim mesmo</button></div>
+
+<script>
+/* ===== PREFIXO DO JOGO: tudo que o jogo guarda começa com ele. Trocar ao copiar o modelo. ===== */
+const PREFIX='modelojogo-';
+const SAVE_KEY=PREFIX+'save';            // progresso
+const BK_KEY=PREFIX+'bk';                // código de recuperação
+const BKT_KEY=PREFIX+'bkT';              // hora da última cópia na nuvem
+const FB_URL='https://quick-duel-b29fe-default-rtdb.firebaseio.com';
+const $=id=>document.getElementById(id);
+
+/* ===== SAVE: sempre converte o save antigo para o formato novo, nunca apaga ===== */
+const fresh=()=>({v:1,pts:0});            // incluir aqui todo campo novo, com valor inicial
+let S=fresh();
+function load(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s&&typeof s==='object')S=Object.assign(fresh(),s)}catch(e){}}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}bkSoon()}
+load();
+
+/* ===== CÓPIA NA NUVEM COM CÓDIGO (só fora do Claude, só em https) ===== */
+const online=location.protocol==='https:'&&!/claude/.test(location.hostname);
+function bkCode(){let c='';try{c=localStorage.getItem(BK_KEY)||''}catch(e){}
+  if(!/^[A-Z0-9]{8}$/.test(c)){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';c='';for(let i=0;i<8;i++)c+=a[Math.floor(Math.random()*a.length)];try{localStorage.setItem(BK_KEY,c)}catch(e){}}
+  return c}
+const bkShow=c=>c.slice(0,4)+'-'+c.slice(4);
+const bkUrl=c=>FB_URL+'/rooms/salvo-modelojogo-'+c.toLowerCase()+'/b.json';   // trocar "modelojogo" pelo nome do jogo
+let bkT=0;function bkSoon(){if(!online)return;clearTimeout(bkT);bkT=setTimeout(bkPush,4000)}
+async function bkPush(){if(!online)return;try{const r=await fetch(bkUrl(bkCode()),{method:'PUT',body:JSON.stringify({t:Date.now(),d:S})});if(r.ok){localStorage.setItem(BKT_KEY,String(Date.now()));bkMsgShow()}}catch(e){}}
+function bkMsgShow(){let t=0;try{t=+localStorage.getItem(BKT_KEY)||0}catch(e){}
+  $('bkMsg').textContent=!online?'Aqui a cópia na nuvem não funciona. Use o endereço do jogo.':t?'☁️ Última cópia: '+new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'☁️ A cópia é feita sozinha enquanto você joga.'}
+$('bkGet').onclick=async()=>{const c=($('bkIn').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==8){$('bkMsg').textContent='O código tem 8 letras e números.';return}
+  $('bkMsg').textContent='Procurando...';
+  try{const r=await fetch(bkUrl(c));const j=r.ok?await r.json():null;if(!j||!j.d){$('bkMsg').textContent='Não achei nada com esse código. Confira as letras.';return}
+    S=Object.assign(fresh(),j.d);try{localStorage.setItem(BK_KEY,c)}catch(e){}save();render();$('bkCode').textContent=bkShow(c);$('bkMsg').textContent='Pronto! Progresso recuperado ✅'}
+  catch(e){$('bkMsg').textContent='Sem internet agora. Tente de novo.'}};
+$('bkNow').onclick=()=>{bkPush().then(()=>{})};
+
+/* ===== JOGO DE EXEMPLO ===== */
+function render(){$('pts').textContent=S.pts}
+$('tap').onclick=()=>{S.pts++;render();save()};
+$('bCfg').onclick=()=>$('cfg').classList.toggle('on');
+render();$('bkCode').textContent=bkShow(bkCode());bkMsgShow();
+document.addEventListener('visibilitychange',()=>{if(document.hidden){save();bkPush()}});
+
+/* ===== INSTALAR COMO APP ===== */
+let instEv=null;
+const isApp=()=>matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function modeTxt(){const m=['fullscreen','standalone','minimal-ui','browser'].find(x=>matchMedia('(display-mode: '+x+')').matches)||'browser';
+  $('cMode').textContent=isApp()?'Aberto como app instalado ('+(m==='fullscreen'?'tela cheia':m)+').':'Aberto no navegador. Para virar app: botão abaixo, ou menu ⋮ do Chrome > Instalar app. Não use "Criar atalho".';
+  $('cInst').hidden=!(instEv&&!isApp())}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;modeTxt()});
+addEventListener('appinstalled',()=>{instEv=null;modeTxt();$('cMode').textContent='Instalado! Feche esta aba e abra pelo ícone novo (lista de apps).'});
+$('cInst').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;modeTxt()};
+modeTxt();
+
+/* ===== AVISO DE GIRAR (jogo deitado) ===== */
+let rotOk=false;function rot(){$('rot').style.display=(!rotOk&&innerHeight>innerWidth)?'flex':'none'}
+$('rotOk').onclick=()=>{rotOk=true;rot()};addEventListener('resize',rot);rot();
+
+/* ===== SERVICE WORKER + ATUALIZAÇÃO AUTOMÁTICA (nunca no meio da partida) ===== */
+window.__safe=()=>true;  // no jogo de verdade: devolver false durante a partida
+if('serviceWorker' in navigator&&online){addEventListener('load',()=>{
+  let had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had){had=true;return}window.__upd=true;if(window.__safe())location.reload()});
+  setInterval(()=>{if(window.__upd&&window.__safe())location.reload()},4000);
+  navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(r=>{r.update();setInterval(()=>r.update(),30*60*1000)}).catch(()=>{});
+})}
+
+/* ===== FAIXA DE DIAGNÓSTICO: abrir o jogo com ?diag=1 no endereço ===== */
+if(/[?&]diag=1/.test(location.search)){addEventListener('load',()=>{const m=['fullscreen','standalone','minimal-ui','browser'].filter(x=>matchMedia('(display-mode: '+x+')').matches);
+  const d=document.createElement('div');d.id='diag';
+  d.textContent='DIAGNOSTICO\nmodo: '+m.join(',')+'\ntela: '+innerWidth+'x'+innerHeight+' ('+(innerWidth>innerHeight?'deitado':'em pe')+')\nSW controlando: '+(navigator.serviceWorker&&navigator.serviceWorker.controller?'sim':'nao')+'\nurl: '+location.href;
+  document.body.appendChild(d);setTimeout(()=>d.remove(),20000)})}
+</script>
+</body>
+</html>
