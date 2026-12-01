@@ -34,7 +34,8 @@ def achar_claude_md(pasta):
 def prefixos_da_tabela(cm):
     """Tudo que está entre crases nas linhas da tabela de prefixos do CLAUDE.md."""
     t = ler(cm) or ''
-    return set(re.findall(r'`([^`]+)`', '\n'.join(l for l in t.splitlines() if l.strip().startswith('|'))))
+    tab = set(re.findall(r'`([^`]+)`', '\n'.join(l for l in t.splitlines() if l.strip().startswith('|'))))
+    return tab or set(re.findall(r'`([^`]+)`', t))  # CLAUDE.md sem tabela (ex.: Vida na Cidade RP): vale a lista em texto
 
 def verificar(pasta):
     r = []  # (nivel, texto)
@@ -110,19 +111,38 @@ def verificar(pasta):
         if ids or re.search(r'\.hidden\s*=', ix):
             if geral: ok('elementos com hidden protegidos ([hidden]{display:none!important})')
             else:
-                sem = sorted(i for i in ids if not re.search(r'#' + re.escape(i) + r'\[hidden\]\{[^}]*display:none!important', css))
-                if sem: er('hidden sem proteção no CSS (o botão pode aparecer mesmo oculto): ' + ', '.join(sem[:8]) + '. Acrescentar [hidden]{display:none!important}')
-                else: ok('elementos com hidden protegidos (#id[hidden])')
+                regras = re.findall(r'([^{}]+)\{([^}]*)\}', css)
+                def tem_display(i):
+                    tag = re.search(r'<([a-zA-Z]+)([^>]*\bid=["\']' + re.escape(i) + r'["\'][^>]*)>', ix)
+                    nome, attrs = (tag.group(1).lower(), tag.group(2)) if tag else ('', '')
+                    cls = re.search(r'class=["\']([^"\']*)', attrs)
+                    alvos = [r'#' + re.escape(i) + r'(?![\w-])'] + [r'\.' + re.escape(c) + r'(?![\w-])' for c in (cls.group(1).split() if cls else [])]
+                    for sel, corpo in regras:
+                        if 'display:' not in corpo or 'display:none' in corpo: continue
+                        for parte in sel.split(','):
+                            if any(re.search(a, parte) for a in alvos) or (nome and re.fullmatch(r'(?:[\w.#\[\]="-]*\s*[>+~ ]\s*)?' + nome, parte)):
+                                if '[hidden]' not in parte: return True
+                    return False
+                prot = lambda i: re.search(r'#' + re.escape(i) + r'\[hidden\][^{]*\{[^}]*display:none!important', css)
+                ruins = sorted(i for i in ids if not prot(i) and tem_display(i))
+                soltos = sorted(i for i in ids if not prot(i) and not tem_display(i))
+                if ruins: er('hidden vencido pelo CSS (o elemento aparece mesmo oculto): ' + ', '.join(ruins[:8]) + '. Acrescentar [hidden]{display:none!important}')
+                if soltos: av('hidden sem a proteção [hidden]{display:none!important} (hoje funciona, mas é bom pôr): ' + ', '.join(soltos[:8]))
+                if not ruins and not soltos: ok('elementos com hidden protegidos (#id[hidden])')
         # Bloco da Config
         tem_modo, tem_inst = 'Modo de abertura' in ix, 'Instalar como app' in ix
         (ok if tem_modo and tem_inst else av)('Config com "Modo de abertura" e "Instalar como app"' if tem_modo and tem_inst else
             'Falta na Config: ' + ' e '.join(x for x, t in (('"Modo de abertura"', tem_modo), ('botão "Instalar como app"', tem_inst)) if not t) + ' (copiar do _modelo-jogo)')
         # Código de recuperação (cópia na nuvem)
         nomes = set(re.findall(r'rooms/salvo-([a-z0-9]+)-', ix))
-        if not nomes: av('Sem "Código de recuperação" (cópia na nuvem rooms/salvo-<jogo>-<código>): copiar do _modelo-jogo')
+        sem_nome = "rooms/salvo-'+" in ix.replace(' ', '') or 'rooms/salvo-"+' in ix.replace(' ', '')
+        if not nomes and sem_nome and ('{8}' in ix or 'i<8' in ix.replace(' ', '')):
+            ok('código de recuperação de 8 letras (caminho salvo-<código>, sem o nome do jogo: padrão antigo do SeteCraft)')
+        elif not nomes: av('Sem "Código de recuperação" (cópia na nuvem rooms/salvo-<jogo>-<código>): copiar do _modelo-jogo')
         else:
             (ok if '{8}' in ix or 'i<8' in ix.replace(' ', '') else av)('código de recuperação com 8 letras' if '{8}' in ix or 'i<8' in ix.replace(' ', '') else 'não vi o código de 8 letras na cópia na nuvem')
-            if pref and not modelo and any(n + '-' != pref.group(1) for n in nomes):
+            doc = ler(achar_claude_md(pasta) or '') or ''
+            if pref and not modelo and any(n + '-' != pref.group(1) and f'salvo-{n}-' not in doc for n in nomes):
                 av(f'nome na nuvem (salvo-{"/".join(sorted(nomes))}-) diferente do prefixo {pref.group(1)}: conferir')
             else: ok('cópia na nuvem: salvo-' + '/'.join(sorted(nomes)) + '-<código>')
     # Restos do modelo esquecidos num jogo de verdade
@@ -138,14 +158,15 @@ def verificar(pasta):
         (ok if pref.group(1) in tab else er)(f'prefixo {pref.group(1)} ' + ('está na tabela do CLAUDE.md' if pref.group(1) in tab else f'NÃO está na tabela de {cm}: acrescentar em TODOS os CLAUDE.md'))
         fora = [c for c in chaves if not any(c.startswith(t.rstrip('*')) for t in tab)] if ix else []
         if fora: av('chaves de save fora da tabela do CLAUDE.md: ' + ', '.join(fora[:8]))
-    return r, mid
+    return r, mid, (pref.group(1) if pref else None), (None if modelo else achar_claude_md(pasta))
 
 def main():
     pastas = sys.argv[1:]
     if not pastas: print(__doc__); return 2
-    ids = {}; falhas = 0
+    ids = {}; falhas = 0; prefs = {}; cms = set()
     for p in pastas:
-        r, mid = verificar(p)
+        r, mid, pf, cm = verificar(p)
+        if pf and cm: prefs[pf] = p; cms.add(cm)
         print(f'\n=== {p}')
         for n, t in r:
             print(f'  [{n}] {t}')
@@ -154,6 +175,11 @@ def main():
     for mid, ps in ids.items():
         if len(ps) > 1:
             print(f'\n[AVISO] id repetido {mid!r}: {", ".join(ps)}')
+    # A tabela de prefixos tem que estar igual em TODOS os CLAUDE.md
+    for cm in sorted(cms):
+        tab = prefixos_da_tabela(cm)
+        falta = sorted(pf for pf in prefs if pf not in tab)
+        if falta: print(f'\n[AVISO] {cm} não cita o prefixo de: ' + ', '.join(f'{prefs[pf]} ({pf})' for pf in falta))
     print(f'\n{"TUDO CERTO (sem ERRO)" if not falhas else str(falhas) + " ERRO(S): corrigir antes de avisar que está pronto"}')
     return 1 if falhas else 0
 
