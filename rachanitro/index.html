@@ -366,6 +366,7 @@ input[type=range]{width:min(260px,100%);accent-color:var(--amb);height:44px}
       <div class="rowc"><div><b>Botões na tela</b><small>Setas grandes para celular</small></div><div class="opts" data-k="btns"><button data-v="auto">Auto</button><button data-v="sim">Sempre</button><button data-v="nao">Nunca</button></div></div>
       <div class="rowc"><div><b>Modo de abertura</b><small id="cMode">Verificando…</small></div><button class="btn ghost" id="cInst" hidden>Instalar como app</button></div>
       <div class="rowc"><div><b>Tela cheia</b><small>Melhor no celular deitado</small></div><button class="btn ghost" id="cFull">Tela cheia</button></div>
+      <div class="rowc" id="bkBox"><div><b>Cópia na nuvem</b><small id="bkMsg">A cópia é feita sozinha. Anote o código: com ele você recupera o progresso em outro aparelho.</small><div id="bkCode" style="font-family:'Russo One',sans-serif;font-size:22px;letter-spacing:3px;margin-top:6px"></div><input id="bkIn" placeholder="Código de 8 letras" maxlength="9" autocapitalize="characters" autocomplete="off" style="margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0b1b1e;color:inherit;font:inherit;width:190px"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="bkNow">Copiar agora</button><button class="btn ghost" id="bkGet">Recuperar</button></div></div>
       <div class="rowc"><div><b>Zerar progresso</b><small>Apaga moedas, carros e pilotos deste aparelho</small></div><div id="cReset"><button class="btn ghost" id="cRes1">Zerar</button></div></div>
       <p class="credit">Músicas "Turbo na Pista" (corrida) e "Garagem Neon" (menus), compostas para este jogo e tocadas ao vivo pelo navegador. Pilotos e carros são criações originais. O progresso fica salvo neste aparelho.</p>
     </div>
@@ -414,7 +415,7 @@ const avatar=p=>`<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100"
 const DEF={coins:0,best:0,cars:['brisa'],car:'brisa',pilots:['leo'],pilot:'leo',paint:{},music:.55,volMenu:.55,volGame:.6,sfx:.8,gfx:'alto',cam:'perto',btns:'auto',name:'',bright:.95};
 const SAVE_KEY='rachanitro-save';let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(SAVE_KEY)||localStorage.getItem('rachaNitro')||'{}'))}catch(e){S=Object.assign({},DEF)}
 if(!S.paint||typeof S.paint!=='object')S.paint={};if(!S.fit||typeof S.fit!=='object')S.fit={};if(!Array.isArray(S.ownParts))S.ownParts=[];if(typeof S.bright!=='number')S.bright=.95;if(typeof S.volMenu!=='number')S.volMenu=typeof S.music==='number'?S.music:.55;if(typeof S.volGame!=='number')S.volGame=typeof S.music==='number'?S.music:.6;
-const save=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}try{window.__rnBk&&window.__rnBk()}catch(e){}};
 const car=()=>CARS.find(c=>c.id===S.car)||CARS[0];
 const pil=()=>PILOTS.find(p=>p.id===S.pilot)||PILOTS[0];
 const paintOf=c=>S.paint[c.id]||c.col;
@@ -1072,6 +1073,31 @@ requestAnimationFrame(frame);
 }
 </script>
 <script>
+/* Cópia na nuvem com código de 8 letras (só no site, em https). Chaves: rachanitro-bk e rachanitro-bkT.
+   Caminho no Firebase: rooms/salvo-rachanitro-<código>/b.json. Recuperar troca o save deste aparelho pelo da nuvem. */
+(()=>{const online=location.protocol==='https:'&&!window.claude&&!/claude/.test(location.hostname);
+const BK='rachanitro-bk',BKT='rachanitro-bkT',KEY='rachanitro-save',A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const url=c=>'https://quick-duel-b29fe-default-rtdb.firebaseio.com/rooms/salvo-rachanitro-'+c.toLowerCase()+'/b.json';
+const el=id=>document.getElementById(id);
+function code(){let c='';try{c=localStorage.getItem(BK)||''}catch(e){}if(!/^[A-Z2-9]{8}$/.test(c)){c='';for(let i=0;i<8;i++)c+=A[Math.floor(Math.random()*A.length)];try{localStorage.setItem(BK,c)}catch(e){}}return c}
+const show=c=>c.slice(0,4)+'-'+c.slice(4);
+function msg(t){const m=el('bkMsg');if(m)m.textContent=t}
+function status(){if(!online){msg('Aqui a cópia na nuvem não funciona. Abra o jogo pelo endereço do site.');return}let t=0;try{t=+localStorage.getItem(BKT)||0}catch(e){}
+ msg(t?'☁️ Última cópia: '+new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'☁️ A cópia é feita sozinha. Anote o código: com ele você recupera o progresso em outro aparelho.')}
+let busy=false,last=0,timer=0;
+async function push(force){if(!online||busy||navigator.onLine===false)return;if(!force&&Date.now()-last<120000)return;let d='';try{d=localStorage.getItem(KEY)||''}catch(e){}if(!d)return;
+ busy=true;last=Date.now();try{const r=await fetch(url(code()),{method:'PUT',body:JSON.stringify({t:Date.now(),d})});if(r.ok){try{localStorage.setItem(BKT,''+Date.now())}catch(e){}status()}}catch(e){}busy=false}
+window.__rnBk=()=>{if(!online)return;clearTimeout(timer);timer=setTimeout(()=>push(false),5000)};
+const box=el('bkBox');if(!box)return;
+if(!online){el('bkNow').disabled=true;el('bkGet').disabled=true;el('bkIn').disabled=true}
+el('bkCode').textContent=show(code());status();
+el('bkNow').onclick=async()=>{msg('Fazendo a cópia na nuvem…');await push(true);setTimeout(status,300)};
+el('bkGet').onclick=async()=>{const c=(el('bkIn').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==8){msg('O código tem 8 letras e números.');return}msg('Procurando…');
+ try{const r=await fetch(url(c));const j=r.ok?await r.json():null;if(!j||!j.d){msg('Não achei nada com esse código. Confira as letras.');return}
+  JSON.parse(j.d);try{localStorage.setItem(KEY,j.d);localStorage.setItem(BK,c)}catch(e){msg('Não consegui gravar neste aparelho.');return}
+  msg('Pronto! Progresso recuperado ✅ Abrindo de novo…');setTimeout(()=>location.reload(),1200)}catch(e){msg('Sem internet agora, ou o código está errado. Tente de novo.')}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)push(true)});
+setTimeout(()=>push(true),8000);setInterval(()=>push(false),180000)})();
 /* Atualização automática: o service worker novo assume sozinho e o jogo só recarrega
    na tela inicial (nunca no meio de uma corrida). O progresso fica salvo em rachanitro-save. */
 if('serviceWorker' in navigator){addEventListener('load',()=>{
