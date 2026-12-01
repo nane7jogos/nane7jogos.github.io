@@ -1054,11 +1054,12 @@ function updGhosts(){if(!grp){if(ev.on)$('#hEv').textContent=`faltam ${fkm(Math.
  ghosts.forEach((g,k)=>{if(!alive.has(k)){scene.remove(g.m);disposeCar(g.m);g.l.remove();ghosts.delete(k)}})}
 
 /* ---------- instalar como app ---------- */
-let instEv=null;const isApp=()=>matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let instEv=null;const isApp=()=>!document.fullscreenElement&&(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true);
 function modeTxt(){const m=['fullscreen','standalone','minimal-ui','browser'].find(x=>matchMedia(`(display-mode: ${x})`).matches)||'browser';
- $('#cMode').textContent=isApp()?`Aberto como app instalado (${m==='fullscreen'?'tela cheia':m}).`:'Aberto no navegador. Para virar app, use Instalar como app ou o menu ⋮ do Chrome → Instalar app.';
+ $('#cMode').textContent=isApp()?`Aberto sem a barra do navegador (${m==='fullscreen'?'tela cheia':m}). Para ter certeza de que é o app, aperte o botão de recentes: o cartão deve mostrar o ícone do Racha Nitro, não o do Chrome.`:(document.fullscreenElement?'Tela cheia ligada pelo botão do jogo: isso não é o app instalado. Para virar app, use Instalar como app ou o menu ⋮ do Chrome → Instalar app.':'Aberto no navegador. Para virar app, use Instalar como app ou o menu ⋮ do Chrome → Instalar app. Não use Criar atalho.');
  const can=!!instEv&&!isApp();$('#bInst').hidden=!can;$('#cInst').hidden=!can}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;modeTxt()});
+document.addEventListener('fullscreenchange',modeTxt);
 addEventListener('appinstalled',()=>{instEv=null;modeTxt();$('#cMode').textContent='Instalado! Feche esta aba e abra o Racha Nitro pelo ícone novo na tela inicial.'});
 const doInst=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;modeTxt()};
 $('#bInst').onclick=doInst;$('#cInst').onclick=doInst;modeTxt();
