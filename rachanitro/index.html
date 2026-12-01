@@ -1080,7 +1080,6 @@ if('serviceWorker' in navigator){addEventListener('load',()=>{
  navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(r=>{r.update();setInterval(()=>r.update(),30*60*1000)}).catch(()=>{});
 })}
 </script>
-<script>/*DIAG-TEMP*/(function(){try{addEventListener('load',function(){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#000d;color:#fff;font:13px/1.4 monospace;padding:8px;white-space:pre-wrap;pointer-events:none';function t(){var m=['fullscreen','standalone','minimal-ui','browser'].filter(function(x){return matchMedia('(display-mode: '+x+')').matches});d.textContent='DIAGNOSTICO Racha Nitro (v9)\nmodo: '+m.join(',')+'\ntela cheia pelo jogo (API): '+(document.fullscreenElement?'sim':'nao')+'\ntela: '+innerWidth+'x'+innerHeight+' ('+(innerWidth>innerHeight?'deitado':'em pe')+')\nSW controlando: '+(navigator.serviceWorker&&navigator.serviceWorker.controller?'sim':'nao')+'\nreferrer: '+(document.referrer||'(vazio)')+'\nopener: '+(window.opener?'sim':'nao')+' | historico: '+history.length+'\nurl: '+location.href+'\nagente: '+((navigator.userAgent.match(/Chrome\/[0-9.]+/)||['?'])[0])+' | '+((navigator.userAgent.match(/Android [0-9.]+/)||['?'])[0])}t();document.body.appendChild(d);document.addEventListener('fullscreenchange',t);setTimeout(function(){d.remove()},30000)})}catch(e){}})()</script>
 </body>
 </html>
 
