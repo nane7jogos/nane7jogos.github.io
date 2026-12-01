@@ -38,5 +38,9 @@
   ],
   "categories": [
     "games"
+  ],
+  "display_override": [
+    "fullscreen",
+    "standalone"
   ]
 }
