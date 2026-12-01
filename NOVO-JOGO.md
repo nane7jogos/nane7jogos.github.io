@@ -76,6 +76,8 @@ Fontes: [taxa](https://support.google.com/googleplay/android-developer/answer/61
 - Regra de trabalho: antes de pedir novos testes à Marilane, olhar o que ela já mandou (capturas) e perguntar uma coisa só por vez. Ela usa só o celular.
 - Racha Nitro ganhou cópia na nuvem com código de 8 letras (01/12/2026, sw v12): chaves `rachanitro-bk` e `rachanitro-bkT`, caminho `rooms/salvo-rachanitro-<código>/b.json`, igual ao modelo. Recuperar grava o save e recarrega a página. Só funciona no site (https), nunca dentro do Claude.
 
+- Link de outro jogo abrindo dentro do Quick Duel (01/12/2026, link do Vida na Cidade RP mandado para a filha): o Quick Duel instalado ANTES de 29/11 ficou com `scope` "./" = o site todo, e o app instalado continua "pegando" todos os links nane7jogos.github.io/... Mudar o manifesto não atualiza o app já instalado. Solução sem perder nada, no celular que tem o problema: Configurações > Apps > Quick Duel > Abrir por padrão > desligar "Abrir links compatíveis" (ou reinstalar o Quick Duel SEM marcar "apagar dados"). Depois o link abre no Chrome e dá para instalar o outro jogo.
+
 ## Resumo da conversa sobre a skill de jogos (01/12/2026)
 
 - A skill `nane7jogos-jogos` existe. Versão nova proposta: mais curta (sem tabela de prefixos nem pendências, manda ler `CLAUDE.md`, este arquivo e `_modelo-jogo/`), descrição com as palavras da Marilane, roteiro fixo de entrega e parte de segurança das crianças.
