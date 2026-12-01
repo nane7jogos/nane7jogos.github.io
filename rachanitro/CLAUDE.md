@@ -43,3 +43,5 @@ Objeto JSON com moedas, recordes (`best`, `bestMap`), carros e pilotos comprados
 - Salas: `racha-<código>` (livre, até 6) e `camp-<código>` (campeonato, até 3). Cada jogador grava `{p: presença, t: hora do servidor}` e apaga o próprio nó ao sair; nós com mais de 1 hora são limpos ao entrar.
 - Regra necessária no Firebase (Realtime Database → Regras), junto das que já existem:
   `"rachanitro": { "salas": { "$sala": { ".read": true, ".write": true } } }`
+
+- Para criar jogo novo ou resolver problema de instalação, ler o `NOVO-JOGO.md` do repositório do site: https://github.com/nane7jogos/nane7jogos.github.io/blob/main/NOVO-JOGO.md

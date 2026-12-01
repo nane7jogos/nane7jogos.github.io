@@ -36,3 +36,4 @@ mesmo armazenamento no celular. Para um jogo nunca atrapalhar o outro:
    = `/index.html`; a cópia antiga em /parkour e o Parkour STAR ainda usam `"./"`.)
 8. **Antes de mexer em qualquer jogo, ler o CLAUDE.md do repositório dele e seguir as regras.**
    Parkour STAR e Vida na Cidade RP têm repositório próprio, cada um com o seu CLAUDE.md.
+9. **Para criar jogo novo ou resolver problema de instalação, ler o `NOVO-JOGO.md`** (https://github.com/nane7jogos/nane7jogos.github.io/blob/main/NOVO-JOGO.md). Ele traz o passo a passo, o diagnóstico na ordem certa e o registro de erros já resolvidos.

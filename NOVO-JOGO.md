@@ -1,0 +1,68 @@
+# Como criar jogo novo e resolver instalação (Nane7jogos)
+
+Ler junto com o CLAUDE.md. Regra de ouro: nunca pedir para desinstalar e nunca marcar "apagar dados".
+Última revisão: 01/12/2026. A Parte 3 e a Parte 4 têm informações que mudam: conferir de novo antes de agir.
+
+## Parte 1: criar um jogo novo sem erros
+
+1. **Nome e prefixo.** Escolher um prefixo que não está na tabela do CLAUDE.md. Vale para chaves de save (localStorage) e para o nome do cache. Ex.: Racha Nitro usa `rachanitro-`.
+2. **Lugar.** Pasta do site principal (`nane7jogos.github.io/nomedojogo/`) ou repositório próprio. Nunca misturar arquivos de dois jogos.
+3. **Manifesto.**
+   - `id`: `"/nomedojogo/"` (único, começa com `/`). Nunca `"./"`.
+   - `start_url` e `scope`: `"./"`. `display`: `"fullscreen"`.
+   - `orientation`: `"landscape"` (deitado) ou `"portrait"` (em pé).
+   - Ícones 192, 512 e maskable 512.
+4. **Service worker (`sw.js`).** Cache com o prefixo do jogo e número de versão; arquivos do jogo buscados na rede primeiro (`no-cache`); no `activate` apagar SÓ caches do próprio prefixo; nunca tocar em outros jogos; subir a versão a cada mudança.
+5. **Save seguro.** Toda chave começa com o prefixo; nunca `localStorage.clear()`; save antigo é convertido, nunca apagado; "Código de recuperação" (cópia na nuvem) na Config.
+6. **Instalação.** Botão "Instalar como app" na Config (`beforeinstallprompt`) e um texto dizendo se está aberto como app ou no navegador.
+7. **Divulgação.** `share.png` e `og:title`, `og:description`, `og:image`, `og:url`.
+8. **Documentação.** CLAUDE.md do jogo com as regras e a tabela de prefixos; adicionar o prefixo novo à tabela de TODOS os repositórios.
+9. **Testes antes de dizer "pronto".**
+   - Instalar pelo Chrome (menu ⋮, "Instalar app").
+   - `chrome://webapks`: o jogo deve estar na lista, com o Manifest Id certo.
+   - Abrir pelo ícone do app: nos recentes deve aparecer o ícone do jogo, não o do Chrome.
+   - Atualizar o jogo e conferir que o save continua.
+
+## Parte 2: "não instalou direito" (diagnóstico, nesta ordem)
+
+1. É a tela "Gire o celular" do próprio jogo? (celular em pé num jogo deitado). Girar ou ligar o giro automático.
+2. O ícone da tela inicial é um **atalho antigo do Chrome**? (nos recentes aparece o ícone do Chrome). Remover o atalho (nunca "apagar dados"), abrir a lista de apps, segurar o ícone do jogo e arrastar para a tela inicial.
+3. Conferir em `chrome://webapks`. Se o jogo está na lista, o app existe. Se não está, é atalho.
+4. No Chrome, o menu ⋮ deve mostrar "Instalar app". Se só mostra "Criar atalho" ou "Adicionar à tela inicial", há problema no manifesto ou no service worker.
+5. Se ainda não resolveu, colocar uma faixa de diagnóstico temporária (modo `fullscreen`/`standalone`/`browser`, tela em pé ou deitada, service worker ativo) e depois tirar.
+6. Só depois de tudo isso, mexer no código.
+
+Fatos já descobertos:
+- Mudar o `id` do manifesto NÃO atualiza apps já instalados: só vale para quem instalar de novo. Quem não reinstalar continua funcionando, sem perder nada.
+- `id` igual entre jogos não mistura saves nem caches, mas o Chrome pode confundir os apps.
+- O progresso fica no Chrome (mesmo endereço), não dentro do app: desinstalar sem "apagar dados" mantém tudo.
+
+## Parte 3: Google Play (conferido em 01/12/2026)
+
+1. Escolher o jogo que vai primeiro (sugestão: Quick Duel).
+2. Definir o público (só crianças ou todas as idades). Isso decide anúncios e dados.
+3. Política de privacidade para cada jogo que guarda dados.
+4. Firebase: as regras hoje estão abertas (`.read` e `.write` true). Restringir antes de divulgar para muita gente.
+5. Conta de desenvolvedora: taxa única de US$ 25; o Google pode pedir documento oficial e cartão no nome da titular.
+6. Conta pessoal criada depois de 13/11/2023: teste fechado com no mínimo 12 testadores inscritos por 14 dias seguidos, antes de liberar ao público.
+7. Gerar o app com PWABuilder ou Bubblewrap (TWA).
+8. Colocar `assetlinks.json` em `nane7jogos.github.io/.well-known/assetlinks.json` (um só arquivo para todos os apps do site).
+9. Teste fechado, 14 dias, pedir acesso de produção, publicar.
+10. O app TWA usa o armazenamento do Chrome: o progresso continua.
+11. Para apps voltados a menores de 13 anos, as regras de famílias do Google podem conflitar com o TWA. Conferir antes.
+
+Fontes: [taxa](https://support.google.com/googleplay/android-developer/answer/6112435), [teste de 12 testadores](https://support.google.com/googleplay/android-developer/answer/14151465), [PWA no Android](https://web.dev/articles/using-a-pwa-in-your-android-app).
+
+## Parte 4: ganhar dinheiro (conferir antes de agir)
+
+- Anúncios para crianças ou idade desconhecida (Google Play): só redes autorizadas para famílias, sem anúncios personalizados, sem tela cheia ao abrir, anúncio com recompensa fechável em 5 segundos. Fonte: [política para famílias](https://support.google.com/googleplay/android-developer/answer/9893335).
+- AdSense para jogos de navegador: anúncio em tela cheia só entre fases ou telas, nunca durante a partida. Não ficou claro se jogos infantis podem participar. Fonte: [AdSense](https://support.google.com/adsense/answer/9959170).
+- Enquanto os jogos forem para crianças, o mais simples e seguro é sem anúncios.
+- Outras ideias: itens de enfeite pagos, versão paga única, doação. Na Play Store, vender itens segue as regras de pagamento do Google (conferir).
+- Separar sempre moeda do jogo de dinheiro de verdade. Com renda, perguntar a um contador sobre MEI e impostos.
+
+## Registro de erros resolvidos (acrescentar aqui a cada problema novo: sintoma, causa, solução)
+
+- SeteCraft "não instalava como app": era a tela "Gire o celular" do jogo (celular em pé). Solução: girar o celular; `orientation` "landscape" no manifesto.
+- Racha Nitro com ícone do Chrome nos recentes: era atalho antigo do Chrome. Solução: remover o atalho e arrastar o ícone do app (lista de apps) para a tela inicial.
+- Vida na Cidade RP e Parkour STAR com o mesmo `id`: Vida na Cidade RP passou para `"/Vida-na-Cidade-RP/"` em 01/12/2026.
