@@ -34,3 +34,5 @@ mesmo armazenamento no celular. Para um jogo nunca atrapalhar o outro:
    do site, então `"./"` vira `https://nane7jogos.github.io/` em TODOS os jogos e o Chrome
    confunde os apps. Use o caminho do jogo, como `"/setecraft/"` ou `"/rachanitro/"`. (Quick Duel: `./index.html`
    = `/index.html`; a cópia antiga em /parkour e o Parkour STAR ainda usam `"./"`.)
+8. **Antes de mexer em qualquer jogo, ler o CLAUDE.md do repositório dele e seguir as regras.**
+   Parkour STAR e Vida na Cidade RP têm repositório próprio, cada um com o seu CLAUDE.md.
