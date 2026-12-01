@@ -2,7 +2,7 @@
    Regras: cache com prefixo rachanitro-, rede primeiro para os arquivos do jogo,
    no activate apaga SÓ caches rachanitro- antigos. Nunca toca em caches de outros jogos. */
 const PREFIX = 'rachanitro-';
-const VERSION = 'v10';
+const VERSION = 'v11';
 const CACHE = PREFIX + VERSION;
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './icon-maskable-192.png', './apple-touch-icon.png'];
 const CDN = /^(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)$/;
@@ -28,7 +28,7 @@ self.addEventListener('fetch', e => {
   // Arquivos do próprio jogo (só dentro desta pasta): rede primeiro, sem cache do navegador.
   if (req.url.startsWith(self.registration.scope)) {
     e.respondWith(
-      fetch(url.href, { cache: 'no-store', credentials: 'same-origin' })
+      fetch(req, { cache: 'no-cache' })
         .then(res => {
           if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
           return res;
