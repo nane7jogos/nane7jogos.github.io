@@ -1066,6 +1066,7 @@ if('serviceWorker' in navigator){addEventListener('load',()=>{
  navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(r=>{r.update();setInterval(()=>r.update(),30*60*1000)}).catch(()=>{});
 })}
 </script>
+<script>/*DIAG-TEMP*/(function(){try{addEventListener('load',function(){var m=['fullscreen','standalone','minimal-ui','browser'].filter(function(x){return matchMedia('(display-mode: '+x+')').matches});var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#000c;color:#fff;font:13px/1.4 monospace;padding:8px;white-space:pre-wrap;pointer-events:none';d.textContent='DIAGNOSTICO Racha Nitro\nmodo: '+m.join(',')+'\ntela: '+innerWidth+'x'+innerHeight+' ('+(innerWidth>innerHeight?'deitado':'em pe')+')\nSW controlando: '+(navigator.serviceWorker&&navigator.serviceWorker.controller?'sim':'nao')+'\nreferrer: '+(document.referrer||'(vazio)')+'\nurl: '+location.href;document.body.appendChild(d);setTimeout(function(){d.remove()},20000)})}catch(e){}})()</script>
 </body>
 </html>
 
