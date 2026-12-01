@@ -67,4 +67,5 @@ Fontes: [taxa](https://support.google.com/googleplay/android-developer/answer/61
 
 - SeteCraft "não instalava como app": era a tela "Gire o celular" do jogo (celular em pé). Solução: girar o celular; `orientation` "landscape" no manifesto.
 - Racha Nitro com ícone do Chrome nos recentes: era atalho antigo do Chrome. Solução: remover o atalho e arrastar o ícone do app (lista de apps) para a tela inicial.
+- Botão com atributo `hidden` aparecendo mesmo "oculto" (visto no Parkour STAR em 01/12/2026): o CSS do botão (`display`) sobrepõe o `hidden`. Solução: acrescentar `#idDoBotao[hidden]{display:none!important}` ao CSS.
 - Vida na Cidade RP e Parkour STAR com o mesmo `id`: Vida na Cidade RP passou para `"/Vida-na-Cidade-RP/"` em 01/12/2026.
