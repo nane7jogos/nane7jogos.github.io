@@ -26,6 +26,7 @@ mesmo armazenamento no celular. Para um jogo nunca atrapalhar o outro:
    | Parkour STAR | `pulapula3d` | `parkourstar-` (cópia antiga em /parkour: `pulapula-`) |
    | Vida na Cidade RP (repositório próprio) | `vidaCidadeRP`, `vidaCidadeRPon`, `vidaCidadeRPId`, `vidaCidadeRPSala`, `vidaCidadeRPBk`, `vidaCidadeRPBkT`, `vcrpCfg` | `vidacidaderp-` |
    | Racha Nitro (pasta /rachanitro/) | `rachanitro-` (`rachanitro-save`, `rachanitro-bk`, `rachanitro-bkT`; o save antigo `rachaNitro` é só lido) | `rachanitro-` |
+   | Racha Nitro TESTE (pasta /rachanitro-teste/, cópia temporária para testar o ícone nos recentes; apagar quando acabar) | `rnteste-` (`rnteste-save`, `rnteste-bk`, `rnteste-bkT`; banco `rnteste-musica`; só LÊ o save antigo `rachaNitro`, nunca grava nele) | `rnteste-` |
    | Fábrica de Jogos (pasta /fabrica/, ferramenta de criar jogos) | `fabrica-` (`fabrica-idioma`, `fabrica-musica`, `fabrica-jogos-lista` antigo; IndexedDB `fabrica-jogos` e `fabrica-musica`) | `fabrica-` |
 
    Um jogo novo ganha um prefixo novo, que entra nesta tabela.
