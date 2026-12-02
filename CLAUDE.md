@@ -37,4 +37,13 @@ mesmo armazenamento no celular. Para um jogo nunca atrapalhar o outro:
    = `/index.html`; a cópia antiga em /parkour e o Parkour STAR ainda usam `"./"`.)
 8. **Antes de mexer em qualquer jogo, ler o CLAUDE.md do repositório dele e seguir as regras.**
    Parkour STAR e Vida na Cidade RP têm repositório próprio, cada um com o seu CLAUDE.md.
+10. **`orientation` no manifesto: `"any"` (ou `"portrait"` se o jogo é só em pé). NUNCA `"landscape"`.**
+    Com o deitado travado, o Android mostra o ícone do Chrome nos recentes (Racha Nitro, resolvido em 02/12/2026).
+    Jogo deitado usa `"any"` e mostra o aviso "Gire o celular" quando estiver em pé.
+11. **Problema estranho de instalação: testar com CÓPIA, nunca no jogo de verdade.**
+    Cópia numa pasta nova (`/<jogo>-teste/`), com `id`, prefixo de save e de cache próprios (o save de verdade só pode ser LIDO),
+    e faixa "TESTE" no ícone. Separar uma coisa por vez (jogo inteiro → página simples → instalação de outro jogo → uma diferença só).
+    Pôr o prefixo da cópia nesta tabela enquanto ela existir e apagar a pasta no fim.
+12. **A Fábrica de Jogos (/fabrica/) é a mesma do artefato do Claude.** Para atualizar: `python3 _ferramentas/montar-fabrica.py <index do artefato> <versão>`,
+    subir o `fabrica/sw.js` para o mesmo número e rodar o verificador.
 9. **Para criar jogo novo ou resolver problema de instalação, ler o `NOVO-JOGO.md`** (https://github.com/nane7jogos/nane7jogos.github.io/blob/main/NOVO-JOGO.md). Ele traz o passo a passo, o diagnóstico na ordem certa e o registro de erros já resolvidos.
