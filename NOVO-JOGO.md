@@ -83,6 +83,8 @@ Fontes: [taxa](https://support.google.com/googleplay/android-developer/answer/61
 - Racha Nitro mostrando "Versão 18" com o site já na v19 (02/12/2026): o número dos Ajustes vem de `window.N7VER` no index.html, que não subiu junto com o `sw.js`. Solução: subir os dois (v20). O `verificar-jogo.py` agora dá ERRO quando N7VER e o sw.js não batem.
 - Ícone redondo (maskable) cortando o "RACHA NITRO" na tela de abertura do app: a marca-d'água passava da área segura (círculo central de 80%). Solução: marca-d'água menor e mais baixa só no ícone maskable.
 
+- Nome do jogo "com letras simples" logo ao abrir o app (02/12/2026, Racha Nitro): a tela de abertura do Android (ícone + nome) é desenhada pelo próprio Android com a fonte do sistema e não dá para mudar. Solução: logo depois dela, o jogo mostra uma abertura própria (#intro, 1,8 s, some ao tocar) com o nome em imagem igual ao do ícone.
+
 ## Resumo da conversa sobre a skill de jogos (01/12/2026)
 
 - A skill `nane7jogos-jogos` existe. Versão nova proposta: mais curta (sem tabela de prefixos nem pendências, manda ler `CLAUDE.md`, este arquivo e `_modelo-jogo/`), descrição com as palavras da Marilane, roteiro fixo de entrega e parte de segurança das crianças.

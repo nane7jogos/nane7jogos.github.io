@@ -152,6 +152,11 @@ input[type=text]{display:block;width:100%;margin-top:6px;min-height:48px;padding
 .podium li em{font-style:normal;color:var(--mute);font-size:14px;white-space:nowrap}
 .hev{font-weight:700;color:var(--amb);white-space:nowrap}
 .soundchip{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:6;background:#000c;border:1px solid var(--amb);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+#intro{position:fixed;inset:0;z-index:2147482000;background:radial-gradient(90% 70% at 50% 60%,#3a2412 0%,#081214 65%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .6s ease}
+#intro img{width:min(70vw,520px);max-height:55vh;object-fit:contain;filter:drop-shadow(0 10px 24px #000a);animation:inPop .7s ease-out}
+#intro p{margin:0;font:700 18px 'Chakra Petch',sans-serif;color:#cfe3e0;letter-spacing:.02em}
+#intro.out{opacity:0;pointer-events:none}
+@keyframes inPop{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
 /* shop */
 .wrap{max-width:1240px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) calc(40px + env(safe-area-inset-bottom))}
 .garage{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:18px;align-items:center;background:radial-gradient(120% 90% at 30% 100%,#3a2412 0%,#0f1d21 60%);border:1px solid var(--line);border-radius:22px;padding:14px;min-height:300px}
@@ -206,6 +211,7 @@ input[type=range]{width:min(260px,100%);accent-color:var(--amb);height:44px}
 </style>
 </head>
 <body>
+<div id="intro" aria-hidden="true"><img id="introLogo" alt=""><p>Desvie. Acelere. Vença.</p></div>
 <header class="top">
   <div class="brand">Racha <b>Nitro</b></div>
   <nav class="tabs" role="tablist" aria-label="Páginas">
@@ -1085,6 +1091,8 @@ const doInst=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userCh
 $('#bInst').onclick=doInst;$('#cInst').onclick=doInst;modeTxt();
 /* no app instalado, se o Android ainda mostrar as barras, o primeiro toque pede tela cheia */
 let fsTried=false;addEventListener('pointerdown',()=>{if(fsTried||document.fullscreenElement||matchMedia('(display-mode: fullscreen)').matches||!isApp())return;fsTried=true;try{const d=document.documentElement;(d.requestFullscreen?d.requestFullscreen({navigationUI:'hide'}):Promise.reject()).catch(()=>{})}catch(e){}},{capture:true});
+/* ---------- abertura com o nome bonito ---------- */
+{const it=$('#intro'),lg=$('.title.logo img');if(lg)$('#introLogo').src=lg.src;const fim=()=>{if(it.classList.contains('out'))return;it.classList.add('out');setTimeout(()=>it.remove(),700)};setTimeout(fim,1800);it.addEventListener('pointerdown',fim)}
 /* ---------- início ---------- */
 updCoins();renderMenu();renderOpts();
 initGL();initShop();renderShop();renderGallery();setTimeout(snapCars,400);
@@ -1139,7 +1147,7 @@ if('serviceWorker' in navigator){addEventListener('load',()=>{
 <p><b>Para sair:</b> aperte o botão de início do celular ⚪ ou deslize de baixo para cima.</p>
 <button id="n7volta">▶ Voltar ao jogo</button></div></div>
 <script>window.__n7anch=[".hl"];</script>
-<script>window.N7VER=20;</script>
+<script>window.N7VER=21;</script>
 <script>(function(){var b=document.getElementById('n7sair'),o=document.getElementById('n7ov');/* número da versão nos Ajustes (igual ao do sw.js) */function n7v(){var L=document.querySelectorAll('.n7ver');for(var i=0;i<L.length;i++)if(L[i].textContent.indexOf('Versão')<0)L[i].textContent='Versão '+(window.N7VER||'?')}n7v();setInterval(n7v,700);/* fica no canto de cima à esquerda; se o jogo tiver algo ali, fica logo abaixo, alinhado, sem mexer nos outros botões */var A=window.__n7anch||[];function vis(e){return e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'}function place(){for(var i=0;i<A.length;i++){var e=document.querySelector(A[i]);if(vis(e)){var r=e.getBoundingClientRect();b.style.left=Math.max(4,r.left)+'px';b.style.top=(r.bottom+6)+'px';return}}b.style.left='';b.style.top=''}place();setInterval(place,400);addEventListener('resize',place);
 b.addEventListener('pointerdown',function(e){e.stopPropagation()});
 b.onclick=function(e){e.stopPropagation();try{window.__n7save&&window.__n7save()}catch(_){}/* tenta fechar o app de verdade (o Chrome só deixa no app instalado, aberto sem navegar); se não fechar, mostra como sair */setTimeout(function(){try{window.close()}catch(_){}setTimeout(function(){o.hidden=false},350)},150)};
