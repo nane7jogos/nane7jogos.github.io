@@ -425,7 +425,7 @@ const avatar=p=>`<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100"
 /* ---------- salvamento ---------- */
 const DEF={coins:0,best:0,cars:['brisa'],car:'brisa',pilots:['leo'],pilot:'leo',paint:{},music:.55,volMenu:.55,volGame:.6,sfx:.8,gfx:'alto',cam:'perto',btns:'auto',name:'',bright:.95};
 const SAVE_KEY='rachanitro-save';let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(SAVE_KEY)||localStorage.getItem('rachaNitro')||'{}'))}catch(e){S=Object.assign({},DEF)}
-if(!S.paint||typeof S.paint!=='object')S.paint={};if(!S.fit||typeof S.fit!=='object')S.fit={};if(!Array.isArray(S.ownParts))S.ownParts=[];if(typeof S.bright!=='number')S.bright=.95;if(typeof S.volMenu!=='number')S.volMenu=typeof S.music==='number'?S.music:.55;if(typeof S.volGame!=='number')S.volGame=typeof S.music==='number'?S.music:.6;
+if(!S.paint||typeof S.paint!=='object')S.paint={};if(!S.fit||typeof S.fit!=='object')S.fit={};if(!Array.isArray(S.ownParts))S.ownParts=[];if(typeof S.pid!=='string'||!/^[a-z0-9]{10}$/.test(S.pid))S.pid=[...Array(10)].map(()=>'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*32)]).join('');if(typeof S.bright!=='number')S.bright=.95;if(typeof S.volMenu!=='number')S.volMenu=typeof S.music==='number'?S.music:.55;if(typeof S.volGame!=='number')S.volGame=typeof S.music==='number'?S.music:.6;
 const save=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}try{window.__rnBk&&window.__rnBk()}catch(e){}};
 const car=()=>CARS.find(c=>c.id===S.car)||CARS[0];
 const pil=()=>PILOTS.find(p=>p.id===S.pilot)||PILOTS[0];
@@ -1013,7 +1013,7 @@ const NOON='O online funciona quando o jogo é aberto pelo link do Claude e comp
 window.__rnSafe=()=>state==='menu'&&!grp;
 const humans=()=>grp?grp.peers().filter(p=>p.kind==='viewer'):[];
 const prizeReady=()=>Date.now()-(S.lastPrize||0)>=864e5;
-function coolTxt(){const ms=864e5-(Date.now()-(S.lastPrize||0));if(ms<=0)return'Seu prêmio do dia está liberado: vença uma corrida valendo!';const h=Math.floor(ms/36e5),m=Math.ceil(ms%36e5/6e4);return`Prêmio do dia já usado. Libera de novo em ${h}h ${m}min. Até lá, pode correr à vontade como treino.`}
+function coolTxt(rest){const ms=typeof rest==='number'?rest:864e5-(Date.now()-(S.lastPrize||0));if(ms<=0)return'Seu prêmio do dia está liberado: vença uma corrida valendo!';const h=Math.floor(ms/36e5),m=Math.ceil(ms%36e5/6e4);return`Prêmio do dia já usado. Libera de novo em ${h}h ${m}min. Até lá, pode correr à vontade como treino.`}
 function myPres(){const c=car();return{n:(S.name||'Piloto').slice(0,14),c:c.id,k:paintOf(c),x:+px.toFixed(2),d:Math.round(state==='menu'?0:dist),s:Math.round(state==='play'?speed:0),a:state==='over'?0:1,st:paused?'pausa':state,race:ev.on?ev.id:0,fin:ev.on?(ev.fin||0):0}}
 function openRoom(k){const u=UI[k];$(u.name).value=S.name;showOv(u.ov);const inThis=!!grp&&rk===k;$(u.out).hidden=inThis;$(u.in).hidden=!inThis;
  msg(k,grp&&rk!==k?'Você está em outra sala. Ao entrar aqui, sai da outra.':roomNS?'':'Carregando o online…');if(!roomNS)setTimeout(()=>{if(!roomNS)msg(k,NOON)},2500);
@@ -1056,11 +1056,20 @@ function evRows(){const rows=[{name:(S.name||'Você'),me:true,fin:ev.fin||0,d:di
   rows.push({name:pName(p),fin,d,done:fin>0||pr.a===0||pr.st==='over'||pr.st==='menu'})}
  return rows.sort((a,b)=>((b.fin>0)-(a.fin>0))||(a.fin>0?a.fin-b.fin:b.d-a.d))}
 function checkEv(){if(!ev.on||ev.shown||(state!=='fin'&&state!=='over'))return;const rows=evRows();if(rows.every(r=>r.done)||Date.now()-ev.endAt>60000)showResults(rows)}
-function showResults(rows){ev.shown=true;const place=rows.findIndex(r=>r.me)+1,PR=[5000,3000,1000];let prize=0,txt;
+/* Prêmio de 24 h conferido pela hora do servidor (Firebase), não pelo relógio do celular.
+   Fica em rachanitro/salas/premio-<id do jogador>/ (mesma regra das salas). Dentro do Claude, usa o relógio do celular. */
+const FBP=()=>`${FB_URL}/rachanitro/salas/premio-${S.pid}`;
+async function prizeServer(){if(window.claude||location.protocol!=='https:')return null;
+ try{const a=await fetch(FBP()+'/agora.json',{method:'PUT',body:JSON.stringify({'.sv':'timestamp'})});const now=await a.json();const u=await (await fetch(FBP()+'/ultimo.json')).json();
+  return typeof now==='number'?{now,ult:typeof u==='number'?u:0}:null}catch(e){return null}}
+async function showResults(rows){ev.shown=true;const place=rows.findIndex(r=>r.me)+1,PR=[5000,3000,1000];let prize=0,txt='';
  if(ev.mode!=='valendo')txt='Corrida de treino: sem prêmio.';
- else if(!ev.elig)txt=coolTxt();
  else if(rows.length<2)txt='Precisa de pelo menos 2 pilotos para valer prêmio.';
- else if(place<=3){prize=PR[place-1];S.coins+=prize;S.lastPrize=Date.now();save();updCoins();sfx.buy();txt=`Você ficou em ${place}º e ganhou ${fmt(prize)} moedas! Próximo prêmio em 24 horas.`}
+ else if(place>3)txt='';
+ else{$('#resPrize').textContent='Conferindo o prêmio…';const sv=await prizeServer();const falta=sv?864e5-(sv.now-sv.ult):(ev.elig?0:1);
+  if(falta<=0){prize=PR[place-1];S.coins+=prize;S.lastPrize=Date.now();save();updCoins();sfx.buy();txt=`Você ficou em ${place}º e ganhou ${fmt(prize)} moedas! Próximo prêmio em 24 horas.`;
+   if(sv)fetch(FBP()+'/ultimo.json',{method:'PUT',body:JSON.stringify({'.sv':'timestamp'})}).catch(()=>{})}
+  else txt=sv?coolTxt(falta):coolTxt()}
  const ol=$('#resList');ol.textContent='';rows.forEach((r,i)=>{const li=document.createElement('li'),st=document.createElement('strong'),sp=document.createElement('span'),em=document.createElement('em');if(r.me)li.className='me';st.textContent=(i+1)+'º';sp.textContent=r.name+(r.me?' (você)':'');em.textContent=r.fin?`chegou em ${ftime(r.fin)}`:`parou em ${fkm(r.d)}`;li.append(st,sp,em);ol.appendChild(li)});
  $('#resPrize').textContent=txt;showOv('#ovRes')}
 $('#resRoom').onclick=()=>{toMenu();if(grp&&rk==='camp')openRoom('camp');else openRoom('camp')};$('#resMenu').onclick=toMenu;
@@ -1147,7 +1156,7 @@ if('serviceWorker' in navigator){addEventListener('load',()=>{
 <p><b>Para sair:</b> aperte o botão de início do celular ⚪ ou deslize de baixo para cima.</p>
 <button id="n7volta">▶ Voltar ao jogo</button></div></div>
 <script>window.__n7anch=[".hl"];</script>
-<script>window.N7VER=21;</script>
+<script>window.N7VER=22;</script>
 <script>(function(){var b=document.getElementById('n7sair'),o=document.getElementById('n7ov');/* número da versão nos Ajustes (igual ao do sw.js) */function n7v(){var L=document.querySelectorAll('.n7ver');for(var i=0;i<L.length;i++)if(L[i].textContent.indexOf('Versão')<0)L[i].textContent='Versão '+(window.N7VER||'?')}n7v();setInterval(n7v,700);/* fica no canto de cima à esquerda; se o jogo tiver algo ali, fica logo abaixo, alinhado, sem mexer nos outros botões */var A=window.__n7anch||[];function vis(e){return e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'}function place(){for(var i=0;i<A.length;i++){var e=document.querySelector(A[i]);if(vis(e)){var r=e.getBoundingClientRect();b.style.left=Math.max(4,r.left)+'px';b.style.top=(r.bottom+6)+'px';return}}b.style.left='';b.style.top=''}place();setInterval(place,400);addEventListener('resize',place);
 b.addEventListener('pointerdown',function(e){e.stopPropagation()});
 b.onclick=function(e){e.stopPropagation();try{window.__n7save&&window.__n7save()}catch(_){}/* tenta fechar o app de verdade (o Chrome só deixa no app instalado, aberto sem navegar); se não fechar, mostra como sair */setTimeout(function(){try{window.close()}catch(_){}setTimeout(function(){o.hidden=false},350)},150)};

@@ -85,6 +85,8 @@ Fontes: [taxa](https://support.google.com/googleplay/android-developer/answer/61
 
 - Nome do jogo "com letras simples" logo ao abrir o app (02/12/2026, Racha Nitro): a tela de abertura do Android (ícone + nome) é desenhada pelo próprio Android com a fonte do sistema e não dá para mudar. Solução: logo depois dela, o jogo mostra uma abertura própria (#intro, 1,8 s, some ao tocar) com o nome em imagem igual ao do ícone.
 
+- Prêmio de 24 h do campeonato do Racha Nitro liberava de novo mudando a hora do celular (02/12/2026, v22): agora a hora vem do servidor do Firebase (`{'.sv':'timestamp'}`) em `rachanitro/salas/premio-<pid>/`, dentro da regra que já existia (sem regra nova). Dentro do Claude continua pelo relógio do celular.
+
 ## Resumo da conversa sobre a skill de jogos (01/12/2026)
 
 - A skill `nane7jogos-jogos` existe. Versão nova proposta: mais curta (sem tabela de prefixos nem pendências, manda ler `CLAUDE.md`, este arquivo e `_modelo-jogo/`), descrição com as palavras da Marilane, roteiro fixo de entrega e parte de segurança das crianças.

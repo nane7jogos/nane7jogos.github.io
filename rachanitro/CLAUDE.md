@@ -41,6 +41,7 @@ Objeto JSON com moedas, recordes (`best`, `bestMap`), carros e pilotos comprados
 - No link do Claude, o online usa a sala do Claude.
 - Neste site, o online usa o Firebase do mesmo projeto do Quick Duel (`quick-duel-b29fe`), mas só no caminho `/rachanitro/salas/<sala>/p/<jogador>`. Nunca ler nem gravar em `rooms` ou `saves` (são do Quick Duel).
 - Salas: `racha-<código>` (livre, até 6) e `camp-<código>` (campeonato, até 3). Cada jogador grava `{p: presença, t: hora do servidor}` e apaga o próprio nó ao sair; nós com mais de 1 hora são limpos ao entrar.
+- Prêmio do campeonato (24 h): conferido pela hora do servidor em `/rachanitro/salas/premio-<pid>/` (`agora` e `ultimo`, com `{'.sv':'timestamp'}`); `pid` = 10 letras guardadas no save. Dentro do Claude, usa o relógio do celular.
 - Regra necessária no Firebase (Realtime Database → Regras), junto das que já existem:
   `"rachanitro": { "salas": { "$sala": { ".read": true, ".write": true } } }`
 
