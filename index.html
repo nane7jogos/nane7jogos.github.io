@@ -1245,7 +1245,7 @@ function centerRows(){document.querySelectorAll("#settings .row,#shop .row,#onl 
 pgSet(0,false);
 let wantMu=true;try{wantMu=localStorage.getItem("qgd-music")!=="off"}catch(e){}
 const muUi=()=>{$("mus").textContent=wantMu?"🔊":"🔇"};
-document.addEventListener("pointerdown",()=>{if(wantMu&&!Mu.on)Mu.start();muUi()},{once:true});
+document.addEventListener("pointerdown",()=>{if(wantMu){if(!Mu.on)Mu.start();else if(Mu.ctx&&Mu.ctx.state!=="running")Mu.ctx.resume()}muUi()},{once:true});/* música já ao abrir (no app instalado o Chrome deixa); se não deixar, começa no primeiro toque */try{if(wantMu&&!Mu.on){Mu.start();muUi()}}catch(e){}
 $("mus").onclick=()=>{if(wantMu){Mu.stop();wantMu=false}else{Mu.start();wantMu=true}try{localStorage.setItem("qgd-music",wantMu?"on":"off")}catch(x){}muUi()};
 document.addEventListener("visibilitychange",()=>{if(!Mu.on||!Mu.ctx)return;if(document.hidden)Mu.ctx.suspend();else{Mu.ctx.resume();Mu.next=Mu.ctx.currentTime+.05}});
 muUi();show(1);
