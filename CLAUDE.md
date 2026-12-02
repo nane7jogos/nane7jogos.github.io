@@ -46,4 +46,10 @@ mesmo armazenamento no celular. Para um jogo nunca atrapalhar o outro:
     Pôr o prefixo da cópia nesta tabela enquanto ela existir e apagar a pasta no fim.
 12. **A Fábrica de Jogos (/fabrica/) é a mesma do artefato do Claude.** Para atualizar: `python3 _ferramentas/montar-fabrica.py <index do artefato> <versão>`,
     subir o `fabrica/sw.js` para o mesmo número e rodar o verificador.
+    Ao publicar versão nova de qualquer jogo, subir o número dele em `fabrica/estante/lista.json` (a prateleira lê o jogo direto do site;
+    o campo `img` aponta para o `icon-192.png` do jogo). A Fábrica nunca grava no localStorage dos jogos: os jogos abertos nela rodam
+    num iframe separado e os dados dela ficam no IndexedDB `fabrica-jogos`.
+13. **Links para compartilhar são sempre a pasta do jogo com `/` no fim** (lista no NOVO-JOGO.md). Trocar o nome do JOGO é fácil
+    (título, manifesto e abertura; o app instalado pega sozinho). Trocar o nome do LINK (pasta) vira app novo: só com a combinação
+    da Marilane, deixando a pasta antiga levando para a nova e sem mexer nos prefixos de save.
 9. **Para criar jogo novo ou resolver problema de instalação, ler o `NOVO-JOGO.md`** (https://github.com/nane7jogos/nane7jogos.github.io/blob/main/NOVO-JOGO.md). Ele traz o passo a passo, o diagnóstico na ordem certa e o registro de erros já resolvidos.

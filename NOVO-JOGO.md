@@ -93,6 +93,16 @@ Fontes: [taxa](https://support.google.com/googleplay/android-developer/answer/61
 
 - RESOLVIDO (02/12/2026): ícone do Chrome nos recentes do Racha Nitro = `"orientation": "landscape"` no manifesto. Achado com cópias de teste instaladas do zero no celular da Marilane: o jogo inteiro (Teste 1), página simples com a instalação do Racha Nitro (Teste 2) e página simples com a instalação do SeteCraft (Teste 3) mostraram o Chrome; o Teste 3 só com `"orientation": "any"` (Teste 4) mostrou o ícone certo, em pé e deitado. A Fábrica (`portrait`) e o Vida na Cidade RP (`any`) sempre acertaram. O SeteCraft (`landscape`) acerta no celular dela provavelmente porque o app foi criado antes de ele virar `landscape`: se um dia mostrar o Chrome, a solução é a mesma. Correção: Racha Nitro com `"any"` (v23). O app já instalado recebe o manifesto novo sozinho com o tempo (o Chrome confere quando o app abre); se demorar, reinstalar SEM "apagar dados". Confirmado no mesmo dia: reinstalado sem "apagar dados", ícone certo nos recentes e progresso intacto (1.097 moedas). As pastas de teste foram apagadas.
 
+## Links para compartilhar (testados em 02/12/2026 pelo WhatsApp, nos celulares das duas filhas)
+- Quick Duel: https://nane7jogos.github.io/
+- SeteCraft: https://nane7jogos.github.io/setecraft/
+- Parkour STAR: https://nane7jogos.github.io/Parkour-STAR-/
+- Vida na Cidade RP: https://nane7jogos.github.io/Vida-na-Cidade-RP/
+- Racha Nitro: https://nane7jogos.github.io/rachanitro/
+- Fábrica de Jogos: https://nane7jogos.github.io/fabrica/
+Como instalar: abrir o link no Chrome (se abrir dentro do WhatsApp, "Abrir no Chrome"), menu ⋮ > Instalar app. Nunca "Criar atalho".
+No WhatsApp a imagem do jogo aparece sozinha (og:image = share.png de cada jogo).
+
 ## Resumo da conversa sobre a skill de jogos (01/12/2026)
 
 - A skill `nane7jogos-jogos` existe. Versão nova proposta: mais curta (sem tabela de prefixos nem pendências, manda ler `CLAUDE.md`, este arquivo e `_modelo-jogo/`), descrição com as palavras da Marilane, roteiro fixo de entrega e parte de segurança das crianças.
