@@ -1156,7 +1156,7 @@ if('serviceWorker' in navigator){addEventListener('load',()=>{
 <p><b>Para sair:</b> aperte o botão de início do celular ⚪ ou deslize de baixo para cima.</p>
 <button id="n7volta">▶ Voltar ao jogo</button></div></div>
 <script>window.__n7anch=[".hl"];</script>
-<script>window.N7VER=22;</script>
+<script>window.N7VER=23;</script>
 <script>(function(){var b=document.getElementById('n7sair'),o=document.getElementById('n7ov');/* número da versão nos Ajustes (igual ao do sw.js) */function n7v(){var L=document.querySelectorAll('.n7ver');for(var i=0;i<L.length;i++)if(L[i].textContent.indexOf('Versão')<0)L[i].textContent='Versão '+(window.N7VER||'?')}n7v();setInterval(n7v,700);/* fica no canto de cima à esquerda; se o jogo tiver algo ali, fica logo abaixo, alinhado, sem mexer nos outros botões */var A=window.__n7anch||[];function vis(e){return e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'}function place(){for(var i=0;i<A.length;i++){var e=document.querySelector(A[i]);if(vis(e)){var r=e.getBoundingClientRect();b.style.left=Math.max(4,r.left)+'px';b.style.top=(r.bottom+6)+'px';return}}b.style.left='';b.style.top=''}place();setInterval(place,400);addEventListener('resize',place);
 b.addEventListener('pointerdown',function(e){e.stopPropagation()});
 b.onclick=function(e){e.stopPropagation();try{window.__n7save&&window.__n7save()}catch(_){}/* tenta fechar o app de verdade (o Chrome só deixa no app instalado, aberto sem navegar); se não fechar, mostra como sair */setTimeout(function(){try{window.close()}catch(_){}setTimeout(function(){o.hidden=false},350)},150)};

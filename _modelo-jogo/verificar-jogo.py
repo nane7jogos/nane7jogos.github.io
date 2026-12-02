@@ -65,8 +65,9 @@ def verificar(pasta):
                 (ok if v in ('./', './index.html') else er)(f'{k} = {v!r} (esperado "./" ou "./index.html" no Quick Duel)')
             if m.get('display') in ('fullscreen', 'standalone'): ok(f'display = {m.get("display")}')
             else: av(f'display = {m.get("display")!r}')
-            if m.get('orientation') in ('landscape', 'portrait'): ok(f'orientation = {m["orientation"]}')
-            else: av(f'orientation = {m.get("orientation")!r}: definir se o jogo é deitado ou em pé')
+            if m.get('orientation') in ('any', 'portrait'): ok(f'orientation = {m["orientation"]}')
+            elif m.get('orientation') == 'landscape': av('orientation = "landscape": com o deitado travado o Android mostra o ícone do Chrome nos recentes (02/12/2026). Usar "any" e o aviso "Gire o celular"')
+            else: av(f'orientation = {m.get("orientation")!r}: usar "any" (ou "portrait" se o jogo é só em pé)')
             tem = {'192': False, '512': False, 'mask': False}
             for ic in m.get('icons', []):
                 arq = os.path.join(pasta, ic.get('src', '').split('?')[0])

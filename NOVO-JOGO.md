@@ -12,7 +12,7 @@ Ler junto com o CLAUDE.md. Regra de ouro: nunca pedir para desinstalar e nunca m
 3. **Manifesto.**
    - `id`: `"/nomedojogo/"` (único, começa com `/`). Nunca `"./"`.
    - `start_url` e `scope`: `"./"`. `display`: `"fullscreen"`.
-   - `orientation`: `"landscape"` (deitado) ou `"portrait"` (em pé).
+   - `orientation`: `"any"` (o jogo funciona em pé e deitado, ou mostra "Gire o celular"). NUNCA `"landscape"`: com o deitado travado, o Android mostra o ícone do Chrome nos recentes (descoberto em 02/12/2026). `"portrait"` (em pé) funciona.
    - Ícones 192, 512 e maskable 512.
 4. **Service worker (`sw.js`).** Cache com o prefixo do jogo e número de versão; arquivos do jogo buscados na rede primeiro (`no-cache`); no `activate` apagar SÓ caches do próprio prefixo; nunca tocar em outros jogos; subir a versão a cada mudança.
 5. **Save seguro.** Toda chave começa com o prefixo; nunca `localStorage.clear()`; save antigo é convertido, nunca apagado; "Código de recuperação" (cópia na nuvem) na Config.
@@ -90,6 +90,8 @@ Fontes: [taxa](https://support.google.com/googleplay/android-developer/answer/61
 - Fábrica de Jogos instalável (02/12/2026, pasta /fabrica/, sw fabrica-v1): é a ferramenta de criar e ajustar jogos, a mesma que existe como artefato dentro do Claude. Fora do Claude ela ainda não tem IA (criar, mudar pelo ✏️, conversar e conferir avisam isso); funcionam o 🎨 Ajustar visual, o ícone, a prateleira (lê os jogos direto do site, versão pelo N7VER) e o 📦. Os jogos dela ficam no IndexedDB `fabrica-jogos`, nunca no localStorage (o espaço do localStorage é dividido com os saves das crianças). Os jogos abertos nela rodam num iframe sandbox (origem separada): não leem nem apagam o save de verdade de nenhum jogo. Para ter IA aqui, falta a API paga do Claude com um servidor no meio para esconder a chave.
 
 - Pista nova sobre o Racha Nitro com ícone do Chrome nos recentes (02/12/2026): a Fábrica (/fabrica/), instalada pela primeira vez no MESMO celular, aparece nos recentes com o ícone dela, como SeteCraft, Parkour STAR e Vida na Cidade RP. Então não é o aparelho em geral. O que a Fábrica tem de diferente do Racha Nitro: instalação nova, sem atalho antigo nem app anterior no mesmo endereço; sem `display_override`; sem chamar a tela cheia por código ao abrir (o Racha Nitro chama `requestFullscreen` na partida e no 1º toque); `orientation` "portrait". SeteCraft e Vida também chamam `requestFullscreen` e acertam, então o mais provável é o histórico de instalação do Racha Nitro nesse celular. Ainda sem mexer no código: só com a combinação da Marilane.
+
+- RESOLVIDO (02/12/2026): ícone do Chrome nos recentes do Racha Nitro = `"orientation": "landscape"` no manifesto. Achado com cópias de teste instaladas do zero no celular da Marilane: o jogo inteiro (Teste 1), página simples com a instalação do Racha Nitro (Teste 2) e página simples com a instalação do SeteCraft (Teste 3) mostraram o Chrome; o Teste 3 só com `"orientation": "any"` (Teste 4) mostrou o ícone certo, em pé e deitado. A Fábrica (`portrait`) e o Vida na Cidade RP (`any`) sempre acertaram. O SeteCraft (`landscape`) acerta no celular dela provavelmente porque o app foi criado antes de ele virar `landscape`: se um dia mostrar o Chrome, a solução é a mesma. Correção: Racha Nitro com `"any"` (v23). O app já instalado recebe o manifesto novo sozinho com o tempo (o Chrome confere quando o app abre); se demorar, reinstalar SEM "apagar dados".
 
 ## Resumo da conversa sobre a skill de jogos (01/12/2026)
 
