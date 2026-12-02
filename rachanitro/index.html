@@ -1111,7 +1111,7 @@ if('serviceWorker' in navigator){addEventListener('load',()=>{
 </script>
 <!-- Botão fixo 💾 Sair (igual em todos os jogos da Nane7jogos): salva e mostra como sair -->
 <style>
-#n7sair{position:fixed;left:max(2px,env(safe-area-inset-left));bottom:max(2px,env(safe-area-inset-bottom));z-index:2147483000;width:30px;height:30px;border:0;background:none;color:#fff;font-size:17px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0;opacity:.85;filter:drop-shadow(0 1px 2px #000a);touch-action:manipulation}
+#n7sair{position:fixed;left:max(4px,env(safe-area-inset-left));top:max(4px,env(safe-area-inset-top));z-index:2147483000;width:30px;height:30px;border:0;background:none;color:#fff;font-size:17px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0;opacity:.85;filter:drop-shadow(0 1px 2px #000a);touch-action:manipulation}
 #n7ov{position:fixed;inset:0;z-index:2147483001;background:#0b1020e8;display:flex;align-items:center;justify-content:center;padding:18px;font-family:system-ui,sans-serif}
 #n7ov[hidden]{display:none!important}
 #n7ov .c{background:#fff;color:#1d2433;border-radius:22px;max-width:380px;width:100%;padding:22px 20px;text-align:center;box-shadow:0 12px 40px #0008}
@@ -1122,7 +1122,8 @@ if('serviceWorker' in navigator){addEventListener('load',()=>{
 <div id="n7ov" hidden><div class="c"><h2>💾 Jogo salvo!</h2><p>Seu progresso está guardado. O celular não deixou o jogo fechar sozinho.</p>
 <p><b>Para sair:</b> aperte o botão de início do celular ⚪ ou deslize de baixo para cima.</p>
 <button id="n7volta">▶ Voltar ao jogo</button></div></div>
-<script>(function(){var b=document.getElementById('n7sair'),o=document.getElementById('n7ov');
+<script>window.__n7anch=[".hl"];</script>
+<script>(function(){var b=document.getElementById('n7sair'),o=document.getElementById('n7ov');/* fica no canto de cima à esquerda; se o jogo tiver algo ali, fica logo abaixo, alinhado, sem mexer nos outros botões */var A=window.__n7anch||[];function vis(e){return e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'}function place(){for(var i=0;i<A.length;i++){var e=document.querySelector(A[i]);if(vis(e)){var r=e.getBoundingClientRect();b.style.left=Math.max(4,r.left)+'px';b.style.top=(r.bottom+6)+'px';return}}b.style.left='';b.style.top=''}place();setInterval(place,400);addEventListener('resize',place);
 b.addEventListener('pointerdown',function(e){e.stopPropagation()});
 b.onclick=function(e){e.stopPropagation();try{window.__n7save&&window.__n7save()}catch(_){}/* tenta fechar o app de verdade (o Chrome só deixa no app instalado, aberto sem navegar); se não fechar, mostra como sair */setTimeout(function(){try{window.close()}catch(_){}setTimeout(function(){o.hidden=false},350)},150)};
 document.getElementById('n7volta').onclick=function(){o.hidden=true;try{window.__n7resume&&window.__n7resume()}catch(_){}};
