@@ -1331,5 +1331,26 @@ ov.querySelector(".adcard").onclick=e=>{e.stopPropagation();if(performance.now()
 document.body.appendChild(ov)};
 })();
 </script>
+<script>window.__n7save=function(){try{saveInv()}catch(e){}};</script>
+
+
+<!-- Botão fixo 💾 Sair (igual em todos os jogos da Nane7jogos): salva e mostra como sair -->
+<style>
+#n7sair{position:fixed;left:max(6px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);z-index:2147483000;width:46px;height:46px;border-radius:14px;border:2px solid #ffffff88;background:#000000a8;color:#fff;font-size:22px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 3px 8px #0006;touch-action:manipulation}
+#n7ov{position:fixed;inset:0;z-index:2147483001;background:#0b1020e8;display:flex;align-items:center;justify-content:center;padding:18px;font-family:system-ui,sans-serif}
+#n7ov[hidden]{display:none!important}
+#n7ov .c{background:#fff;color:#1d2433;border-radius:22px;max-width:380px;width:100%;padding:22px 20px;text-align:center;box-shadow:0 12px 40px #0008}
+#n7ov h2{margin:0 0 8px;font-size:26px}#n7ov p{margin:6px 0;font-size:17px;line-height:1.4}
+#n7ov button{margin-top:14px;width:100%;min-height:52px;border:0;border-radius:16px;background:#2ec27e;color:#fff;font-size:19px;font-weight:700;cursor:pointer}
+</style>
+<button id="n7sair" aria-label="Salvar e sair" title="Salvar e sair">💾</button>
+<div id="n7ov" hidden><div class="c"><h2>💾 Jogo salvo!</h2><p>Seu progresso está guardado.</p>
+<p><b>Para sair:</b> aperte o botão de início do celular ⚪ ou deslize de baixo para cima.</p>
+<button id="n7volta">▶ Voltar ao jogo</button></div></div>
+<script>(function(){var b=document.getElementById('n7sair'),o=document.getElementById('n7ov');
+b.addEventListener('pointerdown',function(e){e.stopPropagation()});
+b.onclick=function(e){e.stopPropagation();try{window.__n7save&&window.__n7save()}catch(_){}o.hidden=false};
+document.getElementById('n7volta').onclick=function(){o.hidden=true;try{window.__n7resume&&window.__n7resume()}catch(_){}};
+document.addEventListener('visibilitychange',function(){if(document.hidden){try{window.__n7save&&window.__n7save(true)}catch(_){}}});})();</script>
 </body>
 </html>
