@@ -13,7 +13,7 @@
 <meta property="og:description" content="Crie e ajuste jogos para jogar no celular.">
 <meta property="og:image" content="https://nane7jogos.github.io/fabrica/share.png">
 <meta property="og:url" content="https://nane7jogos.github.io/fabrica/">
-<script>window.N7VER=1;</script>
+<script>window.N7VER=2;</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800;900&family=Fredoka:wght@700&family=Lilita+One&family=Bangers&family=Luckiest+Guy&family=Russo+One&family=Chakra+Petch:wght@700&family=Pacifico&family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -52,6 +52,7 @@ button:disabled{opacity:.5;cursor:default}
 h2{font-size:28px;margin:30px 0 12px}
 .lista{display:grid;gap:12px}
 .jogo{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px}
+.jogo .ic img{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block}
 .jogo .ic{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:28px;background:var(--sun)}
 .jogo .tx{flex:1}.jogo .tx b{display:block;font-size:18px;line-height:1.2}.jogo .tx small{color:var(--mut)}
 .jogo .ac{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -415,10 +416,13 @@ async function carregar(){
 }
 function aviso(m){const n=$('nota');n.textContent=m;n.hidden=false}
 
+const imgSeguro=u=>typeof u==='string'&&/^(estante\/|\/)[\w\-./]+\.(png|jpg|webp)$/.test(u)?u:'';
+function icHTML(emoji,img){const u=imgSeguro(img);return u?`<img src="${esc(u)}" alt="" onerror="this.replaceWith(document.createTextNode('${esc(emoji||'🎮')}'))">`:esc(emoji||'🎮')}
+function imgDe(j){if(j.iconeImg)return '';const s=estante.find(x=>x.slug===j.origem);return s?s.img:''}
 function desenhaLista(){
   const L=$('lista');
   if(!jogos.length){L.innerHTML='<div class="vazio">Nenhum jogo ainda. Toque em <b>Criar jogo novo</b>!</div>';return}
-  L.innerHTML=jogos.map((j,i)=>`<div class="jogo"><div class="ic">${esc(j.icone||'🎮')}</div><div class="tx"><b>${esc(j.nome)}</b><small>Versão ${esc(j.versao||1)} · ${esc(new Date(j.atualizado||j.criado||Date.now()).toLocaleDateString('pt-BR'))}</small></div><div class="ac"><button class="env" data-j="${i}">Jogar</button><button class="soft" data-a="${i}" aria-label="Apagar">🗑️</button></div></div>`).join('');
+  L.innerHTML=jogos.map((j,i)=>`<div class="jogo"><div class="ic">${j.iconeImg&&j.iconeImg.startsWith('data:image/')?`<img src="${esc(j.iconeImg)}" alt="">`:icHTML(j.icone,imgDe(j))}</div><div class="tx"><b>${esc(j.nome)}</b><small>Versão ${esc(j.versao||1)} · ${esc(new Date(j.atualizado||j.criado||Date.now()).toLocaleDateString('pt-BR'))}</small></div><div class="ac"><button class="env" data-j="${i}">Jogar</button><button class="soft" data-a="${i}" aria-label="Apagar">🗑️</button></div></div>`).join('');
 }
 $('lista').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -1029,8 +1033,8 @@ let estante=[];
 async function carregaEstante(){
   try{const r=await fetch('estante/lista.json',{cache:'no-cache'});if(!r.ok)return;estante=await r.json()}catch(e){return}
   if(!Array.isArray(estante)||!estante.length)return;
-  $('estanteBox').hidden=false;
-  $('estante').innerHTML=estante.map((s,i)=>`<div class="jogo"><div class="ic">${esc(s.icone||'🎮')}</div><div class="tx"><b>${esc(s.nome)}</b><small>Versão ${esc(s.versao)} do site</small></div><div class="ac"><button class="env" data-s="${i}">Abrir</button></div></div>`).join('');
+  $('estanteBox').hidden=false;desenhaLista();
+  $('estante').innerHTML=estante.map((s,i)=>`<div class="jogo"><div class="ic">${icHTML(s.icone,s.img)}</div><div class="tx"><b>${esc(s.nome)}</b><small>Versão ${esc(s.versao)} do site</small></div><div class="ac"><button class="env" data-s="${i}">Abrir</button></div></div>`).join('');
 }
 $('estante').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-s]');if(!b)return;const s=estante[+b.dataset.s];if(!s)return;

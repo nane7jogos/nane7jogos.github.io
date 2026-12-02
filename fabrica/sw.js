@@ -3,7 +3,7 @@
    no activate apaga SÓ caches com o próprio prefixo. Nunca toca em caches de outros jogos.
    Ao mudar qualquer arquivo importante, subir o número de VERSION. */
 const PREFIX = 'fabrica-';
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = PREFIX + VERSION;
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
