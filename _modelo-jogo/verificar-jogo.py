@@ -145,6 +145,12 @@ def verificar(pasta):
             if pref and not modelo and any(n + '-' != pref.group(1) and f'salvo-{n}-' not in doc for n in nomes):
                 av(f'nome na nuvem (salvo-{"/".join(sorted(nomes))}-) diferente do prefixo {pref.group(1)}: conferir')
             else: ok('cópia na nuvem: salvo-' + '/'.join(sorted(nomes)) + '-<código>')
+    # Número "Versão N" dos Ajustes igual ao do sw.js
+    ixh = ler(os.path.join(pasta, 'index.html')) or ''
+    nv = re.search(r"N7VER\s*=\s*(\d+)", ixh)
+    sv = re.search(r"VERSION\s*=\s*['\"]v(\d+)", sw or '') or re.search(r"['\"][a-z0-9]+-v(\d+)['\"]", sw or '')
+    if nv and sv: (ok if nv.group(1) == sv.group(1) else er)(f'Versão nos Ajustes = {nv.group(1)} e sw.js = v{sv.group(1)}' + ('' if nv.group(1) == sv.group(1) else ': subir os dois juntos!'))
+    elif nv: av('Não achei o número da versão no sw.js para comparar com N7VER')
     # Restos do modelo esquecidos num jogo de verdade
     if not modelo:
         restos = [n for n in ('index.html', 'sw.js', 'manifest.webmanifest', 'manifest.json') if 'modelojogo' in (ler(os.path.join(pasta, n)) or '') or 'Nome do Jogo' in (ler(os.path.join(pasta, n)) or '')]

@@ -80,6 +80,9 @@ Fontes: [taxa](https://support.google.com/googleplay/android-developer/answer/61
 
 - Racha Nitro com música falhando e demorando a começar (02/12/2026, sw v19): o 3D pesado deixava o som sem fôlego e a música só tocava depois de gravar (alguns segundos). Solução: `AudioContext({latencyHint:'playback'})` (buffer maior), motor do carro atualizado a cada 90 ms (não a cada quadro), e as músicas gravadas uma vez ficam guardadas no IndexedDB `rachanitro-musica` (chave `m1-menu`/`m1-game`), então nas próximas aberturas tocam na hora. Sem toque, o som só sai no app instalado; no navegador, no 1º toque.
 
+- Racha Nitro mostrando "Versão 18" com o site já na v19 (02/12/2026): o número dos Ajustes vem de `window.N7VER` no index.html, que não subiu junto com o `sw.js`. Solução: subir os dois (v20). O `verificar-jogo.py` agora dá ERRO quando N7VER e o sw.js não batem.
+- Ícone redondo (maskable) cortando o "RACHA NITRO" na tela de abertura do app: a marca-d'água passava da área segura (círculo central de 80%). Solução: marca-d'água menor e mais baixa só no ícone maskable.
+
 ## Resumo da conversa sobre a skill de jogos (01/12/2026)
 
 - A skill `nane7jogos-jogos` existe. Versão nova proposta: mais curta (sem tabela de prefixos nem pendências, manda ler `CLAUDE.md`, este arquivo e `_modelo-jogo/`), descrição com as palavras da Marilane, roteiro fixo de entrega e parte de segurança das crianças.
