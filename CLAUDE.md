@@ -28,6 +28,7 @@ mesmo armazenamento no celular. Para um jogo nunca atrapalhar o outro:
    | Racha Nitro (pasta /rachanitro/) | `rachanitro-` (`rachanitro-save`, `rachanitro-bk`, `rachanitro-bkT`; o save antigo `rachaNitro` é só lido) | `rachanitro-` |
    | Racha Nitro TESTE (pasta /rachanitro-teste/, cópia temporária para testar o ícone nos recentes; apagar quando acabar) | `rnteste-` (`rnteste-save`, `rnteste-bk`, `rnteste-bkT`; banco `rnteste-musica`; só LÊ o save antigo `rachaNitro`, nunca grava nele) | `rnteste-` |
    | Racha Nitro TESTE 2 (pasta /rachanitro-teste2/, página simples com a instalação do Racha Nitro, temporária; apagar quando acabar) | nenhum save | `rnteste2-` |
+   | Racha Nitro TESTE 3 (pasta /rachanitro-teste3/, página simples com a instalação igual à do SeteCraft, temporária; apagar quando acabar) | nenhum save | `rnteste3-` |
    | Fábrica de Jogos (pasta /fabrica/, ferramenta de criar jogos) | `fabrica-` (`fabrica-idioma`, `fabrica-musica`, `fabrica-jogos-lista` antigo; IndexedDB `fabrica-jogos` e `fabrica-musica`) | `fabrica-` |
 
    Um jogo novo ganha um prefixo novo, que entra nesta tabela.
