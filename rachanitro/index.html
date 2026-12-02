@@ -170,6 +170,12 @@ input[type=text]{display:block;width:100%;margin-top:6px;min-height:48px;padding
 .touch .nitro{width:58px;height:58px;border-radius:50%;font-size:10px;font-weight:800;color:#fff;background:#2d7bff55;border-color:#8fd8ff;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .touch .nitro.on{background:#2d7bffcc}
 #flash.nit{background:radial-gradient(circle,transparent 45%,#2d7bff66)}
+#cockpit{position:absolute;inset:0;pointer-events:none;z-index:1}
+#cockpit .frame{position:absolute;inset:0;width:100%;height:100%}
+#cockpit .mirror{position:absolute;left:50%;top:0;width:min(30vw,220px);transform:translateX(-50%)}
+#cockpit .dash{position:absolute;left:0;right:0;bottom:0;width:100%;height:58%;overflow:visible}
+.gcol{align-items:center}.touch .gearb.dn{width:100%;height:44px;border-radius:14px}
+.touch .nitro.ready{box-shadow:0 0 0 3px #8fd8ff,0 0 18px #2d7bff;animation:nrdy 1s ease-in-out infinite}@keyframes nrdy{50%{box-shadow:0 0 0 3px #8fd8ff,0 0 4px #2d7bff}}
 /* shop */
 .wrap{max-width:1240px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) calc(40px + env(safe-area-inset-bottom))}
 .garage{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:18px;align-items:center;background:radial-gradient(120% 90% at 30% 100%,#3a2412 0%,#0f1d21 60%);border:1px solid var(--line);border-radius:22px;padding:14px;min-height:300px}
@@ -219,7 +225,7 @@ input[type=range]{width:min(260px,100%);accent-color:var(--amb);height:44px}
 .opts button{min-height:40px;padding:0 14px;border:0;border-radius:9px;background:none;color:var(--mute);font-weight:700;cursor:pointer}
 .opts button[aria-pressed=true]{background:var(--ink);color:#081214}
 .credit{margin-top:22px;font-size:14px;color:var(--mute)}
-@media(max-width:640px){.brand{display:none}.coins{flex:none}.tabs{flex:1}.tab{flex:1;padding:0 8px}.garage{grid-template-columns:minmax(0,1fr)}.ov{background:linear-gradient(0deg,#081214f0 0%,#081214a0 45%,#08121400 75%)}.touch button{width:54px;height:54px}.touch .horn,.touch .nitro{width:50px;height:50px}.touch .gearb{width:48px;height:48px}.touch .ped{height:92px}.rpm,.nbar{width:130px}.tg{gap:8px}.stats b{font-size:18px}.hl{padding:6px 10px 8px}.spd b{font-size:34px}}
+@media(max-width:640px){.brand{display:none}.coins{flex:none}.tabs{flex:1}.tab{flex:1;padding:0 8px}.garage{grid-template-columns:minmax(0,1fr)}.ov{background:linear-gradient(0deg,#081214f0 0%,#081214a0 45%,#08121400 75%)}.touch button{width:54px;height:54px}.touch .horn,.touch .nitro{width:50px;height:50px}.touch .gearb{width:48px;height:48px}.touch .ped{height:84px}.touch .gearb.dn{height:40px}.rpm,.nbar{width:130px}.tg{gap:8px}.stats b{font-size:18px}.hl{padding:6px 10px 8px}.spd b{font-size:34px}}
 @media(prefers-reduced-motion:reduce){.count.on,.kmpop.on,.flash.on{animation-duration:.01s}}
 </style>
 </head>
@@ -241,11 +247,24 @@ input[type=range]{width:min(260px,100%);accent-color:var(--amb);height:44px}
       <canvas id="gl"></canvas>
       <div id="nogl" hidden><p>Este aparelho não conseguiu abrir o 3D. Tente outro navegador ou ative a aceleração de hardware.</p></div>
       <div id="labels"></div>
+      <div id="cockpit" hidden aria-hidden="true">
+        <svg class="frame" viewBox="0 0 1000 1000" preserveAspectRatio="none"><defs><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bfe6ff" stop-opacity=".10"/><stop offset=".4" stop-color="#bfe6ff" stop-opacity="0"/><stop offset=".75" stop-color="#ffffff" stop-opacity=".05"/><stop offset="1" stop-color="#bfe6ff" stop-opacity="0"/></linearGradient></defs>
+          <rect width="1000" height="1000" fill="url(#gl)"/><path d="M0 0H1000V70Q500 105 0 70Z" fill="#0b0e11"/><path d="M0 0H130L40 760H0Z" fill="#0d1013"/><path d="M1000 0H870L960 760H1000Z" fill="#0d1013"/>
+          <path d="M120 0L32 760" stroke="#262c33" stroke-width="8"/><path d="M880 0L968 760" stroke="#262c33" stroke-width="8"/></svg>
+        <svg class="mirror" viewBox="0 0 200 60"><rect x="96" y="0" width="8" height="14" fill="#15191d"/><rect x="10" y="12" width="180" height="40" rx="16" fill="#15191d"/><rect x="18" y="18" width="164" height="28" rx="11" fill="#2a3b4a"/><path d="M30 40h140" stroke="#ff3a24" stroke-width="3" opacity=".6"/></svg>
+        <svg class="dash" viewBox="0 0 1000 380" preserveAspectRatio="xMidYMax meet">
+          <defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2228"/><stop offset="1" stop-color="#07090b"/></linearGradient><radialGradient id="gg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#0d1a1f"/><stop offset="1" stop-color="#050809"/></radialGradient></defs>
+          <path d="M-1500 140Q500 40 2500 140V380H-1500Z" fill="url(#dg)"/><path d="M-1500 140Q500 40 2500 140" stroke="#2f3942" stroke-width="5" fill="none"/>
+          <g transform="translate(360 175)"><circle r="78" fill="url(#gg)" stroke="#3a4650" stroke-width="5"/><path d="M-55 40A68 68 0 1 1 55 40" stroke="#ffb02e" stroke-width="5" fill="none" stroke-dasharray="4 10"/><line id="ckSpd" x1="0" y1="0" x2="0" y2="-60" stroke="#ff3d2e" stroke-width="5" stroke-linecap="round"/><circle r="8" fill="#ccc"/><text y="48" text-anchor="middle" fill="#8fa9ab" font-size="16" font-family="sans-serif">km/h</text></g>
+          <g transform="translate(640 175)"><circle r="78" fill="url(#gg)" stroke="#3a4650" stroke-width="5"/><path d="M-55 40A68 68 0 1 1 55 40" stroke="#3ff0d0" stroke-width="5" fill="none" stroke-dasharray="4 10"/><path d="M40 -40A68 68 0 0 1 55 40" stroke="#ff3d2e" stroke-width="7" fill="none"/><line id="ckRpm" x1="0" y1="0" x2="0" y2="-60" stroke="#ffb02e" stroke-width="5" stroke-linecap="round"/><circle r="8" fill="#ccc"/><text id="ckGear" y="50" text-anchor="middle" fill="#eef6f3" font-size="26" font-weight="bold" font-family="sans-serif">1</text></g>
+          <g id="ckWheel" transform="translate(500 330)"><circle r="190" fill="none" stroke="#111417" stroke-width="44"/><circle r="190" fill="none" stroke="#2a3138" stroke-width="6" stroke-dasharray="30 18"/><path d="M-185 10H-60M60 10H185M0 60V185" stroke="#15191d" stroke-width="34" stroke-linecap="round"/><circle r="62" fill="#15191d" stroke="#2a3138" stroke-width="4"/><text y="12" text-anchor="middle" fill="#ffb02e" font-size="34" font-weight="bold" font-style="italic" font-family="sans-serif">RN</text><rect x="-10" y="-200" width="20" height="22" rx="4" fill="#ffb02e"/></g>
+        </svg>
+      </div>
       <button class="soundchip" id="soundChip" hidden>Toque para ligar o som</button>
       <div class="hud" id="hud" hidden>
         <div class="hl">
           <div class="spd"><b id="hSpd">0</b><span>km/h</span><em class="gearv" id="hGear">1ª</em></div>
-          <div class="rpm"><i id="hRpm"></i></div><div class="nbar"><i id="hNit"></i><span>NITRO</span></div><div class="shiftp" id="hShift" hidden>▲ TROQUE A MARCHA</div>
+          <div class="rpm"><i id="hRpm"></i></div><div class="nbar"><i id="hNit"></i><span>NITRO</span></div><div class="shiftp" id="hShift" hidden>▲ SOLTE E ACELERE</div>
           <div class="hrow"><span id="hKm">0,00 km</span><span class="cn"><i class="coin"></i><span id="hCoins">0</span></span></div>
           <div class="hev" id="hEv" hidden></div>
           <div class="shields" id="hShield"></div>
@@ -259,9 +278,9 @@ input[type=range]{width:min(260px,100%);accent-color:var(--amb);height:44px}
       <div class="kmpop" id="kmPop"></div>
       <div class="flash" id="flash"></div>
       <div class="touch" id="touch" hidden>
-        <div class="tg"><div class="tcol"><button id="tUp" class="gearb" aria-label="Subir marcha">+</button><button id="tDn" class="gearb" aria-label="Descer marcha">−</button></div><button id="tL" aria-label="Esquerda"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="tg"><button id="tL" aria-label="Esquerda"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button id="tR" aria-label="Direita"><svg width="34" height="34" viewBox="0 0 24 24"><path d="m9 4 8 8-8 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-        <div class="tg"><div class="tcol"><button id="tN" class="nitro" aria-label="Nitro"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#fff"/></svg>NITRO</button><button id="tH" class="horn" aria-label="Buzina"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M3 9h4l6-4v14l-6-4H3z" fill="#fff"/><path d="M16 8q2.5 4 0 8M19 5q5 7 0 14" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Buzina</span></button></div><button id="tB" class="ped brk" aria-label="Freio"><svg width="34" height="34" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M8 12h8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><span>Freio</span></button><button id="tG" class="ped gas" aria-label="Acelerador"><svg width="34" height="40" viewBox="0 0 24 28"><rect x="6" y="2" width="12" height="24" rx="3" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M9 9h6M9 14h6M9 19h6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg><span>Acelera</span></button></div>
+        <div class="tg"><div class="tcol"><button id="tN" class="nitro" aria-label="Nitro"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#fff"/></svg>NITRO</button><button id="tH" class="horn" aria-label="Buzina"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M3 9h4l6-4v14l-6-4H3z" fill="#fff"/><path d="M16 8q2.5 4 0 8M19 5q5 7 0 14" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Buzina</span></button></div><button id="tB" class="ped brk" aria-label="Freio"><svg width="34" height="34" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M8 12h8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><span>Freio</span></button><div class="tcol gcol"><button id="tG" class="ped gas" aria-label="Acelerador"><svg width="34" height="40" viewBox="0 0 24 28"><rect x="6" y="2" width="12" height="24" rx="3" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M9 9h6M9 14h6M9 19h6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg><span>Acelera</span></button><button id="tDn" class="gearb dn" aria-label="Descer marcha">−</button></div></div>
       </div>
 
       <div class="ov" id="ovMenu">
@@ -388,7 +407,7 @@ input[type=range]{width:min(260px,100%);accent-color:var(--amb);height:44px}
       <div class="rowc"><div><b>Efeitos</b><small>Motor, moedas, batidas</small></div><input type="range" id="cSfx" min="0" max="1" step="0.05" aria-label="Volume dos efeitos"></div>
       <div class="rowc"><div><b>Brilho da imagem</b><small>Se ficar claro ou escuro demais, ajuste aqui</small></div><input type="range" id="cBri" min="0.5" max="1.5" step="0.05" aria-label="Brilho"></div>
       <div class="rowc"><div><b>Gráficos</b><small>Alto liga sombras e resolução máxima. Use Baixo se travar.</small></div><div class="opts" data-k="gfx"><button data-v="alto">Alto</button><button data-v="medio">Médio</button><button data-v="baixo">Baixo</button></div></div>
-      <div class="rowc"><div><b>Câmbio</b><small>Manual: 5 marchas, você troca com + e − (teclas E e Q)</small></div><div class="opts" data-k="gearbox"><button data-v="manual">Manual</button><button data-v="auto">Automático</button></div></div>
+      <div class="rowc"><div><b>Câmbio</b><small>Manual: soltar e acelerar de novo sobe a marcha; o − embaixo do acelerador desce (teclas E e Q)</small></div><div class="opts" data-k="gearbox"><button data-v="manual">Manual</button><button data-v="auto">Automático</button></div></div>
       <div class="rowc"><div><b>Som do motor</b><small>Do carro: muscle e picape roncam V8; os outros são 6 em linha turbo (estilo 2JZ)</small></div><div class="opts" data-k="engine"><button data-v="auto">Do carro</button><button data-v="v8">V8</button><button data-v="i6">6 turbo</button></div></div>
       <div class="rowc"><div><b>Câmera</b><small>Na corrida, troque pelo botão da câmera (ou tecla C)</small></div><div class="opts" data-k="cam"><button data-v="perto">3ª perto</button><button data-v="longe">3ª longe</button><button data-v="primeira">1ª pessoa</button><button data-v="cima">De cima</button></div></div>
       <div class="rowc"><div><b>Botões na tela</b><small>Setas grandes para celular</small></div><div class="opts" data-k="btns"><button data-v="auto">Auto</button><button data-v="sim">Sempre</button><button data-v="nao">Nunca</button></div></div>
@@ -812,7 +831,7 @@ function spawnRow(diff){const play=state==='play';
  let ls=[0,1,2,3].filter(l=>l!==freeLane);if(!play)ls=ls.filter(l=>l!==lane);
  ls.sort(()=>Math.random()-.5);ls.slice(0,n).forEach(l=>{const c=getTraffic();c.lane=l;c.x=laneX(l)+rnd(-.25,.25);c.z=-430-rnd(0,6);c.m.position.set(c.x,0,c.z);c.m.rotation.set(0,0,0)})}
 function startRun(keep){if(!R)return;if(keep!==true){ev={on:false};if(curMap.hidden)applyMap()}aInit();clearTimeout(cdT);buildPlayer();$('#pGame').scrollTop=0;$('#hEv').hidden=!ev.on;
- gas=brake=false;gear=1;nitro=1;nitroBtn=false;nitroOn=false;state='count';paused=false;t=0;dist=0;runCoins=0;lastKm=0;lane=1;shields=car().esc+(pil().esc||0);inv=0;crashed=0;spinV=0;mult=1+(pil().coin||0);
+ gas=brake=false;gear=1;nitro=1;nitroT=0;nitroBtn=false;nitroOn=false;state='count';paused=false;t=0;dist=0;runCoins=0;lastKm=0;lane=1;shields=car().esc+(pil().esc||0);inv=0;crashed=0;spinV=0;mult=1+(pil().coin||0);
  player.rotation.set(0,0,0);player.position.set(px,0,0);player.visible=true;
  traffic.forEach(c=>{if(c.on&&c.z>-160){c.on=false;c.m.visible=false}});
  showOv(null);$('#hud').hidden=false;updTouch();lockPages();renderShields();
@@ -841,6 +860,10 @@ function hornOn(){if(hornN)return;if(A.ctx){const C=A.ctx,g=C.createGain(),f=C.c
  const opts=[tgt.lane-1,tgt.lane+1].filter(l=>l>=0&&l<4&&!traffic.some(o=>o!==tgt&&o.on&&o.lane===l&&Math.abs(o.z-tgt.z)<15));
  if(opts.length){const nl=pick(opts);tgt.lane=nl;tgt.tx=laneX(nl)+rnd(-.2,.2)}}
 function hornOff(){if(!hornN)return;const h=hornN;hornN=null;if(h.g&&A.ctx){const t=A.ctx.currentTime;h.g.gain.cancelScheduledValues(t);h.g.gain.setValueAtTime(Math.max(.0001,h.g.gain.value),t);h.g.gain.exponentialRampToValueAtTime(.0001,t+.08);h.os.forEach(o=>o.stop(t+.1))}}
+/* soltar e acelerar de novo = sobe a marcha (câmbio manual) */
+function setGas(v){if(v&&!gas&&state==='play'&&!paused&&S.gearbox!=='auto'&&rpmF>.5)shift(1);gas=v}
+/* nitro: um toque, dura 5 s; depois enche de novo acelerando */
+let nitroT=0;function nitroFire(){if(state!=='play'||paused||nitroT>0||nitro<1)return;nitroT=5;flash('#2d7bff');if(A.ctx)nz(A.ctx.currentTime,'highpass',1800,.7,.35,.6,A.fx)}
 function shift(d){if(state!=='play'&&state!=='count')return;if(paused)return;const ng=clamp(gear+d,1,5);if(ng===gear)return;gear=ng;shiftSound(d>0);
  const fl=player&&player.userData.flames;if(fl&&d>0&&!nitroOn){fl.forEach(m=>{m.material.color.setRGB(3,1.2,.3);m.visible=true});setTimeout(()=>{if(!nitroOn)fl.forEach(m=>m.visible=false)},140)}}
 const CAMS=['perto','longe','primeira','cima'],CAMN={perto:'3ª pessoa perto',longe:'3ª pessoa longe',primeira:'1ª pessoa',cima:'Visão de cima'};
@@ -850,7 +873,7 @@ function popKm(km){const e=$('#kmPop');e.textContent=`${km} km · +${fmt(100*mul
 function update(dt){
  let play=state==='play';
  if(play){t+=dt;const top=VMAX*1.2,gm=GR[gear-1]*top,vb=Math.min(VMAX,V0+ACC*t);
-  nitroOn=nitroBtn&&nitro>0&&!brake;nitro=clamp(nitro+(nitroOn?-dt/3:dt/18),0,1);
+  if(nitroT>0){nitroT=Math.max(0,nitroT-dt);nitro=nitroT/5}else if(gas)nitro=Math.min(1,nitro+dt/12);nitroOn=nitroT>0;
   const cap=gm*(nitroOn?1.15:1);let tgt=brake?Math.max(10,vb*.5):gas?Math.min(top,vb*1.35):vb;if(nitroOn)tgt=Math.max(tgt,speed+25);tgt=Math.min(tgt,cap);
   const fr=speed/gm,lug=fr<.3&&gear>1?.35:1;let rate=(brake?28:gas?11:7)*(tgt>speed?lug*(nitroOn?2.2:1):1);if(speed>cap)rate=brake?28:9;
   speed+=clamp(tgt-speed,-rate*dt,rate*dt);rpmF=speed/gm;lim=rpmF>=.985&&(gas||vb>gm||nitroOn);
@@ -881,8 +904,8 @@ function update(dt){
  const cm=S.cam,far=cm==='longe',asp=cam.aspect,port=asp<1.1;
  shake=Math.max(0,shake-dt*1.6);const sk=RM?0:shake*.35+(play?clamp((speed-60)/32,0,1)*.025:0)+(nitroOn?.03:0);
  let fov=60+clamp((speed-28)/64,0,1)*20+(nitroOn?8:0);
- if(cm==='primeira'){const P=PROF[player.userData.type]||PROF.coupe,dy=player.userData.r-P.wr,cy=P.body[3][1]+.3+dy,sx=sk*.3;
-  cam.position.set(px+rnd(-sx,sx),cy+rnd(-sx,sx),-P.cab[0][0]+.55);cam.lookAt(px+(laneX(lane)-px)*.5,cy-.25,-40);cam.rotateZ(-U.curve.value*140+(laneX(lane)-px)*.02);fov+=12}
+ if(cm==='primeira'){const P=PROF[player.userData.type]||PROF.coupe,dy=player.userData.r-P.wr,cy=(P.cab[1][1]+P.cab[0][1])/2+.12+dy,sx=sk*.3;
+  cam.position.set(px+rnd(-sx,sx),cy+rnd(-sx,sx),-(P.cab[0][0]+P.cab[2][0])/2);cam.lookAt(px+(laneX(lane)-px)*.5,cy-.35,-40);cam.rotateZ(-U.curve.value*140+(laneX(lane)-px)*.02);fov+=12}
  else if(cm==='cima'){cam.position.set(px*.6+rnd(-sk,sk),port?34:24,port?14:10);cam.lookAt(px*.6,0,port?-14:-18);fov=port?70:55}
  else{cam.position.set(px*.75+rnd(-sk,sk),(far?4.4:2.8)+(port?1.2:0)+rnd(-sk,sk),(far?11:7.6)+(port?2:0));
   cam.lookAt(px*.85,far?.8:1.1,far?-14:-10);cam.rotateZ(-U.curve.value*140)}
@@ -891,8 +914,10 @@ function update(dt){
  skyMesh.position.copy(cam.position);
  dl.position.set(px-18,30,28);dl.target.position.set(px,0,-6);
  // linhas de velocidade
- {const hg=$('#hGear');hg.textContent=gear+'ª';$('#hRpm').style.width=(clamp(rpmF,0,1)*100)+'%';$('#hNit').style.width=(nitro*100)+'%';$('#hShift').hidden=!(play&&S.gearbox!=='auto'&&rpmF>.93&&gear<5);$('#tN').classList.toggle('on',nitroOn);
+ {const hg=$('#hGear');hg.textContent=gear+'ª';$('#hRpm').style.width=(clamp(rpmF,0,1)*100)+'%';$('#hNit').style.width=(nitro*100)+'%';$('#hShift').hidden=!(play&&S.gearbox!=='auto'&&rpmF>.93&&gear<5);$('#tN').classList.toggle('on',nitroOn);$('#tN').classList.toggle('ready',play&&!nitroOn&&nitro>=1);
   const fl=player.userData.flames;if(fl&&nitroOn){fl.forEach(m=>{m.visible=true;m.material.color.setRGB(.6,1.6,4);m.scale.setScalar(.8+Math.random()*.5)})}else if(fl&&!nitroOn&&fl[0].material.color.b>2)fl.forEach(m=>m.visible=false)}
+ {const fp=S.cam==='primeira'&&state!=='menu';if(fp!==player.userData.fp){player.userData.fp=fp;player.traverse(o=>{if(o.isMesh)o.visible=!fp});if(player.userData.flames)player.userData.flames.forEach(m=>m.visible=false)}
+  const ck=$('#cockpit');ck.hidden=!fp;if(fp){const wv=laneX(lane)-px;$('#ckWheel').setAttribute('transform',`translate(500 330) rotate(${clamp(wv*-22,-90,90)})`);$('#ckSpd').setAttribute('transform',`rotate(${-130+clamp(speed*3.6/400,0,1)*260})`);$('#ckRpm').setAttribute('transform',`rotate(${-130+clamp(rpmF,0,1.02)*260})`);$('#ckGear').textContent=gear}}
  const f=Math.max(nitroOn?1:0,clamp((speed-45)/40,0,1));slMat.opacity=f*.45;if(f>0){const len=speed*.06;slD.forEach((o,i)=>{o.z+=speed*dt*1.6;if(o.z>2){o.z=rnd(-70,-40);o.a=rnd(0,6.28);o.r=rnd(2.5,8)}
   const x=cam.position.x+Math.cos(o.a)*o.r,y=Math.max(.3,cam.position.y+Math.sin(o.a)*o.r*.6),z=cam.position.z+o.z;slP[i*6]=x;slP[i*6+1]=y;slP[i*6+2]=z;slP[i*6+3]=x;slP[i*6+4]=y;slP[i*6+5]=z-len});sl.geometry.attributes.position.needsUpdate=true}
  // HUD
@@ -913,20 +938,21 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
 /* ---------- controles ---------- */
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key;
  if(state==='play'||state==='count'){if(paused){if(k==='Escape'||k==='p'||k==='P')resume();return}
-  if((k==='c'||k==='C')&&!e.repeat){nextCam();e.preventDefault()}else if((k==='e'||k==='E')&&!e.repeat){shift(1);e.preventDefault()}else if((k==='q'||k==='Q')&&!e.repeat){shift(-1);e.preventDefault()}else if(k==='n'||k==='N'||k==='Shift'){nitroBtn=true;e.preventDefault()}else if((k==='h'||k==='H'||k===' ')&&!e.repeat){hornOn();e.preventDefault()}else if(k==='ArrowUp'||k==='w'||k==='W'){gas=true;e.preventDefault()}else if(k==='ArrowDown'||k==='s'||k==='S'){brake=true;e.preventDefault()}else if(k==='ArrowLeft'||k==='a'||k==='A'){steer(-1);e.preventDefault()}else if(k==='ArrowRight'||k==='d'||k==='D'){steer(1);e.preventDefault()}else if(k==='Escape'||k==='p'||k==='P')doPause();return}
+  if((k==='c'||k==='C')&&!e.repeat){nextCam();e.preventDefault()}else if((k==='e'||k==='E')&&!e.repeat){shift(1);e.preventDefault()}else if((k==='q'||k==='Q')&&!e.repeat){shift(-1);e.preventDefault()}else if((k==='n'||k==='N'||k==='Shift')&&!e.repeat){nitroFire();e.preventDefault()}else if((k==='h'||k==='H'||k===' ')&&!e.repeat){hornOn();e.preventDefault()}else if(k==='ArrowUp'||k==='w'||k==='W'){setGas(true);e.preventDefault()}else if(k==='ArrowDown'||k==='s'||k==='S'){brake=true;e.preventDefault()}else if(k==='ArrowLeft'||k==='a'||k==='A'){steer(-1);e.preventDefault()}else if(k==='ArrowRight'||k==='d'||k==='D'){steer(1);e.preventDefault()}else if(k==='Escape'||k==='p'||k==='P')doPause();return}
  if(k==='ArrowLeft'){go(Math.max(0,pageI-1));e.preventDefault()}else if(k==='ArrowRight'){go(Math.min(2,pageI+1));e.preventDefault()}
  else if((k==='Enter'||k===' ')&&pageI===0&&state==='menu'&&!$('#ovMenu').hidden){startRun();e.preventDefault()}});
-addEventListener('keyup',e=>{const k=e.key;if(k==='n'||k==='N'||k==='Shift')nitroBtn=false;if(k==='h'||k==='H'||k===' ')hornOff();if(k==='ArrowUp'||k==='w'||k==='W')gas=false;if(k==='ArrowDown'||k==='s'||k==='S')brake=false});
+addEventListener('keyup',e=>{const k=e.key;if(k==='ArrowUp'||k==='w'||k==='W')setGas(false);if(k==='n'||k==='N'||k==='Shift')nitroBtn=false;if(k==='h'||k==='H'||k===' ')hornOff();if(k==='ArrowUp'||k==='w'||k==='W')gas=false;if(k==='ArrowDown'||k==='s'||k==='S')brake=false});
 addEventListener('blur',()=>{gas=brake=false});
 let sw=null;const stg=$('#stage');
 stg.addEventListener('pointerdown',e=>{if(!isDriving()||e.target.closest('button'))return;sw={x:e.clientX,y:e.clientY,t:performance.now()}});
 stg.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x;if(Math.abs(dx)>28)steer(dx>0?1:-1);else if(performance.now()-sw.t<350)steer(e.clientX<stg.clientWidth/2?-1:1);sw=null});
-[['#tG',v=>gas=v],['#tB',v=>brake=v],['#tH',v=>v?hornOn():hornOff()],['#tN',v=>nitroBtn=v]].forEach(([id,f])=>{const b=$(id);const on=e=>{e.preventDefault();f(true);b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}},off=()=>{f(false);b.classList.remove('on')};b.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,off));b.addEventListener('contextmenu',e=>e.preventDefault())});
+[['#tG',v=>setGas(v)],['#tB',v=>brake=v],['#tH',v=>v?hornOn():hornOff()]].forEach(([id,f])=>{const b=$(id);const on=e=>{e.preventDefault();f(true);b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}},off=()=>{f(false);b.classList.remove('on')};b.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,off));b.addEventListener('contextmenu',e=>e.preventDefault())});
 $('#tL').addEventListener('pointerdown',e=>{e.preventDefault();steer(-1)});$('#tR').addEventListener('pointerdown',e=>{e.preventDefault();steer(1)});
 const touchy=matchMedia('(pointer:coarse)').matches;
 function updTouch(){$('#touch').hidden=!(isDriving()&&(S.btns==='sim'||(S.btns==='auto'&&touchy)))}
 $('#bPlay').onclick=startRun;$('#oAgain').onclick=startRun;$('#oMenu').onclick=toMenu;$('#oShop').onclick=()=>{toMenu();go(1)};
-$('#tUp').addEventListener('pointerdown',e=>{e.preventDefault();shift(1)});$('#tDn').addEventListener('pointerdown',e=>{e.preventDefault();shift(-1)});
+$('#tN').addEventListener('pointerdown',e=>{e.preventDefault();nitroFire()});$('#tN').addEventListener('contextmenu',e=>e.preventDefault());
+$('#tDn').addEventListener('pointerdown',e=>{e.preventDefault();shift(-1)});
 $('#bCam').onclick=nextCam;
 $('#bPause').onclick=()=>{doPause();$('#ovPause h3').textContent='Pausado';$('#pQuit').textContent='Terminar corrida'};
 window.__n7save=bg=>{ save(); if(!bg&&isDriving()&&!paused){ doPause(); } };
@@ -1222,7 +1248,7 @@ if('serviceWorker' in navigator){addEventListener('load',()=>{
 <p><b>Para sair:</b> aperte o botão de início do celular ⚪ ou deslize de baixo para cima.</p>
 <button id="n7volta">▶ Voltar ao jogo</button></div></div>
 <script>window.__n7anch=[".hl"];</script>
-<script>window.N7VER=24;</script>
+<script>window.N7VER=25;</script>
 <script>(function(){var b=document.getElementById('n7sair'),o=document.getElementById('n7ov');/* número da versão nos Ajustes (igual ao do sw.js) */function n7v(){var L=document.querySelectorAll('.n7ver');for(var i=0;i<L.length;i++)if(L[i].textContent.indexOf('Versão')<0)L[i].textContent='Versão '+(window.N7VER||'?')}n7v();setInterval(n7v,700);/* fica no canto de cima à esquerda; se o jogo tiver algo ali, fica logo abaixo, alinhado, sem mexer nos outros botões */var A=window.__n7anch||[];function vis(e){return e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'}function place(){for(var i=0;i<A.length;i++){var e=document.querySelector(A[i]);if(vis(e)){var r=e.getBoundingClientRect();b.style.left=Math.max(4,r.left)+'px';b.style.top=(r.bottom+6)+'px';return}}b.style.left='';b.style.top=''}place();setInterval(place,400);addEventListener('resize',place);
 b.addEventListener('pointerdown',function(e){e.stopPropagation()});
 b.onclick=function(e){e.stopPropagation();try{window.__n7save&&window.__n7save()}catch(_){}/* tenta fechar o app de verdade (o Chrome só deixa no app instalado, aberto sem navegar); se não fechar, mostra como sair */setTimeout(function(){try{window.close()}catch(_){}setTimeout(function(){o.hidden=false},350)},150)};
