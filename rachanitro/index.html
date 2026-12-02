@@ -226,7 +226,7 @@ input[type=range]{width:min(260px,100%);accent-color:var(--amb);height:44px}
           <div class="hev" id="hEv" hidden></div>
           <div class="shields" id="hShield"></div>
         </div>
-        <button class="pause" id="bPause" aria-label="Pausar"><svg width="18" height="20" viewBox="0 0 18 20"><rect width="6" height="20" rx="2" fill="#fff"/><rect x="12" width="6" height="20" rx="2" fill="#fff"/></svg></button>
+        <button class="pause" id="bSaveX" aria-label="Salvar e sair" style="right:calc(max(14px,env(safe-area-inset-right)) + 56px);font-size:22px">💾</button><button class="pause" id="bPause" aria-label="Pausar"><svg width="18" height="20" viewBox="0 0 18 20"><rect width="6" height="20" rx="2" fill="#fff"/><rect x="12" width="6" height="20" rx="2" fill="#fff"/></svg></button>
       </div>
       <div class="board" id="board" hidden></div>
       <div class="count" id="count"></div>
@@ -840,7 +840,9 @@ $('#tL').addEventListener('pointerdown',e=>{e.preventDefault();steer(-1)});$('#t
 const touchy=matchMedia('(pointer:coarse)').matches;
 function updTouch(){$('#touch').hidden=!(isDriving()&&(S.btns==='sim'||(S.btns==='auto'&&touchy)))}
 $('#bPlay').onclick=startRun;$('#oAgain').onclick=startRun;$('#oMenu').onclick=toMenu;$('#oShop').onclick=()=>{toMenu();go(1)};
-$('#bPause').onclick=doPause;$('#pGo').onclick=resume;$('#pQuit').onclick=()=>{endRun('quit');state='over';paused=false;if(ev.on){ev.endAt=Date.now();$('#wTitle').textContent='Você saiu da corrida';$('#wText').textContent=`Parou em ${fkm(dist)}.`;showOv('#ovWait')}else showOv('#ovOver');$('#hud').hidden=true;lockPages();updTouch()};
+$('#bPause').onclick=()=>{doPause();$('#ovPause h3').textContent='Pausado';$('#pQuit').textContent='Terminar corrida'};
+/* botão 💾 na tela da corrida: pausa e oferece salvar e sair (as moedas da corrida são guardadas) */
+$('#bSaveX').onclick=()=>{doPause();if(!paused)return;$('#ovPause h3').textContent='💾 Salvar e sair?';$('#pQuit').textContent='💾 Salvar e sair'};$('#pGo').onclick=resume;$('#pQuit').onclick=()=>{endRun('quit');state='over';paused=false;if(ev.on){ev.endAt=Date.now();$('#wTitle').textContent='Você saiu da corrida';$('#wText').textContent=`Parou em ${fkm(dist)}.`;showOv('#ovWait')}else showOv('#ovOver');$('#hud').hidden=true;lockPages();updTouch()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)doPause()});
 
 function renderMaps(){const bm=S.bestMap||{};$('#maps').innerHTML=MAPS.filter(m=>!m.hidden).map(m=>`<button class="mapc" role="listitem" data-m="${m.id}" aria-pressed="${m.id===curMap.id}"><i style="background:linear-gradient(180deg,${m.sky[0]},${m.sky[1]} 40%,${m.sky[2]} 62%,${m.ground} 63%)"></i><b>${m.n}</b><small><em class="d${m.dif}">${DIF[m.dif].n}</em> · ${m.curve[0]?(m.hill[0]?'curvas e morros':'curvas'):(m.hill[0]?'morros':'reta')}${m.rain?' · chuva':''}</small>${bm[m.id]?`<small>Recorde ${fkm(bm[m.id])}</small>`:''}</button>`).join('')}
