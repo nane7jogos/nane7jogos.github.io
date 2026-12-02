@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fábrica de Jogos</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#ff5b3a">
+<meta name="description" content="Crie e ajuste jogos para jogar no celular.">
+<meta property="og:title" content="Fábrica de Jogos">
+<meta property="og:description" content="Crie e ajuste jogos para jogar no celular.">
+<meta property="og:image" content="https://nane7jogos.github.io/fabrica/share.png">
+<meta property="og:url" content="https://nane7jogos.github.io/fabrica/">
+<script>window.N7VER=1;</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800;900&family=Fredoka:wght@700&family=Lilita+One&family=Bangers&family=Luckiest+Guy&family=Russo+One&family=Chakra+Petch:wght@700&family=Pacifico&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* VOICE: alegre, de brinquedo, para mãe e criança usarem juntas no celular.
+   IDEA: uma fábrica de brinquedos — a ideia entra na máquina e sai um jogo na esteira.
+   PICTURE: máquina com engrenagens e esteira levando cartuchos de jogo.
+   COLOUR and TYPE: tomate forte, céu azul, sol amarelo; Baloo 2 nos títulos, Nunito no texto.
+   LAYOUT: uma coluna de celular; título, máquina, botão grande; lista de jogos embaixo; jogo em tela cheia. */
+:root{color-scheme:light dark;--bg:light-dark(#fff4e4,#1c1230);--card:light-dark(#ffffff,#2a1d45);--ink:light-dark(#2a1638,#fbefff);--mut:light-dark(#7a5f86,#c9b6dc);--red:#ff5b3a;--sky:#2b9bf4;--sun:#ffd23f;--line:light-dark(#f0dcc4,#3d2c5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.bal{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:16px;min-height:44px;padding:10px 16px;font-weight:800}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.big{background:var(--red);color:#fff;font-size:20px;padding:16px 24px;box-shadow:0 6px 0 #c63c1f;width:100%}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #c63c1f}
+.soft{background:var(--card);border:2px solid var(--line)}
+.blue{background:var(--sky);color:#fff}
+.view{display:none}.view.on{display:block}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.logo{font-size:26px}.logo b{color:var(--red)}
+.fig{position:relative;margin:14px 0 18px;border-radius:28px;background:var(--sky);overflow:hidden;aspect-ratio:16/10}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.belt{animation:belt 1.2s linear infinite}.gear{transform-box:fill-box;transform-origin:center;animation:spin 3s linear infinite}
+.carts{animation:carts 6s linear infinite}
+@keyframes belt{to{stroke-dashoffset:-40}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes carts{from{transform:translateX(-160px)}to{transform:translateX(160px)}}
+@media(prefers-reduced-motion:reduce){.belt,.gear,.carts,.dots i{animation:none}}
+@media(orientation:landscape) and (max-height:600px){.fig{aspect-ratio:auto;height:40vh}}
+.lead{font-size:17px;color:var(--mut);margin:6px 0 0}
+.aviso{background:var(--sun);color:#2a1638;border-radius:14px;padding:10px 14px;margin:12px 0;font-weight:700}
+h2{font-size:28px;margin:30px 0 12px}
+.lista{display:grid;gap:12px}
+.jogo{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px}
+.jogo .ic{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:28px;background:var(--sun)}
+.jogo .tx{flex:1}.jogo .tx b{display:block;font-size:18px;line-height:1.2}.jogo .tx small{color:var(--mut)}
+.jogo .ac{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.vazio{color:var(--mut);background:var(--card);border:2px dashed var(--line);border-radius:20px;padding:20px;text-align:center}
+/* conversa */
+.chat{display:flex;flex-direction:column;gap:10px;margin:14px 0 120px}
+.bolha{max-width:86%;padding:12px 14px;border-radius:20px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ia{background:var(--card);border:2px solid var(--line);border-bottom-left-radius:6px;align-self:flex-start}
+.eu{background:var(--sky);color:#fff;border-bottom-right-radius:6px;align-self:flex-end}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-self:flex-start}
+.chips button{background:var(--sun);color:#2a1638}
+.resumo{background:var(--card);border:3px solid var(--sun);border-radius:22px;padding:16px;align-self:stretch}
+.resumo h3{font-family:"Baloo 2";font-size:24px;margin:0 0 6px}
+.resumo .ac{display:grid;gap:8px;margin-top:12px}
+.barra{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--line);padding:10px max(12px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom))}
+.barra .in{max-width:640px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}
+textarea{flex:1;font-size:16px;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:10px 12px;resize:none;min-height:48px;max-height:140px}
+.mic{width:48px;padding:0;background:var(--card);border:2px solid var(--line);font-size:22px}
+.mic.on{background:var(--red);color:#fff;border-color:var(--red)}
+.env{background:var(--red);color:#fff}
+.pens{align-self:flex-start;color:var(--mut);font-weight:700}
+.dots i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mut);margin-left:4px;animation:pul 1s infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes pul{50%{opacity:.2}}
+/* jogar */
+#jogar.on{position:fixed;inset:0;display:flex;flex-direction:column;background:#000}
+.jb{display:flex;gap:5px;align-items:center;padding:5px 6px;background:var(--bg);position:relative;z-index:3}
+#jogar.on{overflow:hidden}
+.jb .t{flex:1;font-family:"Baloo 2";font-size:15px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.jb .t small{display:block;font:800 11px Nunito,sans-serif;color:#2a1638}
+.jb.rasc{background:var(--sun);color:#2a1638}.jb.rasc #conf,.jb.rasc #falar{display:none}
+.jb .rs{display:none;background:#fff;color:#2a1638}.jb.rasc .rs{display:inline-block}.jb.rasc #rSalvar{background:var(--red);color:#fff}
+.jb button{flex:none;padding:4px 9px;min-height:38px;min-width:38px;font-size:14px;border-radius:12px}
+#tela{flex:1;width:100%;border:0;background:#111}
+.folha{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-radius:24px 24px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom));box-shadow:0 -10px 30px #0006;display:none;z-index:5}
+.folha.on{display:block}.folha .in{max-width:640px;margin:0 auto;display:grid;gap:10px}
+.folha .lin{display:flex;gap:8px}
+.ideias{display:flex;gap:6px;flex-wrap:wrap}.ideias button{background:var(--card);border:2px solid var(--line);font-size:14px;min-height:38px;padding:6px 10px}
+/* fábrica trabalhando */
+#fab{position:fixed;inset:0;background:var(--bg);display:none;z-index:9;place-items:center;padding:20px;text-align:center}
+#fab.on{display:grid}
+#fab .cx{max-width:420px;display:grid;gap:14px;justify-items:center}
+#fab svg{width:min(320px,80vw)}
+#fab .kb{font-family:"Baloo 2";font-size:40px;color:var(--red)}
+#fab p{margin:0;color:var(--mut)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.btnl{display:flex;align-items:center;justify-content:center;border-radius:16px;font-weight:800;min-height:44px;padding:10px;cursor:pointer;text-align:center}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grade button{background:var(--card);border:2px solid var(--line)}
+.icprev{position:relative;width:200px;height:200px;margin:0 auto;border-radius:28px;overflow:hidden;background:var(--card)}
+.icprev img,.icprev canvas{width:100%;height:100%;display:block;touch-action:none}.icprev.grande{width:min(280px,70vw);height:min(280px,70vw)}
+#imgFoto[hidden]{display:none}#confRes ul{margin:6px 0 0;padding-left:20px}#confRes b{display:block;color:var(--ink)}#fImg .soft.on{background:var(--sun);color:#2a1638;border-color:var(--sun)}#fImg .edlin button{min-height:38px;padding:4px 10px;font-size:14px}
+.circ{position:absolute;inset:10%;border:2px dashed #fff;border-radius:50%;box-shadow:0 0 0 999px #0006;pointer-events:none}
+.nota{margin:0;color:var(--mut);text-align:center;font-size:14px}
+.bolha .acoes{margin-top:8px}.bolha .acoes button{background:var(--red);color:#fff}
+#fabE[hidden]{display:none!important}
+.rasc{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 8px;background:var(--sun);color:#2a1638;font-weight:800}.rasc span{flex:1;min-width:140px}.rasc button{min-height:38px;padding:4px 10px;font-size:14px;background:#fff;color:#2a1638}.rasc #rSalvar{background:var(--red);color:#fff}.rasc[hidden]{display:none}
+.edfontes{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+#editor{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:3px solid var(--sun);box-shadow:0 -8px 24px #0007;padding:8px 8px max(8px,env(safe-area-inset-bottom))}
+#editor.cima{bottom:auto;top:0;border-top:0;border-bottom:3px solid var(--sun)}#editor[hidden]{display:none}
+#editor .in{max-width:640px;margin:0 auto;display:grid;gap:6px}
+#editor p{margin:0;font-size:14px;font-weight:700;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#editor button{min-height:38px;padding:4px 10px;font-size:14px;background:var(--card);border:2px solid var(--line);border-radius:12px;flex:none}
+#editor button.on{border-color:var(--sun);background:var(--sun);color:#2a1638}
+#editor .ok{background:var(--red);color:#fff;border-color:var(--red)}
+.edfontes button{font-size:18px!important}
+.edlin{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.edtopo{display:flex;gap:6px;align-items:center}.edtopo p{flex:1}
+#edCorpo[hidden]{display:none}#edTxtLin[hidden]{display:none}
+#edTxt{flex:1;font:16px Nunito,sans-serif;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 10px;min-height:40px}
+#editor button:disabled{opacity:.4}
+#tela{transition:transform .2s}
+.edcores{display:flex;gap:4px}.edcores button{width:30px;min-width:30px;padding:0!important;border-radius:50%!important}
+[hidden]{display:none!important}
+.appbox{margin-top:28px;display:grid;gap:8px;justify-items:start;color:var(--mut)}.appbox p{margin:0;font-weight:700}
+.toast{position:fixed;left:50%;top:38%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:800;z-index:20;display:none;max-width:90vw;text-align:center}
+</style>
+</head>
+<body>
+
+<section id="home" class="view on"><div class="wrap">
+  <div class="top"><h1 class="logo" style="flex:1">🏭 Fábrica de <b>Jogos</b></h1><button class="soft" id="langBtn" aria-label="Idioma">🌐 PT</button><button class="soft" id="musBtn" aria-label="Ligar ou desligar a música">🎵</button></div>
+  <p class="lead">Conte a ideia. A fábrica monta o jogo para jogar no celular.</p>
+  <div class="fig" aria-hidden="true">
+    <svg viewBox="0 0 400 250">
+      <defs><linearGradient id="lu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc6ff"/><stop offset="1" stop-color="#2b9bf4"/></linearGradient></defs>
+      <rect width="400" height="250" fill="url(#lu)"/>
+      <circle cx="340" cy="46" r="26" fill="#ffd23f"/><circle cx="340" cy="46" r="36" fill="#ffd23f" opacity=".25"/>
+      <rect x="0" y="206" width="400" height="44" fill="#1d6fb8"/>
+      <g transform="translate(70 40)">
+        <rect x="0" y="40" width="150" height="120" rx="18" fill="#ff5b3a"/><rect x="0" y="40" width="150" height="16" rx="8" fill="#ff8a6e"/>
+        <rect x="20" y="66" width="70" height="46" rx="10" fill="#2a1638"/><text x="55" y="97" text-anchor="middle" font-size="26">💡</text>
+        <rect x="104" y="0" width="26" height="48" rx="6" fill="#c63c1f"/><circle cx="117" cy="-6" r="10" fill="#fff" opacity=".7"/><circle cx="128" cy="-22" r="13" fill="#fff" opacity=".5"/>
+        <g class="gear"><circle cx="118" cy="128" r="20" fill="#ffd23f"/><circle cx="118" cy="128" r="8" fill="#ff5b3a"/>
+          <g fill="#ffd23f"><rect x="114" y="102" width="8" height="10"/><rect x="114" y="144" width="8" height="10"/><rect x="92" y="124" width="10" height="8"/><rect x="134" y="124" width="10" height="8"/></g></g>
+        <rect x="20" y="124" width="64" height="12" rx="6" fill="#fff" opacity=".85"/>
+      </g>
+      <rect x="40" y="196" width="340" height="16" rx="8" fill="#2a1638"/>
+      <line x1="48" y1="204" x2="372" y2="204" stroke="#ffd23f" stroke-width="4" stroke-dasharray="12 8" class="belt"/>
+      <g class="carts">
+        <g transform="translate(250 160)"><rect width="40" height="36" rx="6" fill="#ffd23f"/><rect x="6" y="6" width="28" height="16" rx="3" fill="#2a1638"/><text x="20" y="19" text-anchor="middle" font-size="11">🎮</text></g>
+        <g transform="translate(150 162)"><rect width="38" height="34" rx="6" fill="#fff"/><rect x="5" y="5" width="28" height="15" rx="3" fill="#ff5b3a"/><text x="19" y="17" text-anchor="middle" font-size="10">⭐</text></g>
+      </g>
+    </svg>
+  </div>
+  <div id="semIA" class="aviso" hidden>Para a IA funcionar, abra este app dentro do Claude e toque em Permitir quando ele perguntar.</div>
+  <button class="big" id="novo">✨ Criar jogo novo</button>
+  <div class="duo"><button class="soft" id="abrirConv">💬 Conversar</button><label class="soft btnl" for="arq">📂 Abrir jogo meu</label></div>
+  <input type="file" id="arq" hidden>
+  <div id="estanteBox" hidden><h2>Jogos do site</h2><p class="lead" style="margin-top:-6px">Sempre a versão mais nova que está publicada. Abrir faz uma cópia sua para mexer.</p><div id="estante" class="lista"></div></div>
+  <h2>Meus jogos</h2>
+  <div id="nota" class="aviso" hidden></div>
+  <div id="lista" class="lista"><div class="vazio">Carregando seus jogos…</div></div>
+  <div id="appBox" class="appbox" hidden><p id="modoTxt"></p><button class="soft" id="instalar" hidden>📲 Instalar como app</button><small id="verTxt"></small></div>
+</div></section>
+
+<section id="criar" class="view"><div class="wrap">
+  <div class="top"><button class="soft" id="voltar1">← Voltar</button><h1 class="bal" style="font-size:24px">Jogo novo</h1></div>
+  <div id="chat" class="chat"></div>
+</div>
+<div class="barra" id="barraChat"><div class="in">
+  <button class="mic" id="micC" aria-label="Falar" hidden>🎤</button>
+  <textarea id="txtC" rows="1" placeholder="Escreva ou fale a ideia…"></textarea>
+  <button class="env" id="envC">Enviar</button>
+</div></div></section>
+
+<section id="jogar" class="view">
+  <div class="jb">
+    <button class="soft" id="voltar2">←</button>
+    <span class="t" id="tituloJ"></span>
+    <button class="soft" id="conf">✅</button>
+    <button class="blue" id="mudar" aria-label="Mudar o jogo">✏️</button>
+    <button class="soft" id="falar" aria-label="Conversar sobre o jogo">💬</button>
+    <button class="rs" id="rSalvar" aria-label="Salvar versão">💾</button>
+    <button class="rs" id="rDesc" aria-label="Descartar mudanças">✖</button>
+    <button class="soft" id="mais" aria-label="Mais opções">⋯</button>
+  </div>
+  <iframe id="tela" title="Jogo" sandbox="allow-scripts allow-pointer-lock" allow="fullscreen; autoplay"></iframe>
+  <div class="folha" id="folha"><div class="in">
+    <h3 class="bal" style="font-size:22px;margin:0">O que você quer mudar?</h3>
+    <div class="ideias" id="ideias"></div>
+    <div class="lin"><button class="mic" id="micM" aria-label="Falar" hidden>🎤</button><textarea id="txtM" rows="2" placeholder="Ex.: deixa mais fácil e põe um cachorro"></textarea></div>
+    <div class="lin"><button class="soft" id="fechaM" style="flex:1">Cancelar</button><button class="env" id="fazM" style="flex:2">Fazer mudança</button></div>
+  </div></div>
+  <div class="folha" id="menu"><div class="in">
+    <h3 class="bal" style="font-size:22px;margin:0">Mais opções</h3>
+    <div class="grade">
+      <button id="mVisual">🎨 Ajustar visual</button>
+      <button id="mIcone">🖼️ Ícone do jogo</button>
+      <button id="mPacote">📦 Baixar para instalar</button>
+      <button id="desfazer">↩️ Versão anterior</button>
+      <button id="copiar">📋 Copiar código</button>
+      <button id="cheia">⛶ Tela cheia</button>
+      <button id="mFecha">Fechar</button>
+    </div>
+  </div></div>
+  <div class="folha" id="fIcone"><div class="in">
+    <h3 class="bal" style="font-size:22px;margin:0">Ícone do jogo</h3>
+    <div class="icprev"><img id="icImg" alt="Ícone do jogo"><div class="circ"></div></div>
+    <p class="nota" id="icNota">O círculo mostra a parte que o Android nunca corta.</p>
+    <div class="lin"><button class="soft" id="icNovo" style="flex:1">✨ IA faz</button><label class="soft btnl" for="icArq" style="flex:1">📷 Da galeria</label><button class="soft" id="icDesenha" style="flex:1">🖌️ Desenhar</button></div>
+    <input type="file" id="icArq" accept="image/*" hidden>
+    <div class="lin"><button class="soft" id="icFecha" style="flex:1">Fechar</button><button class="env" id="icOk" style="flex:2">👍 Aprovar</button></div>
+  </div></div>
+  <div class="folha" id="fImg"><div class="in">
+    <h3 class="bal" style="font-size:22px;margin:0" id="imgT">Seu ícone</h3>
+    <div class="icprev grande"><canvas id="imgCv" width="512" height="512"></canvas><div class="circ"></div></div>
+    <p class="nota" id="imgNota">Arraste para posicionar. O círculo mostra o que o Android nunca corta.</p>
+    <div class="edlin" id="imgFoto"><span class="nota">Zoom</span><input type="range" id="imgZoom" min="100" max="300" value="100" style="flex:1"></div>
+    <div class="edlin"><button id="imgPincel" class="soft">🖌️ Pincel</button><span class="edcores" id="imgCores"></span></div>
+    <div class="edlin"><button id="imgFino" class="soft">Fino</button><button id="imgGrosso" class="soft">Grosso</button><button id="imgFundo" class="soft">🎨 Fundo</button><button id="imgNome" class="soft">🔤 Nome</button><button id="imgLimpa" class="soft">🗑 Limpar</button></div>
+    <div class="lin"><button class="soft" id="imgSai" style="flex:1">Cancelar</button><button class="env" id="imgUsa" style="flex:2">✔ Usar este</button></div>
+  </div></div>
+  <div class="folha" id="fSalvar"><div class="in">
+    <h3 class="bal" style="font-size:22px;margin:0">💾 Salvar versão</h3>
+    <div class="nota" id="confRes" style="text-align:left"></div>
+    <button class="soft" id="svConf">🔍 IA conferir antes de salvar</button>
+    <div class="lin"><button class="soft" id="svNao" style="flex:1">Agora não</button><button class="env" id="svSim" style="flex:2">💾 Salvar agora</button></div>
+  </div></div>
+  <div class="folha" id="fDev"><div class="in">
+    <h3 class="bal" style="font-size:22px;margin:0">📥 O Claude mandou uma versão</h3>
+    <p class="nota" id="devNota" style="text-align:left"></p>
+    <div class="lin"><button class="soft" id="devNao" style="flex:1">Agora não</button><button class="env" id="devSim" style="flex:2">Ver prévia</button></div>
+  </div></div>
+  <div id="editor" hidden><div class="in">
+    <div class="edtopo"><p id="edInfo"></p><button id="edMin" aria-label="Esconder ou mostrar o painel">▾</button></div>
+    <div id="edCorpo" class="in">
+      <div class="edfontes" id="edFontes"></div>
+      <div class="edlin" id="edCtl">
+        <button id="edMenos" aria-label="Letra menor">A−</button><button id="edMais" aria-label="Letra maior">A+</button>
+        <span class="edcores" id="edCores"></span>
+        <button id="edSombra">Sombra</button><button id="edTexto">✏️ Texto</button><button id="edFora" aria-label="Pegar o bloco de fora">⬆ Bloco</button><button id="edLimpa" aria-label="Voltar este item ao normal">↺ Item</button>
+      </div>
+      <div class="edlin" id="edTxtLin" hidden><input id="edTxt" maxlength="120" aria-label="Novo texto"><button id="edTxtOk" class="ok">OK</button></div>
+      <div class="edlin">
+        <button id="edVolta" aria-label="Voltar um passo">↶</button><button id="edAvanca" aria-label="Adiantar um passo">↷</button>
+        <button id="edPausa">⏸ Parar animações</button><button id="edTudo">🔍 Ver tudo</button><button id="edLado" aria-label="Mudar o painel de lado">⇅</button>
+      </div>
+      <div class="edlin"><button id="edSai">✖ Cancelar</button><button id="edOk" class="ok">✔ Aplicar</button></div>
+    </div>
+  </div></div>
+</section>
+
+<section id="conversa" class="view"><div class="wrap">
+  <div class="top"><button class="soft" id="voltar3">← Voltar</button><h1 class="bal" style="font-size:22px" id="convT">Conversar</h1></div>
+  <div id="chat2" class="chat"></div>
+</div>
+<div class="barra"><div class="in">
+  <button class="mic" id="micV" aria-label="Falar" hidden>🎤</button>
+  <textarea id="txtV" rows="1" placeholder="Pergunte ou peça uma mudança…"></textarea>
+  <button class="env" id="envV">Enviar</button>
+</div></div></section>
+
+<div id="fab" role="status"><div class="cx">
+  <svg viewBox="0 0 200 120" aria-hidden="true"><rect x="40" y="20" width="120" height="70" rx="14" fill="#ff5b3a"/>
+    <g class="gear"><circle cx="100" cy="55" r="22" fill="#ffd23f"/><circle cx="100" cy="55" r="8" fill="#ff5b3a"/></g>
+    <rect x="10" y="96" width="180" height="12" rx="6" fill="#2a1638"/><line x1="16" y1="102" x2="184" y2="102" stroke="#ffd23f" stroke-width="3" stroke-dasharray="10 6" class="belt"/></svg>
+  <h2 class="bal" id="fabT" style="margin:0">Montando o jogo…</h2>
+  <div class="kb" id="fabK">pensando</div>
+  <p id="fabP">Pode levar de 1 a 3 minutos. Deixe esta tela aberta.</p>
+  <button class="soft" id="parar">Parar</button>
+  <div id="fabE" hidden style="display:grid;gap:8px;width:100%"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const ICONES=['🎮','🚀','🏃','🏎️','🧩','🐉','⭐','🦄','⚽','🏰'];
+let sample=null,db=null,uid=null,modo='mem',jogos=[],atual=null,ctl=null;
+
+const PADRAO=`Você é a Fábrica de Jogos. Crie um jogo web completo para crianças jogarem no CELULAR.
+
+DEVOLVA SÓ UM DOCUMENTO HTML COMPLETO, começando com <!DOCTYPE html> e terminando com </html>. Nada antes nem depois. Sem explicações e sem cercas de código.
+
+Regras técnicas (obrigatórias):
+- Um arquivo só: CSS e JavaScript dentro do HTML.
+- Única biblioteca permitida: three.js r128 em https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js (só se o jogo for 3D). Nada mais da internet: sem imagens, fontes ou sons de fora. Desenhe com canvas, SVG, CSS ou emoji.
+- NÃO use localStorage, sessionStorage, cookies, alert, confirm nem prompt.
+- Para salvar o progresso use N7.load() (devolve o objeto salvo ou null) e N7.save(objeto). Salve logo depois de qualquer mudança (estrelas, compra, fase vencida, recorde). Ao carregar: Object.assign(padrao(), N7.load()||{}).
+- Mostre N7.version em Ajustes como "Versão N".
+- Proteja o código com try/catch: o jogo nunca pode ficar com tela branca.
+- No máximo cerca de 700 linhas, código enxuto. Melhor um jogo menor que funciona perfeito.
+
+Celular primeiro:
+- Funciona em pé e deitado; tudo se ajusta ao tamanho da tela (innerWidth/innerHeight e evento resize).
+- Botões grandes (mínimo 56px). Se houver movimento: joystick de toque à esquerda e botão de ação/PULAR à direita. Também funciona com teclado.
+- touch-action:none na área do jogo; sem zoom nem rolagem sem querer.
+
+Padrão de qualidade:
+- Abertura de ~2 s com o nome do jogo em letras grandes e bonitas; some ao tocar.
+- Menu com 3 páginas que deslizam: Jogo, Loja, Ajustes.
+- Botão 💾 pequeno, só o ícone, fixo no canto de cima à esquerda em TODAS as telas: salva (N7.save), pausa e mostra "Jogo salvo!".
+- 3 fases com cadeado: só a 1ª aberta; vencer abre a próxima. Estrelas (1 a 3) por fase viram moeda; repetir dá só as estrelas que faltam. Recorde por fase com "🏆 Novo recorde!". Ao terminar as 3, "Rodada 2": mais difícil, sem perder nada.
+- Loja com itens visuais (cores, chapéus, rastros...) com preço em estrelas e botão "Provar" grátis antes de comprar.
+- Música original feita com WebAudio: calma no menu, animada na partida; começa no primeiro toque; botão 🎵 liga/desliga. Efeitos sonoros curtos.
+- Visual caprichado, colorido e alegre, com personagens e cenário próprios.
+- Textos em português do Brasil, curtos, para crianças.
+
+Detalhes do padrão da família (seguir sempre que fizer sentido para o jogo):
+- 💾: pequeno, sem quadrado; se já houver algo no canto, fica logo abaixo, alinhado. Nunca cobre outro botão, com o celular em pé ou deitado. Salvar também em visibilitychange.
+- Música: new AudioContext({latencyHint:'playback'}); gere cada música uma vez e repita (não engasga); efeitos contínuos (motor, vento) atualizados a cada ~90 ms, não a cada quadro. Botão 🎵 na tela da partida.
+- Loja: itens com "Provar" grátis (personagem girando, dá para arrastar e ver as costas); poderes custam 50 estrelas e têm teste grátis numa partida que não vale estrelas; itens exclusivos da Rodada 2 (pode provar, só compra na Rodada 2).
+- Avatar (se tiver personagem): menina e menino bem diferentes; nome em cima da cabeça; 2 cores de roupa, cor de cabelo e de pele; vários olhos, sobrancelhas, bocas, cabelos (tranças, solto, coque...), roupas, chapéus, óculos e costas. Nomes dos itens descritivos ("Duas tranças"), nunca de personagens famosos.
+- Progressão: só a 1ª fase de cada dificuldade aberta; vencer com qualquer número de estrelas abre a próxima; recorde de tempo e de quedas por fase. Rodada 2: 10% mais difícil, moedas em dobro, loja exclusiva, sem perder nada.
+- Jogos 3D: câmera 1ª pessoa, 3ª pessoa e de cima, com zoom, tudo num botão só 🎥. Não use reflexo PMREM (fica branco em alguns Android); se precisar de reflexo, use CubeTexture feita de canvas. Chão e pista compridos com muitos segmentos.
+- Telas Jogo/Loja/Ajustes deslizam da direita para a esquerda. Em Ajustes: Versão, liga/desliga música e efeitos.
+- Se window.N7.instalar existir, mostre em Ajustes o botão "Instalar como app" que chama N7.instalar(); se não existir, não mostre.
+
+Segurança:
+- Personagens, nomes, marcas e logos sempre inventados (nada famoso).
+- Nada de dados pessoais, chat ou anúncios.`;
+
+const ENTREVISTA=`Você ajuda uma família a criar um jogo para celular. Fale em português do Brasil, frases curtas e simpáticas.
+Descubra, se ainda não souber: para quem é (idade), o tipo de jogo, o objetivo do jogador e o nome do jogo.
+Faça UMA pergunta por vez, com 2 a 4 opções curtas. No máximo 3 perguntas no total. Se a ideia já responde algo, não pergunte de novo.
+Se pedirem personagem, marca ou logo famosos, diga numa frase que serão inventados, no mesmo espírito.
+Quando souber o suficiente, responda pronto com um resumo de 2 a 4 frases do jogo que será feito (tipo, 2D ou 3D, objetivo e algo divertido). Para criança pequena ou primeiro jogo, prefira 2D.
+Responda SÓ com JSON, em um destes formatos:
+{"pergunta":"...","opcoes":["...","..."]}
+{"pronto":true,"nome":"...","resumo":"..."}`;
+
+const FORA=typeof window.claude==='undefined';
+const msgSemIA=()=>FORA?'Esta versão instalada ainda não tem IA. Para criar e mudar com IA, use a Fábrica dentro do Claude.':'A IA não está disponível aqui.';
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)}
+function erroTexto(e){const c=e&&e.code;
+  if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(c))return 'A IA não foi liberada aqui. Abra pelo Claude e toque em Permitir.';
+  if(c==='rate_limited')return 'Muitos pedidos agora. Espere um pouco e tente de novo.';
+  if(c==='refused')return 'A IA não aceitou esse pedido. Tente explicar de outro jeito.';
+  if(c==='session_expired')return 'Entre de novo na sua conta do Claude.';
+  if(c==='cancelled')return 'Parado.';
+  return 'Deu um erro. Tente de novo.'}
+function mostra(v){for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id===v);if(v!=='jogar'){const f=document.getElementById('tela');if(f&&f.srcdoc)f.srcdoc=''}window.scrollTo(0,0);if(typeof MUS!=='undefined'){MUS.vista=v;musicaAjusta()}}
+
+/* ---------- guardar jogos ---------- */
+const filas={};
+async function guardar(j){
+  const o={nome:j.nome,ideia:j.ideia||'',resumo:j.resumo||'',html:j.html,base:j.base||'',rascunho:!!j.rascunho,antigo:j.antigo||'',versao:j.versao||1,save:j.save||'',ls:j.ls||'',iconeSvg:j.iconeSvg||'',iconeImg:j.iconeImg||'',iconeOk:!!j.iconeOk,importado:!!j.importado,origem:j.origem||'',siteVersao:j.siteVersao||0,recebidoEm:j.recebidoEm||0,icone:j.icone,criado:j.criado,atualizado:Date.now()};
+  j.atualizado=o.atualizado;
+  const PED=180000,ph=[],pb=[];
+  if(o.base===o.html)o.base='=';
+  if((o.html||'').length+(o.base||'').length+(o.antigo||'').length>200000){o.antigo='';j.antigo=''}
+  if(o.html.length>PED){for(let i=0;i<o.html.length;i+=PED)ph.push(o.html.slice(i,i+PED));o.html=''}
+  if(o.base.length>PED||(o.base.length+o.html.length>PED)){for(let i=0;i<o.base.length;i+=PED)pb.push(o.base.slice(i,i+PED));o.base=''}
+  o.ph=ph.length;o.pb=pb.length;o.partes=0;
+  if(JSON.stringify(o).length>250000){o.ls=''}
+  if(JSON.stringify(o).length>250000){toast('Jogo grande demais para guardar.');return}
+  if(modo==='db'){
+    const col=db.collection('data/users/'+uid),vh=j._ph||0,vb=j._pb||0,leg=j._partes||0;
+    filas[j.id]=(filas[j.id]||Promise.resolve()).then(async()=>{
+      for(let i=0;i<ph.length;i++)await col.doc(j.id+'~h'+i).set({parte:true,jogo:j.id,c:'h',i,txt:ph[i]});
+      for(let i=0;i<pb.length;i++)await col.doc(j.id+'~b'+i).set({parte:true,jogo:j.id,c:'b',i,txt:pb[i]});
+      await col.doc(j.id).set(o);
+      for(let i=ph.length;i<vh;i++)await col.doc(j.id+'~h'+i).delete();
+      for(let i=pb.length;i<vb;i++)await col.doc(j.id+'~b'+i).delete();
+      for(let i=0;i<leg;i++)await col.doc(j.id+'~'+i).delete();
+      j._ph=ph.length;j._pb=pb.length;j._partes=0;
+    }).catch(e=>{toast(e&&e.code==='quota_exceeded'?'Espaço cheio. Apague um jogo.':'Não consegui guardar agora.')});
+    return filas[j.id];
+  }
+  if(modo==='idb'){try{const c={};for(const k of Object.keys(j))if(!k.startsWith('_'))c[k]=j[k];await idbFaz('readwrite',s=>s.put(c,j.id))}catch(e){toast('Não consegui guardar neste aparelho.')}return}
+  if(modo==='local'){try{localStorage.setItem('fabrica-jogos-lista',JSON.stringify(jogos))}catch(e){toast('Não consegui guardar neste aparelho.')}}
+}
+async function apagar(j){
+  jogos=jogos.filter(x=>x!==j);desenhaLista();
+  if(modo==='db'){try{const col=db.collection('data/users/'+uid);await col.doc(j.id).delete();for(let i=0;i<(j._partes||0);i++)await col.doc(j.id+'~'+i).delete();for(let i=0;i<(j._ph||0);i++)await col.doc(j.id+'~h'+i).delete();for(let i=0;i<(j._pb||0);i++)await col.doc(j.id+'~b'+i).delete()}catch(e){toast('Não consegui apagar agora.')}}
+  else if(modo==='idb'){try{await idbFaz('readwrite',s=>s.delete(j.id))}catch(e){toast('Não consegui apagar agora.')}}
+  else guardar({}).catch(()=>{});
+}
+/* jogos guardados no próprio aparelho (IndexedDB "fabrica-jogos"), sem encher o espaço dos outros jogos */
+function idbAbre(){return new Promise((ok,no)=>{try{const r=indexedDB.open('fabrica-jogos',1);r.onupgradeneeded=()=>r.result.createObjectStore('j');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})}
+async function idbFaz(modoTx,f){const d=await idbAbre();return new Promise((ok,no)=>{const t=d.transaction('j',modoTx),q=f(t.objectStore('j'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)})}
+async function carregar(){
+  try{const u=await claude.use('user');uid=u?await u.id():null}catch(e){uid=null}
+  try{db=await claude.use('db')}catch(e){db=null}
+  if(db&&uid){
+    modo='db';
+    try{
+      const snap=await Promise.race([db.collection('data/users/'+uid).orderBy('atualizado','desc').get(),new Promise((_,r)=>setTimeout(()=>r({code:'tempo'}),10000))]);
+      const ds=snap.docs.filter(d=>d.exists).map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))}));
+      const pts={};for(const d of ds)if(d.parte){const k=d.jogo+'|'+(d.c||'L');(pts[k]=pts[k]||[])[d.i]=d.txt}
+      const junta=(id,c,n)=>{const a=pts[id+'|'+c]||[];return a.length===n&&!a.includes(undefined)?a.join(''):''};
+      jogos=ds.filter(d=>!d.parte&&d.nome).map(d=>{
+        if(d.partes>0){d._partes=d.partes;d.html=junta(d.id,'L',d.partes)}
+        if(d.ph>0){d._ph=d.ph;d.html=junta(d.id,'h',d.ph)}
+        if(d.pb>0){d._pb=d.pb;d.base=junta(d.id,'b',d.pb)}
+        if(d.base==='=')d.base=d.html;
+        if(d.origem&&d.siteVersao&&(d.versao||1)<d.siteVersao)d.versao=d.siteVersao+(d.versao||1)-1;
+        return d}).filter(d=>d.html);
+    }catch(e){aviso('Não consegui buscar seus jogos agora. Os novos serão guardados.')}
+  }else{
+    try{let lst=await idbFaz('readonly',s=>s.getAll());lst=Array.isArray(lst)?lst:[];modo='idb';
+      if(!lst.length){let velho=[];try{velho=JSON.parse(localStorage.getItem('fabrica-jogos-lista')||'[]')}catch(e){}
+        for(const d of velho)if(d&&d.id)await idbFaz('readwrite',s=>s.put(d,d.id));lst=velho}
+      for(const d of lst)if(d.origem&&d.siteVersao&&(d.versao||1)<d.siteVersao)d.versao=d.siteVersao+(d.versao||1)-1;
+      jogos=lst.filter(d=>d&&d.html).sort((a,b)=>(b.atualizado||0)-(a.atualizado||0));aviso('Seus jogos ficam guardados só neste aparelho.');desenhaLista();return}catch(e){}
+    try{jogos=JSON.parse(localStorage.getItem('fabrica-jogos-lista')||'[]');for(const d of jogos)if(d.origem&&d.siteVersao&&(d.versao||1)<d.siteVersao)d.versao=d.siteVersao+(d.versao||1)-1;modo='local';aviso('Seus jogos ficam guardados só neste aparelho.')}
+    catch(e){modo='mem';aviso('Aqui os jogos não ficam guardados. Abra pelo Claude para guardar.')}
+  }
+  desenhaLista();
+}
+function aviso(m){const n=$('nota');n.textContent=m;n.hidden=false}
+
+function desenhaLista(){
+  const L=$('lista');
+  if(!jogos.length){L.innerHTML='<div class="vazio">Nenhum jogo ainda. Toque em <b>Criar jogo novo</b>!</div>';return}
+  L.innerHTML=jogos.map((j,i)=>`<div class="jogo"><div class="ic">${esc(j.icone||'🎮')}</div><div class="tx"><b>${esc(j.nome)}</b><small>Versão ${esc(j.versao||1)} · ${esc(new Date(j.atualizado||j.criado||Date.now()).toLocaleDateString('pt-BR'))}</small></div><div class="ac"><button class="env" data-j="${i}">Jogar</button><button class="soft" data-a="${i}" aria-label="Apagar">🗑️</button></div></div>`).join('');
+}
+$('lista').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.j!=null)abrir(jogos[+b.dataset.j]);
+  if(b.dataset.a!=null){const j=jogos[+b.dataset.a];
+    if(b.dataset.ok){apagar(j)}else{b.dataset.ok=1;b.textContent='Apagar?';b.style.background='var(--red)';b.style.color='#fff';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='🗑️';b.style.background='';b.style.color=''}},3000)}}
+});
+
+/* ---------- conversa para criar ---------- */
+let conversa=[],perguntas=0,pronto=null;
+function bolha(txt,quem,alvo){const d=document.createElement('div');d.className='bolha '+quem;d.textContent=txt;$(alvo||'chat').append(d);d.scrollIntoView({behavior:'smooth',block:'end'});return d}
+function novo(){
+  conversa=[];perguntas=0;pronto=null;$('chat').innerHTML='';$('txtC').value='';
+  mostra('criar');bolha('Oi! Me conta a ideia do jogo. Pode escrever, falar no 🎤 ou tocar num molde pronto:','ia');
+  const c=document.createElement('div');c.className='chips';
+  for(const [r,t] of MOLDES){const b=document.createElement('button');b.textContent=r;b.onclick=()=>enviar(t);c.append(b)}
+  $('chat').append(c);
+}
+const MOLDES=[
+ ['🃏 Cartas rápido','Quero um jogo de cartas ou tabuleiro, divertido e rápido, em 2D, para jogar no celular (estilo Quick Duel).'],
+ ['🏃 Parkour 3D','Quero um jogo de parkour em 3D com fases de pular plataformas, avatar personalizável e câmera de 3 modos (estilo Parkour STAR).'],
+ ['🏎️ Corrida 3D','Quero um jogo de corrida em 3D desviando do trânsito, com carros e pilotos inventados e nitro (estilo Racha Nitro).'],
+ ['🪓 Construção 3D','Quero um jogo de construção, aventura e sobrevivência em 3D, cortar árvores e construir, estilo bloquinhos (estilo SeteCraft).'],
+ ['🏙️ Vida na cidade 3D','Quero um jogo leve de vida na cidade em 3D: andar, ter casa, trabalho e carro, sem violência (estilo Vida na Cidade RP).'],
+ ['❓ Quiz','Quero um jogo de quiz com perguntas para crianças, com fases por tema, em 2D.'],
+ ['👆 Reflexo','Quero um jogo casual de toque e reflexo, partidas rápidas, em 2D.'],
+ ['🎉 Festa de minijogos','Quero uma festa de minijogos em 2D: no menu cada um escolhe o minijogo (quiz, reflexo, tabuleiro com dado) e quem ganha junta estrelas.']
+];
+$('novo').onclick=()=>{if(!sample){toast(msgSemIA());return}novo()};$('voltar1').onclick=()=>{ctl?.abort();mostra('home')};
+async function enviar(txt){
+  txt=(txt||'').trim();if(!txt)return;
+  if(!sample){toast('A IA não está disponível aqui.');return}
+  for(const c of document.querySelectorAll('#chat .chips'))c.remove();
+  bolha(txt,'eu');conversa.push({quem:'Família',t:txt});$('txtC').value='';
+  const p=document.createElement('div');p.className='pens';p.innerHTML='Pensando<span class="dots"><i></i><i></i><i></i></span>';$('chat').append(p);
+  $('envC').disabled=true;
+  const hist=conversa.map(m=>m.quem+': '+m.t).join('\n');
+  const extra=perguntas>=3?'\nJá foram feitas 3 perguntas: responda agora no formato pronto.':(pronto?'\nA família quer ajustar o jogo resumido antes: responda pronto com o resumo atualizado.':'');
+  ctl=new AbortController();
+  try{
+    const r=await sample.json(ENTREVISTA+extra+'\n\nConversa até agora:\n'+hist,{modelTier:'quick',cache:false,signal:ctl.signal});
+    p.remove();
+    if(r&&r.pronto){pronto={nome:String(r.nome||'Meu Jogo').slice(0,60),resumo:String(r.resumo||'')};mostraResumo()}
+    else if(r&&r.pergunta){
+      perguntas++;conversa.push({quem:'Fábrica',t:String(r.pergunta)});bolha(String(r.pergunta),'ia');
+      const ops=Array.isArray(r.opcoes)?r.opcoes.slice(0,4):[];
+      if(ops.length){const c=document.createElement('div');c.className='chips';for(const o of ops){const b=document.createElement('button');b.textContent=String(o);b.onclick=()=>enviar(String(o));c.append(b)}$('chat').append(c);c.scrollIntoView({behavior:'smooth',block:'end'})}
+    }else{bolha('Não entendi direito. Pode contar de novo?','ia')}
+  }catch(e){p.remove();if(e.code!=='cancelled')bolha(erroTexto(e),'ia')}
+  $('envC').disabled=false;
+}
+function mostraResumo(){
+  const d=document.createElement('div');d.className='resumo';
+  d.innerHTML='<h3></h3><div class="r"></div><div class="ac"><button class="big">🎮 Fazer o jogo!</button><button class="soft">✏️ Quero ajustar algo</button></div>';
+  d.querySelector('h3').textContent=pronto.nome;d.querySelector('.r').textContent=pronto.resumo;
+  const [f,a]=d.querySelectorAll('button');
+  f.onclick=()=>fazerJogo();a.onclick=()=>{$('txtC').focus();toast('Escreva o que quer mudar no resumo.')};
+  $('chat').append(d);d.scrollIntoView({behavior:'smooth',block:'end'});
+}
+$('envC').onclick=()=>enviar($('txtC').value);
+$('txtC').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();enviar($('txtC').value)}});
+
+/* ---------- a fábrica: gerar HTML ---------- */
+function limpar(t){
+  t=t.replace(/```html|```/g,'');
+  let i=t.search(/<!DOCTYPE html|<html/i);if(i<0)return '';
+  t=t.slice(i);const f=t.toLowerCase().lastIndexOf('</html>');
+  return f>0?t.slice(0,f+7):t+'\n</html>';
+}
+const CONT='A resposta foi cortada. Continue EXATAMENTE do último caractere, sem repetir nada e sem explicação. Só o código que falta.';
+function escolhaErro(msg,podeContinuar){return new Promise(ok=>{
+  $('fabT').textContent='Ops, parou no meio';$('fabP').textContent=msg;$('parar').hidden=true;
+  const box=$('fabE');box.innerHTML='';box.hidden=false;
+  const mk=(t,c,v)=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=()=>{box.hidden=true;$('parar').hidden=false;ok(v)};box.append(b)};
+  if(podeContinuar)mk('▶️ Continuar de onde parou','big','continuar');
+  mk('🔁 Começar de novo',podeContinuar?'soft':'big','denovo');
+  mk('Fechar','soft','fechar');
+})}
+async function fabricar(prompt,titulo,parcial){
+  $('fabT').textContent=titulo;$('fabK').textContent=parcial?Math.round(parcial.length/1024)+' KB':'pensando';$('fab').classList.add('on');$('fabE').hidden=true;$('parar').hidden=false;
+  const frases=['Desenhando o cenário…','Criando os personagens…','Compondo a música…','Montando as fases…','Abrindo a loja…','Testando os botões…'];let fi=0;
+  $('fabP').textContent='Pode levar de 1 a 4 minutos. Deixe esta tela aberta.';
+  const tm=setInterval(()=>{$('fabP').textContent=frases[fi++%frases.length]},7000);
+  ctl=new AbortController();let tudo=parcial||'';
+  try{
+    for(let v=0;v<4;v++){
+      const input=!tudo?prompt:[{role:'user',content:prompt},{role:'assistant',content:tudo},{role:'user',content:CONT}];
+      const base=tudo;
+      const r=await sample(input,{modelTier:'default',cache:false,signal:ctl.signal,onText:({text})=>{$('fabK').textContent=Math.round((base+text).length/1024)+' KB'}});
+      tudo+=r.text;if(!r.truncated)break;
+    }
+    const html=limpar(tudo);
+    if(!html||!/<script/i.test(html))throw {code:'incompleto'};
+    clearInterval(tm);$('fab').classList.remove('on');return html;
+  }catch(e){
+    clearInterval(tm);
+    if(e.code==='cancelled'){$('fab').classList.remove('on');return null}
+    if(e.text&&e.code!=='refused')tudo+=e.text;
+    const pode=pareceHtml(tudo)&&tudo.length>2000;
+    const msg=(e.code==='incompleto'?'O jogo não veio completo.':erroTexto(e))+(pode?' Já tenho '+Math.round(tudo.length/1024)+' KB prontos.':'')+' (código: '+(e.code||'?')+')';
+    const r=await escolhaErro(msg,pode);
+    if(r==='continuar')return fabricar(prompt,titulo,tudo);
+    if(r==='denovo')return fabricar(prompt,titulo,'');
+    $('fab').classList.remove('on');return null;
+  }
+}
+$('parar').onclick=()=>ctl?.abort();
+
+async function fazerJogo(){
+  if(!pronto)return;
+  const pedido=`${PADRAO}\n\nJOGO PARA CRIAR\nNome: ${pronto.nome}\nResumo: ${pronto.resumo}\nConversa com a família:\n${conversa.map(m=>m.quem+': '+m.t).join('\n')}`;
+  const html=await fabricar(pedido,'Montando '+pronto.nome+'…');if(!html)return;
+  const j={id:'j'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),nome:pronto.nome,ideia:conversa.map(m=>m.t).join(' | ').slice(0,2000),resumo:pronto.resumo,html,versao:1,save:'',icone:ICONES[Math.floor(Math.random()*ICONES.length)],criado:Date.now()};
+  jogos.unshift(j);await guardar(j);desenhaLista();abrir(j);toast('Jogo pronto! 🎉');
+}
+
+/* ---------- jogar ---------- */
+/* roda DENTRO do jogo: modo de ajuste visual */
+function editorN7(){
+  var on=false,sel=null,drag=null,est=null,pcss=null,fontes=null,pausado=false,rafQ=[],esperaQ=[],txt={},obs=null,ult={t:0,x:0,y:0},gv=null,gh=null;
+  /* pausa de verdade: animações por quadro, temporizadores e animações CSS */
+  var _raf=window.requestAnimationFrame.bind(window),_st=window.setTimeout.bind(window),_si=window.setInterval.bind(window);
+  window.requestAnimationFrame=function(cb){if(pausado){rafQ.push(cb);return 0}return _raf(cb)};
+  window.setTimeout=function(f,t){if(typeof f!=='function')return _st(f,t);var a=[].slice.call(arguments,2);var w=function(){if(pausado){esperaQ.push(w);return}f.apply(window,a)};return _st(w,t)};
+  window.setInterval=function(f,t){if(typeof f!=='function')return _si(f,t);var a=[].slice.call(arguments,2);return _si(function(){if(!pausado)f.apply(window,a)},t)};
+  function pausa(p){pausado=!!p;
+    if(!pcss){pcss=document.createElement('style');(document.head||document.documentElement).appendChild(pcss)}
+    pcss.textContent=p?'*,*::before,*::after{animation-play-state:paused!important;transition:none!important}':'';
+    try{(document.getAnimations?document.getAnimations():[]).forEach(function(a){p?a.pause():a.play()})}catch(e){}
+    try{document.querySelectorAll('video,audio').forEach(function(m){if(p)m.pause()})}catch(e){}
+    if(!p){var q=rafQ;rafQ=[];q.forEach(function(cb){_raf(cb)});var w=esperaQ;esperaQ=[];w.forEach(function(f){_st(f,0)})}}
+  function css(t){if(!est){est=document.createElement('style');est.id='n7-prev';(document.head||document.documentElement).appendChild(est)}est.textContent=t}
+  function apTxt(){var usados=[];
+    for(var s in txt){try{document.querySelectorAll(s).forEach(function(e){if(e.children.length!==0)return;usados.push(e);if(!e.hasAttribute('data-n7orig'))e.setAttribute('data-n7orig',e.textContent);if(e.textContent!==txt[s])e.textContent=txt[s]})}catch(e){}}
+    document.querySelectorAll('[data-n7orig]').forEach(function(e){if(usados.indexOf(e)<0){var o=e.getAttribute('data-n7orig');e.removeAttribute('data-n7orig');if(e.textContent!==o)e.textContent=o}})}
+  function seletor(el){
+    if(el.id)return '#'+CSS.escape(el.id);var partes=[];
+    while(el&&el.nodeType===1&&el!==document.body&&el!==document.documentElement){
+      if(el.id){partes.unshift('#'+CSS.escape(el.id));break}
+      var s=el.tagName.toLowerCase();var cl=[].slice.call(el.classList).filter(function(c){return !/^(on|off|ativo|ativa|active|show|hide|sel|aberto|visivel|hidden|anim)/i.test(c)}).slice(0,2);
+      if(cl.length)s+='.'+cl.map(function(c){return CSS.escape(c)}).join('.');
+      var p=el.parentElement;if(p){var irm=[].filter.call(p.children,function(x){return x.tagName===el.tagName});if(irm.length>1)s+=':nth-of-type('+(irm.indexOf(el)+1)+')'}
+      partes.unshift(s);el=el.parentElement}
+    return partes.join(' > ')||'body'}
+  function marca(el){if(sel)sel.removeAttribute('data-n7sel');sel=el;if(!el)return;el.setAttribute('data-n7sel','1');
+    var c=getComputedStyle(el);
+    parent.postMessage({n7sel:{sel:seletor(el),texto:(el.innerText||el.textContent||'').trim().slice(0,80),folha:el.children.length===0,tam:parseFloat(c.fontSize)||16,canvas:el.tagName==='CANVAS'}},'*')}
+  function guias(mostra,okx,oky){
+    if(!gv){gv=document.createElement('div');gh=document.createElement('div');
+      gv.style.cssText='position:fixed;top:0;bottom:0;left:50%;width:0;border-left:2px dashed #ffd23f;z-index:2147483647;pointer-events:none;display:none';
+      gh.style.cssText='position:fixed;left:0;right:0;top:50%;height:0;border-top:2px dashed #ffd23f;z-index:2147483647;pointer-events:none;display:none';
+      document.documentElement.appendChild(gv);document.documentElement.appendChild(gh)}
+    gv.style.display=gh.style.display=mostra?'block':'none';
+    gv.style.borderLeftColor=okx?'#2ecc71':'#ffd23f';gh.style.borderTopColor=oky?'#2ecc71':'#ffd23f';
+    gv.style.borderLeftStyle=okx?'solid':'dashed';gh.style.borderTopStyle=oky?'solid':'dashed'}
+  function bloqueia(e){if(!on)return;e.stopPropagation();e.stopImmediatePropagation();if(e.cancelable&&e.type!=='touchstart')e.preventDefault()}
+  ['click','dblclick','contextmenu','mousedown','mouseup','keydown','touchend'].forEach(function(t){window.addEventListener(t,bloqueia,true)});
+  window.addEventListener('touchstart',function(e){if(!on)return;e.stopPropagation();e.stopImmediatePropagation()},{capture:true,passive:true});
+  window.addEventListener('touchmove',function(e){if(!on)return;e.stopPropagation();e.stopImmediatePropagation();if(drag&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
+  window.addEventListener('pointerdown',function(e){if(!on)return;e.stopPropagation();e.stopImmediatePropagation();
+    var el=document.elementFromPoint(e.clientX,e.clientY);
+    if(sel&&el&&sel.contains(el)){var t=(getComputedStyle(sel).translate||'').split(' ');drag={ativo:true,x0:e.clientX,y0:e.clientY,bx:parseFloat(t[0])||0,by:parseFloat(t[1])||0,mov:false}}
+    else drag={ativo:false,x0:e.clientX,y0:e.clientY,sx:e.screenX,sy:e.screenY,px:e.screenX,py:e.screenY,mov:false}},true);
+  window.addEventListener('pointermove',function(e){if(!on||!drag)return;e.stopPropagation();e.stopImmediatePropagation();
+    var dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
+    if(!drag.ativo){var sx=e.screenX-drag.sx,sy=e.screenY-drag.sy;if(Math.abs(sx)+Math.abs(sy)>8)drag.mov=true;
+      if(drag.mov){parent.postMessage({n7pan:{dx:e.screenX-drag.px,dy:e.screenY-drag.py}},'*');drag.px=e.screenX;drag.py=e.screenY}return}
+    if(Math.abs(dx)+Math.abs(dy)>8)drag.mov=true;
+    if(!drag.mov||!sel)return;
+    var x=drag.bx+dx,y=drag.by+dy;sel.style.setProperty('translate',x+'px '+y+'px','important');
+    var r=sel.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,mx=innerWidth/2,my=innerHeight/2,okx=Math.abs(cx-mx)<8,oky=Math.abs(cy-my)<8;
+    if(okx)x+=mx-cx;if(oky)y+=my-cy;if(okx||oky)sel.style.setProperty('translate',x+'px '+y+'px','important');
+    drag.x=x;drag.y=y;guias(true,okx,oky)},true);
+  function fim(e){if(!on||!drag)return;e.stopPropagation();e.stopImmediatePropagation();guias(false);
+    if(drag.ativo&&drag.mov&&sel){parent.postMessage({n7move:{sel:seletor(sel),x:Math.round(drag.x),y:Math.round(drag.y)}},'*')}
+    else if(!drag.mov&&e.type==='pointerup'){var agora=Date.now();
+      if(agora-ult.t<400&&Math.abs(e.clientX-ult.x)<30&&Math.abs(e.clientY-ult.y)<30){var el=document.elementFromPoint(e.clientX,e.clientY);if(el)marca(el);ult.t=0}
+      else{ult={t:agora,x:e.clientX,y:e.clientY};parent.postMessage({n7toque:1},'*')}}
+    drag=null}
+  window.addEventListener('pointerup',fim,true);window.addEventListener('pointercancel',fim,true);
+  window.addEventListener('message',function(e){var d=e.data||{};
+    if(d.n7ed!==undefined){on=!!d.n7ed;
+      if(on&&!fontes){fontes=document.createElement('link');fontes.rel='stylesheet';fontes.href='https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Fredoka:wght@700&family=Lilita+One&family=Bangers&family=Luckiest+Guy&family=Russo+One&family=Chakra+Petch:wght@700&family=Pacifico&family=Press+Start+2P&family=Nunito:wght@900&display=swap';document.head.appendChild(fontes)}
+      if(!on){marca(null);guias(false)}
+      var m=document.getElementById('n7-marca');if(!m){m=document.createElement('style');m.id='n7-marca';document.head.appendChild(m)}
+      m.textContent=on?'[data-n7sel]{outline:3px dashed #ffd23f!important;outline-offset:3px!important}':''}
+    if(typeof d.n7css==='string'){if(sel)sel.style.removeProperty('translate');css(d.n7css)}
+    if(d.n7txt){txt=d.n7txt;if(!obs){obs=new MutationObserver(apTxt);obs.observe(document.documentElement,{childList:true,subtree:true,characterData:true})}apTxt()}
+    if(d.n7pausa!==undefined)pausa(d.n7pausa);
+    if(d.n7fora&&sel&&sel.parentElement&&sel.parentElement!==document.body)marca(sel.parentElement);
+  });
+}
+function montar(j){
+  const save=(j.save||'null').replace(/</g,'\\u003c');
+  const ponte=`<script>(function(){var s=${JSON.stringify(save)},o=null;try{o=JSON.parse(s)}catch(e){}
+window.N7={version:${Number(j.versao)||1},load:function(){return o?JSON.parse(JSON.stringify(o)):null},save:function(d){try{o=JSON.parse(JSON.stringify(d));parent.postMessage({n7save:JSON.stringify(d)},'*')}catch(e){}}};
+var L={};try{L=JSON.parse(${JSON.stringify((j.ls||'{}').replace(/</g,'\\u003c'))})||{}}catch(e){}
+var tp=null;function push(){clearTimeout(tp);tp=setTimeout(function(){try{parent.postMessage({n7ls:JSON.stringify(L)},'*')}catch(e){}},400)}
+var st={getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(L,k)?L[k]:null},setItem:function(k,v){L[String(k)]=String(v);push()},removeItem:function(k){delete L[String(k)];push()},clear:function(){},key:function(i){return Object.keys(L)[i]||null},get length(){return Object.keys(L).length}};
+try{Object.defineProperty(window,'localStorage',{value:st,configurable:true})}catch(e){}
+try{{Object.defineProperty(navigator,'serviceWorker',{value:{register:function(){return Promise.resolve({update:function(){},addEventListener:function(){}})},getRegistration:function(){return Promise.resolve(undefined)},getRegistrations:function(){return Promise.resolve([])},ready:new Promise(function(){}),addEventListener:function(){},removeEventListener:function(){},controller:null},configurable:true})}}catch(e){}
+try{if(navigator.storage){navigator.storage.persist=function(){return Promise.resolve(false)};navigator.storage.persisted=function(){return Promise.resolve(false)}}}catch(e){}
+window.alert=function(t){console.log(t)};window.confirm=function(){return true};window.prompt=function(){return null};})();
+(${editorN7.toString()})();<\/script>`;
+  let h=j.html;
+  if(/<head[^>]*>/i.test(h))h=h.replace(/<head[^>]*>/i,m=>m+ponte);else h=ponte+h;
+  return h;
+}
+const CHECK=[
+ ['Salva o progresso',h=>/N7\.save\s*\(|localStorage\.setItem|indexedDB/.test(h)],
+ ['Botão 💾',h=>h.includes('💾')],
+ ['Loja',h=>/loja/i.test(h)],
+ ['Ajustes',h=>/ajustes|config/i.test(h)],
+ ['Versão em Ajustes',h=>/N7\.version|N7VER|Versão\s/.test(h)],
+ ['Música',h=>/AudioContext/.test(h)],
+ ['Botão de música',h=>/🎵|🔇|🔊|música|musica/i.test(h)],
+ ['Fases com cadeado',h=>/🔒|cadeado|bloquead/i.test(h)],
+ ['Recordes',h=>/recorde/i.test(h)],
+ ['Rodada 2',h=>/rodada\s*2|rodada\s*\+|nova rodada/i.test(h)],
+ ['Funciona deitado e em pé',h=>/resize/.test(h)],
+ ['Controles de toque',h=>/touch|pointer/i.test(h)]
+];
+function faltando(h){return CHECK.filter(([,f])=>!f(h)).map(([n])=>n)}
+function marcaConf(){const f=faltando(atual.html);const b=$('conf');b.textContent=f.length?'⚠️ '+f.length:'✅';b.setAttribute('aria-label',f.length?'Faltam '+f.length+' itens do padrão':'Padrão completo')}
+$('conf').onclick=()=>{
+  const f=faltando(atual.html);
+  if(!f.length){toast('Tudo do seu padrão está no jogo ✅');return}
+  $('txtM').value='Coloque o que falta do padrão: '+f.join(', ')+'.';
+  folha('folha');toast('Faltam: '+f.join(', '));
+};
+function abrir(j){folha(null);$('editor').hidden=true;aj={};edSel=null;atual=j;marcaRasc();
+  atual=j;$('desfazer').hidden=!j.antigo;marcaConf();
+  mostra('jogar');$('tela').srcdoc=montar(j);$('tela').style.transform='';
+}
+let saveT=null;
+window.addEventListener('message',e=>{
+  if(!atual||e.source!==$('tela').contentWindow)return;
+  const ls=e.data&&e.data.n7ls;
+  if(typeof ls==='string'){if(ls.length>150000||ls===atual.ls)return;atual.ls=ls;clearTimeout(saveT);const j=atual;saveT=setTimeout(()=>guardar(j),1500);return}
+  const s=e.data&&e.data.n7save;if(typeof s!=='string'||s.length>60000)return;
+  if(s===atual.save)return;atual.save=s;
+  clearTimeout(saveT);const j=atual;saveT=setTimeout(()=>guardar(j),1500);
+});
+$('voltar2').onclick=()=>{if(saveT){clearTimeout(saveT);guardar(atual)}$('tela').srcdoc='';folha(null);desenhaLista();mostra('home')};
+$('cheia').onclick=()=>{const f=$('tela');(f.requestFullscreen?f.requestFullscreen():Promise.reject()).catch(()=>toast('Tela cheia não é permitida aqui.'))};
+$('copiar').onclick=()=>{navigator.clipboard.writeText(atual.html).then(()=>toast('Código copiado!'),()=>toast('Não consegui copiar.'))};
+$('desfazer').onclick=async()=>{if(!atual.antigo)return;const a=atual.html;atual.html=atual.antigo;atual.antigo=a;atual.rascunho=atual.html!==(atual.base||atual.html);await guardar(atual);abrir(atual);toast('Voltei um passo.')};
+function aplicar(j,html){if(!j.base)j.base=j.html;j.antigo=j.html;j.html=html;j.rascunho=true}
+function marcaRasc(){const r=!!(atual&&atual.rascunho);document.querySelector('.jb').classList.toggle('rasc',r);
+  const t=$('tituloJ');t.textContent=atual?atual.nome:'';if(r){const s=document.createElement('small');s.textContent='✏️ Não salvo';t.append(s)}
+  const d=$('rDesc');delete d.dataset.ok;d.textContent='✖'}
+async function salvarAgora(){const j=atual;j.base=j.html;j.rascunho=false;j.antigo='';j.versao=(j.versao||1)+1;await guardar(j);marcaRasc();folha(null);toast('Salvo como versão '+j.versao+'! 💾')}
+$('rSalvar').onclick=()=>{const j=atual;$('confRes').textContent='Vai virar a versão '+((j.versao||1)+1)+'. Quer que a IA confira as mudanças antes?';$('svConf').disabled=false;folha('fSalvar')};
+$('svSim').onclick=salvarAgora;$('svNao').onclick=()=>folha(null);
+function diferencas(a,b){const A=a.split('\n'),B=b.split('\n'),cont=new Map();
+  for(const l of A)cont.set(l,(cont.get(l)||0)+1);const add=[];
+  B.forEach((l,i)=>{const n=cont.get(l)||0;if(n>0)cont.set(l,n-1);else add.push((i+1)+': '+l.slice(0,400))});
+  const rem=[];for(const [l,n] of cont)for(let k=0;k<n;k++)rem.push(l.slice(0,400));
+  return {add,rem}}
+function checaCodigo(html){const erros=[];let bloqueado=false;
+  for(const m of html.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/gi)){
+    if(/type=["']?(module|application\/json|text\/template)/i.test(m[1]))continue;
+    try{new Function(m[2])}catch(e){if(e instanceof SyntaxError)erros.push('Erro de escrita no código: '+e.message);else{bloqueado=true;break}}}
+  return {erros,bloqueado}}
+$('svConf').onclick=async()=>{
+  const j=atual,R=$('confRes');if(!sample){R.textContent='A IA não está disponível aqui.';return}
+  $('svConf').disabled=true;R.textContent='🔍 Conferindo…';
+  const ck=checaCodigo(j.html),d=diferencas(j.base||'',j.html);
+  if(!d.add.length&&!d.rem.length){R.textContent='Não achei diferença entre esta versão e a última salva.';return}
+  let add=d.add.join('\n'),rem=d.rem.join('\n');if(add.length>45000)add=add.slice(0,45000)+'\n…(cortado)';if(rem.length>25000)rem=rem.slice(0,25000)+'\n…(cortado)';
+  const prompt=`Você confere mudanças num jogo web para crianças (feito por uma mãe que não programa), antes de salvar.
+Jogo: "${j.nome}". Linhas que SAÍRAM e linhas que ENTRARAM (com o número da linha nova) estão abaixo.
+${ck.erros.length?'O navegador achou estes erros de escrita no código novo:\n'+ck.erros.join('\n')+'\n':ck.bloqueado?'':'O navegador não achou erro de escrita no código.\n'}
+Confira: as mudanças estão corretas e são possíveis? Algo pode quebrar o jogo, travar a tela, perder o progresso salvo (save renomeado ou apagado, clear() no localStorage), cobrir botões ou ficar ruim no celular?
+Responda SÓ com JSON: {"ok":true ou false,"resumo":"1 a 2 frases simples, em português do Brasil, dizendo o que mudou","problemas":["problema em frase simples", "..."]} (lista vazia se estiver tudo certo).
+
+SAÍRAM:
+${rem||'(nada)'}
+
+ENTRARAM:
+${add||'(nada)'}`;
+  try{const r=await sample.json(prompt,{modelTier:'default',cache:false});
+    const probs=[...ck.erros,...(Array.isArray(r&&r.problemas)?r.problemas.map(String):[])].slice(0,8);
+    const ok=r&&r.ok&&!ck.erros.length&&!probs.length;
+    R.innerHTML='';const t=document.createElement('b');t.textContent=ok?'✅ Parece tudo certo.':'⚠️ Atenção antes de salvar:';R.append(t);
+    const p1=document.createElement('div');p1.textContent=String((r&&r.resumo)||'');R.append(p1);
+    if(probs.length){const ul=document.createElement('ul');for(const x of probs){const li=document.createElement('li');li.textContent=x;ul.append(li)}R.append(ul)}
+  }catch(e){R.textContent='Não consegui conferir agora. '+erroTexto(e)+' (código: '+(e.code||'?')+')'}
+  $('svConf').disabled=false;
+};
+$('rDesc').onclick=async()=>{const d=$('rDesc');
+  if(!d.dataset.ok){d.dataset.ok=1;d.textContent='Descartar?';setTimeout(()=>{if(d.dataset.ok){delete d.dataset.ok;d.textContent='✖'}},3000);return}
+  const j=atual;j.html=j.base||j.html;j.rascunho=false;j.antigo='';await guardar(j);abrir(j);
+  toast(j.origem&&j.versao===j.siteVersao?'Voltei para a versão '+j.siteVersao+' da prateleira.':'Voltei para a versão '+j.versao+' salva.')};
+const SUGEST=['Deixa mais fácil','Deixa mais difícil','Mais 3 fases','Mais itens na loja','Avatar completo de menina e menino','Câmera de 3 modos (3D)','Botão 💾 em todas as telas sem cobrir nada','Música mais animada na partida','Rodada 2 com loja exclusiva','Poderes de 50 estrelas com teste grátis','Recorde de tempo e de quedas','Arrumar botões com o celular em pé e deitado','Abertura mais bonita com o nome'];
+$('ideias').innerHTML=SUGEST.map(s=>`<button>${esc(s)}</button>`).join('');
+$('ideias').onclick=e=>{const b=e.target.closest('button');if(b){const t=$('txtM');t.value=(t.value?t.value.trim()+'. ':'')+b.textContent}};
+$('mudar').onclick=()=>{if(!sample){toast(msgSemIA());return}folha('folha');$('txtM').focus()};
+$('fechaM').onclick=()=>folha(null);
+$('fazM').onclick=async()=>{
+  const pedido=$('txtM').value.trim();if(!pedido){toast('Escreva o que quer mudar.');return}
+  if(!sample){toast('A IA não está disponível aqui.');return}
+  folha(null);
+  const j=atual;
+  if(grande(j)){
+    $('fabT').textContent='Mudando '+j.nome+'…';$('fabK').textContent='🔎';$('fabP').textContent='Lendo só as partes certas do jogo. Pode levar de 1 a 3 minutos.';$('fabE').hidden=true;$('parar').hidden=false;$('fab').classList.add('on');
+    ctl=new AbortController();
+    try{
+      const r=await editarGrande(j,pedido,s=>{$('fabK').textContent=s.icone;$('fabP').textContent=s.txt},ctl.signal);
+      $('fab').classList.remove('on');
+      if(!r.mudou){toast(r.resposta||'Não consegui fazer essa mudança. Tente explicar de outro jeito.');return}
+      aplicar(j,r.html);$('txtM').value='';await guardar(j);abrir(j);toast(r.resposta||'Mudança feita! Salve ou descarte na faixa de cima.');
+    }catch(e){$('fab').classList.remove('on');if(e.code!=='cancelled')toast(e.code==='tools_unavailable'?'Este jogo é grande e precisa de um recurso que não está disponível aqui.':erroTexto(e)+' (código: '+(e.code||'?')+')')}
+    return;
+  }
+  const prompt=`${PADRAO}\n\nAQUI ESTÁ O JOGO ATUAL (versão ${j.versao||1}):\n<<<\n${j.html}\n>>>\n\nPEDIDO DE MUDANÇA DA FAMÍLIA: ${pedido}\n\nFaça a mudança pedida e mantenha todo o resto funcionando. O progresso salvo precisa continuar valendo: nunca renomeie nem apague campos do save; campo novo entra com valor inicial. Devolva o documento HTML COMPLETO atualizado.`;
+  const html=await fabricar(prompt,'Mudando '+j.nome+'…');if(!html)return;
+  aplicar(j,html);$('txtM').value='';
+  await guardar(j);abrir(j);toast('Mudança feita! Salve ou descarte na faixa de cima.');
+};
+
+/* ---------- editar jogo grande por partes ---------- */
+const grande=j=>(j.html||'').length>70000;
+function mapaDe(html){const L=html.split('\n'),out=[];let tam=0;
+  for(let i=0;i<L.length;i++){const s=L[i];
+    if(/function\s+[\w$]+|^\s*(const|let|var)\s+[\w$]+\s*=\s*(\(|function|async)|class\s+\w+|<(section|div|button|canvas|h1|h2|nav)\b[^>]*\sid=|^\s*\/\*|^\s*\/\/\s*[-=#*]|^\s*<script|^\s*<style/.test(s)){
+      const t=(i+1)+': '+s.trim().slice(0,100);out.push(t);tam+=t.length+1;if(tam>24000){out.push('… (mapa cortado; use procurar)');break}}}
+  return out.join('\n')}
+async function editarGrande(j,pedido,status,signal,historico){
+  const lim=await sample.limits().catch(()=>null);
+  if(!lim||!lim.tools)throw {code:'tools_unavailable'};
+  let rasc=j.html;const orig=j.html;
+  const linhas=()=>rasc.split('\n');
+  const tools=[
+    {name:'procurar',description:'Procura textos no código do jogo (sem diferenciar maiúsculas). Devolve até 12 linhas por texto, com o número da linha.',
+     inputSchema:{type:'object',properties:{textos:{type:'array',items:{type:'string'}}},required:['textos']},
+     execute:({textos})=>{status({icone:'🔎',txt:'Procurando no código…'});const L=linhas();const out=[];
+       for(const t of (Array.isArray(textos)?textos:[textos]).slice(0,6)){const q=String(t).toLowerCase();if(!q)continue;let n=0;out.push('### '+t);
+         for(let i=0;i<L.length&&n<12;i++)if(L[i].toLowerCase().includes(q)){out.push((i+1)+': '+L[i].trim().slice(0,220));n++}
+         if(!n)out.push('(nada)')}
+       return out.join('\n').slice(0,30000)}},
+    {name:'ler',description:'Lê linhas do código do jogo, com os números. Até 220 linhas por trecho.',
+     inputSchema:{type:'object',properties:{trechos:{type:'array',items:{type:'object',properties:{de:{type:'number'},ate:{type:'number'}}}}},required:['trechos']},
+     execute:({trechos})=>{status({icone:'📖',txt:'Lendo o código…'});const L=linhas();const out=[];
+       for(const t of (Array.isArray(trechos)?trechos:[]).slice(0,4)){let a=Math.max(1,Number(t&&t.de)||1),b=Math.min(L.length,Number(t&&t.ate)||a+80);if(b-a>220)b=a+220;
+         for(let i=a;i<=b;i++)out.push(i+': '+(L[i-1].length>2500?L[i-1].slice(0,2500)+' …(linha longa cortada)':L[i-1]))}
+       return out.join('\n').slice(0,31000)}},
+    {name:'trocar',description:'Aplica mudanças no código. Cada "procurar" deve ser um trecho EXATO copiado do código (sem os números de linha) que aparece UMA única vez; ele é trocado por "trocar". Devolve o resultado de cada uma.',
+     inputSchema:{type:'object',properties:{edicoes:{type:'array',items:{type:'object',properties:{procurar:{type:'string'},trocar:{type:'string'}},required:['procurar','trocar']}}},required:['edicoes']},
+     execute:({edicoes})=>{const lst=Array.isArray(edicoes)?edicoes:[];status({icone:'🔧',txt:'Trocando '+lst.length+' parte(s) do jogo…'});const res=[];
+       for(const [k,e] of lst.entries()){const p=String(e&&e.procurar||''),t=String((e&&e.trocar)??'');
+         if(!p){res.push(k+1+': vazio');continue}
+         const n=rasc.split(p).length-1;
+         if(n===1){rasc=rasc.replace(p,()=>t);res.push(k+1+': ok')}
+         else res.push(k+1+': '+(n?'achei '+n+' vezes, use um trecho maior':'não achei; copie exatamente do código'))}
+       return res.join('\n')}}
+  ];
+  const regras=PADRAO.slice(PADRAO.indexOf('Celular primeiro'));
+  const L=orig.split('\n');
+  const prompt=`Você vai mudar um jogo web GRANDE de uma mãe que não programa: "${j.nome}" (${Math.round(orig.length/1024)} KB, ${L.length} linhas). Você NÃO vê o código inteiro: use as ferramentas.
+Você tem poucas rodadas, então seja direto:
+1. Use procurar (vários textos de uma vez) e ler para achar as partes certas.
+2. Use trocar com trechos EXATOS copiados do código. Cada trecho a procurar precisa aparecer uma única vez; inclua linhas vizinhas se precisar. Mudanças pequenas e certeiras; mande várias edições na mesma chamada.
+3. Se alguma edição falhar, corrija e mande de novo.
+4. Não quebre o jogo. Mantenha o save compatível: nunca renomeie nem apague campos do save; campo novo com valor inicial. Nunca chame clear() no localStorage. Não mexa em prefixos de save e cache, no service worker nem no manifesto.
+5. No fim, responda em português do Brasil, em 1 a 3 frases curtas, dizendo o que mudou (ou por que não deu). Sem código.
+${historico?'\nCONVERSA ATÉ AGORA:\n'+historico+'\n':''}
+PEDIDO: ${pedido}
+
+Regras de qualidade da família (use quando fizer sentido):
+${regras}
+
+MAPA DO CÓDIGO (linha: começo da linha):
+${mapaDe(orig)}`;
+  const r=await sample(prompt,{modelTier:'default',signal,tools,onText:({text})=>status({icone:'💬',txt:text.slice(-160)})});
+  return {html:rasc,mudou:rasc!==orig,resposta:r.text.trim().slice(-600)};
+}
+
+/* ---------- ajustar visual ---------- */
+const FONTES=[['Baloo 2','Baloo'],['Fredoka','Fredoka'],['Lilita One','Lilita'],['Bangers','Bangers'],['Luckiest Guy','Luckiest'],['Russo One','Russo'],['Chakra Petch','Chakra'],['Pacifico','Pacifico'],['Press Start 2P','Pixel'],['Nunito','Nunito']];
+const PESO={'Baloo 2':800,'Fredoka':700,'Chakra Petch':700,'Nunito':900};
+const CORES=['#ffffff','#ffd23f','#ff5b3a','#2b9bf4','#2ecc71','#ff7ad9','#2a1638'];
+let aj={},edSel=null,edHist=['{}'],edPos=0;
+const tela=()=>$('tela').contentWindow;
+const envia=m=>{try{tela().postMessage(m,'*')}catch(e){}};
+function cssDe(a){return Object.entries(a).map(([s,v])=>{const r=[];
+  if(v.fam)r.push(`font-family:'${v.fam}',sans-serif!important`,`font-weight:${PESO[v.fam]||400}!important`);
+  if(v.tam)r.push(`font-size:${v.tam}px!important`);
+  if(v.cor)r.push(`color:${v.cor}!important`);
+  if(v.sombra)r.push('text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 14px rgba(0,0,0,.55)!important');
+  if(v.x||v.y)r.push(`translate:${v.x||0}px ${v.y||0}px!important`);
+  return r.length?`${s}{${r.join(';')}}`:''}).filter(Boolean).join('\n')}
+function txtDe(a){const t={};for(const [s,v] of Object.entries(a))if(typeof v.txt==='string')t[s]=v.txt;return t}
+function atualizaEd(){envia({n7css:cssDe(aj)});envia({n7txt:txtDe(aj)});
+  const v=edSel?aj[edSel.sel]||{}:{};
+  for(const b of $('edFontes').children){b.classList.toggle('on',b.dataset.f===v.fam);b.disabled=!edSel}
+  $('edSombra').classList.toggle('on',!!v.sombra);
+  for(const b of $('edCtl').querySelectorAll('button'))b.disabled=!edSel;
+  $('edVolta').disabled=edPos<=0;$('edAvanca').disabled=edPos>=edHist.length-1}
+function guardaHist(){const s=JSON.stringify(aj);if(s===edHist[edPos])return;edHist=edHist.slice(0,edPos+1);edHist.push(s);edPos=edHist.length-1}
+$('edFontes').innerHTML=FONTES.map(([f,n])=>`<button data-f="${esc(f)}" style="font-family:'${esc(f)}';font-weight:${PESO[f]||400}">${esc(n)}</button>`).join('');
+$('edCores').innerHTML=CORES.map(c=>`<button data-c="${c}" style="background:${c}" aria-label="Cor"></button>`).join('');
+const mexe=f=>{if(!edSel)return;const v=aj[edSel.sel]=aj[edSel.sel]||{};f(v);if(!Object.keys(v).some(k=>v[k]!==''&&v[k]!==undefined&&v[k]!==false))delete aj[edSel.sel];guardaHist();atualizaEd()};
+$('edFontes').onclick=e=>{const b=e.target.closest('button');if(b)mexe(v=>{v.fam=v.fam===b.dataset.f?'':b.dataset.f})};
+$('edCores').onclick=e=>{const b=e.target.closest('button');if(b)mexe(v=>{v.cor=b.dataset.c})};
+$('edMais').onclick=()=>mexe(v=>{v.tam=Math.min(140,Math.round((v.tam||edSel.tam)+3))});
+$('edMenos').onclick=()=>mexe(v=>{v.tam=Math.max(8,Math.round((v.tam||edSel.tam)-3))});
+$('edSombra').onclick=()=>mexe(v=>{v.sombra=!v.sombra});
+$('edLimpa').onclick=()=>{if(edSel){delete aj[edSel.sel];guardaHist();atualizaEd()}};
+$('edFora').onclick=()=>envia({n7fora:1});
+$('edTexto').onclick=()=>{if(!edSel)return;
+  if(!edSel.folha){$('edInfo').textContent='Para mudar o texto, toque duas vezes direto nas letras.';return}
+  $('edTxtLin').hidden=false;const v=aj[edSel.sel]||{};$('edTxt').value=typeof v.txt==='string'?v.txt:edSel.texto;$('edTxt').focus()};
+$('edTxtOk').onclick=()=>{const t=$('edTxt').value;$('edTxtLin').hidden=true;mexe(v=>{if(t===edSel.texto)delete v.txt;else v.txt=t})};
+$('edVolta').onclick=()=>{if(edPos>0){edPos--;aj=JSON.parse(edHist[edPos]);atualizaEd()}};
+$('edAvanca').onclick=()=>{if(edPos<edHist.length-1){edPos++;aj=JSON.parse(edHist[edPos]);atualizaEd()}};
+$('edPausa').onclick=()=>{const b=$('edPausa'),on=!b.classList.contains('on');b.classList.toggle('on',on);b.textContent=on?'▶ Soltar animações':'⏸ Parar animações';envia({n7pausa:on})};
+$('edLado').onclick=()=>{if($('edTudo').classList.contains('on'))return;$('editor').classList.toggle('cima')};
+$('edMin').onclick=()=>{const c=$('edCorpo');c.hidden=!c.hidden;$('edMin').textContent=c.hidden?'▴':'▾';verTudo()};
+let PAN={x:0,y:0,s:1};
+function aplicaTela(){const f=$('tela');if($('editor').hidden){f.style.transform='';return}
+  f.style.transformOrigin='top center';f.style.transform=`translate(${PAN.x}px,${PAN.y}px) scale(${PAN.s})`}
+function verTudo(){const f=$('tela'),on=$('edTudo').classList.contains('on')&&!$('editor').hidden;
+  PAN.x=0;PAN.y=0;PAN.s=1;
+  if(on){$('editor').classList.remove('cima');
+    const H=f.clientHeight,livre=window.innerHeight-f.getBoundingClientRect().top-$('editor').offsetHeight-6;PAN.s=Math.max(.35,Math.min(1,livre/H))}
+  aplicaTela()}
+$('edTudo').onclick=()=>{$('edTudo').classList.toggle('on');verTudo()};
+window.addEventListener('resize',verTudo);
+function modoVisual(lig){
+  $('editor').hidden=!lig;envia({n7ed:lig});$('edTxtLin').hidden=true;
+  aj={};edSel=null;edHist=['{}'];edPos=0;
+  const b=$('edPausa');b.classList.toggle('on',lig);b.textContent=lig?'▶ Soltar animações':'⏸ Parar animações';envia({n7pausa:lig});
+  if(!lig){envia({n7css:''});envia({n7txt:{}});$('edTudo').classList.remove('on')}
+  $('edCorpo').hidden=false;$('edMin').textContent='▾';
+  $('edInfo').textContent='Toque duas vezes num texto para escolher. Deslize com um dedo para mover a tela.';atualizaEd();verTudo();
+}
+$('mVisual').onclick=()=>{folha(null);modoVisual(true);toast('Animações paradas. Toque duas vezes num texto.')};
+$('edSai').onclick=()=>modoVisual(false);
+$('edOk').onclick=async()=>{
+  const css=cssDe(aj),tx=txtDe(aj);if(!css&&!Object.keys(tx).length){toast('Nada mudou ainda.');return}
+  const usadas=[...new Set(Object.values(aj).map(v=>v.fam).filter(Boolean))];
+  const link=usadas.length?`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${usadas.map(f=>'family='+f.replace(/ /g,'+')+(PESO[f]?':wght@'+PESO[f]:'')).join('&')}&display=swap">\n`:'';
+  const scr=Object.keys(tx).length?`<script class="n7-ajustes">(function(){var T=${JSON.stringify(tx).replace(/</g,'\\u003c')};function ap(){for(var s in T){try{document.querySelectorAll(s).forEach(function(e){if(e.children.length===0&&e.textContent!==T[s])e.textContent=T[s]})}catch(e){}}}new MutationObserver(ap).observe(document.documentElement,{childList:true,subtree:true,characterData:true});ap()})();<\/script>\n`:'';
+  const bloco=`\n<!-- ajustes visuais da Fábrica -->\n${link}${css?`<style class="n7-ajustes">\n${css}\n</style>\n`:''}${scr}`;
+  const j=atual;let html=j.html;const i=html.toLowerCase().lastIndexOf('</body>');
+  html=i>=0?html.slice(0,i)+bloco+html.slice(i):html+bloco;
+  modoVisual(false);aplicar(j,html);await guardar(j);abrir(j);toast('Ajuste aplicado! Teste e depois 💾 Salvar ou ✖ Descartar.');
+};
+window.addEventListener('message',e=>{
+  if(!atual||e.source!==$('tela').contentWindow||$('editor').hidden)return;const d=e.data||{};
+  if(d.n7pan){const f=$('tela'),H=f.clientHeight*PAN.s,W=f.clientWidth*PAN.s;f.style.transition='none';
+    PAN.y=Math.max(-H*.85,Math.min(H*.5,PAN.y+(Number(d.n7pan.dy)||0)));PAN.x=Math.max(-W*.6,Math.min(W*.6,PAN.x+(Number(d.n7pan.dx)||0)));aplicaTela();
+    clearTimeout(PAN.t);PAN.t=setTimeout(()=>{f.style.transition=''},200)}
+  if(d.n7toque&&!edSel)$('edInfo').textContent='Toque DUAS vezes seguidas para escolher.';
+  if(d.n7sel){edSel={sel:String(d.n7sel.sel).replace(/[<{}]/g,'').slice(0,600),tam:Number(d.n7sel.tam)||16,folha:!!d.n7sel.folha,texto:String(d.n7sel.texto||'')};$('edTxtLin').hidden=true;
+    $('edInfo').textContent=d.n7sel.canvas?'Essa parte é desenhada: peça a mudança no ✏️.':('Escolhido: '+(edSel.texto||'(bloco sem texto)')+' · arraste para mover');atualizaEd()}
+  if(d.n7move){const s=String(d.n7move.sel).replace(/[<{}]/g,'').slice(0,600);const v=aj[s]=aj[s]||{};v.x=Number(d.n7move.x)||0;v.y=Number(d.n7move.y)||0;guardaHist();atualizaEd()}
+});
+
+/* ---------- trocar com o Claude ---------- */
+async function partesGrava(colNome,id,html,extra){
+  const col=db.collection(colNome),PED=180000,n=Math.ceil(html.length/PED)||1;
+  for(let i=0;i<n;i++)await col.doc(id+'~'+i).set({parte:true,jogo:id,i,txt:html.slice(i*PED,(i+1)*PED)});
+  await col.doc(id).set({...extra,partes:n});
+}
+async function partesLe(colNome,id){
+  const col=db.collection(colNome);const d=await col.doc(id).get();if(!d.exists)return null;
+  const info=JSON.parse(JSON.stringify(d.data()));let txt='';
+  for(let i=0;i<(info.partes||0);i++){const p=await col.doc(id+'~'+i).get();if(!p.exists)return null;txt+=p.data().txt}
+  return {info,html:txt};
+}
+const _semEnviar=async()=>{
+  folha(null);if(modo!=='db'){toast('Para mandar, abra a Fábrica pelo Claude.');return}
+  const j=atual;toast('Mandando…');
+  try{await partesGrava('enviados',j.id,j.html,{id:j.id,nome:j.nome,versao:j.versao||1,rascunho:!!j.rascunho,origem:j.origem||'',siteVersao:j.siteVersao||0,enviado:Date.now()});
+    toast('Enviado! No Claude, diga: "lê o rascunho do '+j.nome+'".')}
+  catch(e){toast('Não consegui mandar agora. (código: '+(e&&e.code||'?')+')')}
+};
+let devPend=null;
+async function confereDevolvido(j){
+  if(modo!=='db'||!db)return;
+  try{const d=await db.collection('devolvidos').doc(j.id).get();if(!d.exists||atual!==j)return;
+    const info=d.data();if(!info||Number(info.quando)<=Number(j.recebidoEm||0))return;
+    devPend={j,quando:Number(info.quando)};$('devNota').textContent=String(info.nota||'Versão editada pelo Claude.')+' Ela entra como rascunho: você testa e depois 💾 salva ou ✖ descarta.';folha('fDev');
+  }catch(e){}
+}
+$('devNao').onclick=async()=>{folha(null);if(devPend){devPend.j.recebidoEm=devPend.quando;await guardar(devPend.j)}devPend=null};
+$('devSim').onclick=async()=>{
+  const p=devPend;if(!p)return;folha(null);toast('Carregando a versão do Claude…');
+  try{const r=await partesLe('devolvidos',p.j.id);if(!r||!r.html)throw 0;
+    p.j.recebidoEm=p.quando;aplicar(p.j,r.html);await guardar(p.j);abrir(p.j);toast('Prévia da versão do Claude! Teste e depois 💾 ou ✖.')}
+  catch(e){toast('Não consegui carregar agora.')}
+  devPend=null;
+};
+
+/* ---------- folhas e menu ---------- */
+function folha(id){for(const f of document.querySelectorAll('.folha'))f.classList.toggle('on',f.id===id)}
+$('mais').onclick=()=>folha('menu');$('mFecha').onclick=()=>folha(null);
+$('falar').onclick=()=>{if(!sample){toast(msgSemIA());return}folha(null);abrirConversa(atual)};
+
+/* ---------- conversa livre ---------- */
+const REGRAS_CHAT=`Você é a Fábrica de Jogos, ajudante de uma mãe que cria jogos web para as filhas e o sobrinho jogarem no celular. Ela não programa e usa só o celular.
+Como falar: português do Brasil, frases curtas, um passo e uma pergunta por vez, sem jargão.
+Você ajuda com: ideias de jogos, fases, itens e nomes; problemas nos jogos (botão cobrindo outro, música engasgando, tela branca no 3D, perder progresso); instalação no celular (atalho antigo do Chrome x app de verdade; menu ⋮ do Chrome > Instalar app; para pegar versão nova: abrir o jogo e esperar uns 10 s, ou Informações do app > Forçar parada e abrir de novo).
+Regras de ouro: atualizar nunca pode fazer perder progresso; nunca apagar o save; cada jogo com prefixo próprio de save e de cache; nunca pedir para marcar "apagar dados" ao desinstalar.
+Publicar no site do GitHub, Firebase e jogo online não dá para fazer daqui: diga para tocar em ⋯ > 📦 Baixar para instalar e levar o arquivo para a conversa do Claude.
+QUANDO HOUVER UM JOGO ABERTO e a pessoa pedir uma mudança nele: responda SÓ com o documento HTML completo atualizado, seguindo as regras abaixo e mantendo o save compatível (nunca renomear nem apagar campos; campo novo com valor inicial). Para qualquer outra coisa, responda em texto curto, sem código. As regras abaixo valem para quando você entregar um jogo.`;
+let conv=[],convJogo=null,convNovo=false;
+function abrirConversa(j){
+  convJogo=j||null;conv=[];$('chat2').innerHTML='';$('txtV').value='';
+  $('convT').textContent=j?'Sobre '+j.nome:'Conversar';mostra('conversa');
+  bolha(j?'O que você quer saber ou mudar no '+j.nome+'?':'Oi! Pode perguntar sobre jogos: ideias, problemas, instalação… Para mexer num jogo, abra o jogo e toque em 💬.','ia','chat2');
+}
+$('abrirConv').onclick=()=>{if(!sample){toast(msgSemIA());return}abrirConversa(null)};
+$('voltar3').onclick=()=>{ctl?.abort();if(convJogo)abrir(convJogo);else{desenhaLista();mostra('home')}};
+const pareceHtml=t=>/^\s*(```html\s*)?(<!DOCTYPE|<html)/i.test(t);
+async function enviarConv(){
+  const t=$('txtV').value.trim();if(!t)return;
+  if(!sample){toast('A IA não está disponível aqui.');return}
+  $('txtV').value='';bolha(t,'eu','chat2');conv.push({role:'user',content:t});
+  const b=bolha('Pensando…','ia','chat2');$('envV').disabled=true;
+  if(convJogo&&grande(convJogo)){
+    ctl=new AbortController();const j=convJogo;
+    const hist=conv.slice(-8,-1).map(m=>(m.role==='user'?'Família: ':'Fábrica: ')+m.content).join('\n');
+    try{
+      const r=await editarGrande(j,t,s=>{b.textContent=s.icone+' '+s.txt},ctl.signal,hist);
+      if(r.mudou){aplicar(j,r.html);await guardar(j);b.textContent=(r.resposta||'Fiz a mudança.')+' Abra o jogo para testar e depois toque em 💾 Salvar versão ou ✖ Descartar.';
+        const a=document.createElement('div');a.className='acoes';const bt=document.createElement('button');bt.textContent='▶️ Jogar agora';bt.onclick=()=>abrir(j);a.append(bt);b.append(a)}
+      else b.textContent=r.resposta||'…';
+      conv.push({role:'assistant',content:r.resposta||'…'});
+    }catch(e){b.textContent=e.code==='cancelled'?'Parado.':(e.code==='tools_unavailable'?'Este jogo é grande e precisa de um recurso que não está disponível aqui.':erroTexto(e)+' (código: '+(e.code||'?')+')');conv.pop()}
+    $('envV').disabled=false;b.scrollIntoView({behavior:'smooth',block:'end'});return;
+  }
+  const intro=REGRAS_CHAT+'\n\n'+PADRAO+(convJogo?'\n\nJOGO ABERTO: '+convJogo.nome+' (versão '+(convJogo.versao||1)+')\n<<<\n'+convJogo.html+'\n>>>':'\n\nNenhum jogo aberto agora.');
+  const base=[{role:'user',content:intro},...conv.slice(-12)];
+  ctl=new AbortController();let tudo='';
+  const mostraT=x=>{b.textContent=pareceHtml(x)?'🏭 Montando a versão nova… '+Math.round(x.length/1024)+' KB':x};
+  try{
+    for(let v=0;v<3;v++){
+      const inp=v===0?base:[...base,{role:'assistant',content:tudo},{role:'user',content:'A resposta foi cortada. Continue EXATAMENTE do último caractere, sem repetir nada e sem explicação.'}];
+      const ant=tudo;
+      const r=await sample(inp,{modelTier:'default',cache:false,signal:ctl.signal,onText:({text})=>mostraT(ant+text)});
+      tudo+=r.text;if(!r.truncated||!pareceHtml(tudo))break;
+    }
+    if(convJogo&&pareceHtml(tudo)){
+      const html=limpar(tudo);
+      if(!html||!/<script/i.test(html))throw {code:'vazio'};
+      const j=convJogo;aplicar(j,html);await guardar(j);
+      b.textContent='Pronto! Fiz a mudança. Abra o jogo para testar e depois toque em 💾 Salvar versão ou ✖ Descartar.';
+      const a=document.createElement('div');a.className='acoes';const bt=document.createElement('button');bt.textContent='▶️ Jogar agora';bt.onclick=()=>abrir(j);a.append(bt);b.append(a);
+      conv.push({role:'assistant',content:'(Entreguei o jogo com a mudança pedida, ainda não salvo como versão.)'});
+    }else{b.textContent=tudo.trim()||'…';conv.push({role:'assistant',content:tudo.trim()||'…'})}
+  }catch(e){b.textContent=e.code==='vazio'?'A versão nova não veio completa. Tente pedir de novo.':(e.code==='cancelled'?'Parado.':erroTexto(e)+' (código: '+(e.code||'?')+')');conv.pop()}
+  $('envV').disabled=false;b.scrollIntoView({behavior:'smooth',block:'end'});
+}
+$('envV').onclick=enviarConv;
+$('txtV').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();enviarConv()}});
+
+/* ---------- abrir jogo meu ---------- */
+const novoId=()=>'j'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+$('arq').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let h='',faltou=[];
+  try{
+    if(/\.zip$/i.test(f.name)||f.type.includes('zip')){toast('Abrindo o .zip…');const r=await doZip(f);h=r.h;faltou=r.faltou}
+    else{if(f.size>900000){toast('Arquivo grande demais.');return}h=await f.text()}
+  }catch(err){toast('Não consegui abrir esse arquivo.');return}
+  if(!/<html|<!DOCTYPE/i.test(h)){toast('Não achei um jogo nesse arquivo. Escolha o .zip ou o index.html do jogo.');return}
+  if(h.length>900000){toast('Jogo grande demais para a Fábrica.');return}
+  const tt=((h.match(/<title[^>]*>([^<]*)<\/title>/i)||[])[1]||f.name.replace(/\.(html?|zip)$/i,'')).trim();
+  const j={id:novoId(),nome:tt.slice(0,60)||'Meu jogo',ideia:'',resumo:'',html:h,versao:1,save:'',icone:'📂',importado:true,criado:Date.now()};
+  jogos.unshift(j);await guardar(j);desenhaLista();abrir(j);
+  const fora=faltou.length||/<script[^>]+src=["'](?!https?:|data:)/i.test(h);
+  toast(fora?'Atenção: faltaram arquivos do jogo'+(faltou.length?' ('+faltou.slice(0,2).join(', ')+')':'')+'. Pode não funcionar tudo.':'Jogo aberto! O progresso dele aqui é separado do site.');
+};
+
+function caminho(base,rel){const out=[];for(const s of (base+rel).split('/')){if(s==='..')out.pop();else if(s&&s!=='.')out.push(s)}return out.join('/')}
+async function doZip(f){
+  await carregaZip();const z=await JSZip.loadAsync(f);
+  const arqs=Object.values(z.files).filter(x=>!x.dir&&!/__MACOSX/.test(x.name));
+  const htmls=arqs.filter(x=>/\.html?$/i.test(x.name)).sort((a,b)=>(/(^|\/)index\.html?$/i.test(b.name)-/(^|\/)index\.html?$/i.test(a.name))||a.name.split('/').length-b.name.split('/').length);
+  if(!htmls.length)return {h:'',faltou:[]};
+  const idx=htmls[0],dir=idx.name.includes('/')?idx.name.slice(0,idx.name.lastIndexOf('/')+1):'';
+  let h=await idx.async('string');const faltou=[];
+  const acha=rel=>/^(https?:|data:|blob:|\/\/)/i.test(rel)?null:z.file(caminho(dir,rel.split(/[?#]/)[0]));
+  for(const m of [...h.matchAll(/<script([^>]*?)\ssrc=["']([^"']+)["']([^>]*)>\s*<\/script>/gi)]){
+    if(/^(https?:|\/\/)/i.test(m[2]))continue;const zf=acha(m[2]);
+    if(!zf){faltou.push(m[2]);continue}
+    const code=(await zf.async('string')).replace(/<\/script/gi,'<\\/script');
+    h=h.replace(m[0],()=>'<script'+m[1]+m[3]+'>\n'+code+'\n<\/script>');
+  }
+  for(const m of [...h.matchAll(/<link([^>]*?)rel=["']stylesheet["']([^>]*?)>/gi)]){
+    const hr=(m[0].match(/href=["']([^"']+)["']/i)||[])[1];if(!hr||/^(https?:|\/\/)/i.test(hr))continue;
+    const zf=acha(hr);if(!zf){faltou.push(hr);continue}
+    const css=await zf.async('string');h=h.replace(m[0],()=>'<style>\n'+css+'\n</style>');
+  }
+  for(const m of [...new Set([...h.matchAll(/(?:src|href)=["']([^"':]+\.(png|jpe?g|gif|webp|svg|mp3|ogg|wav))["']/gi)].map(x=>x[1]))]){
+    const zf=acha(m);if(!zf)continue;const b64=await zf.async('base64');if(b64.length>120000)continue;
+    const ext=m.split('.').pop().toLowerCase(),tipo={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',mp3:'audio/mpeg',ogg:'audio/ogg',wav:'audio/wav'}[ext];
+    h=h.split('"'+m+'"').join('"data:'+tipo+';base64,'+b64+'"').split("'"+m+"'").join("'data:"+tipo+";base64,"+b64+"'");
+  }
+  return {h,faltou};
+}
+
+/* ---------- jogos do site ---------- */
+let estante=[];
+async function carregaEstante(){
+  try{const r=await fetch('estante/lista.json',{cache:'no-cache'});if(!r.ok)return;estante=await r.json()}catch(e){return}
+  if(!Array.isArray(estante)||!estante.length)return;
+  $('estanteBox').hidden=false;
+  $('estante').innerHTML=estante.map((s,i)=>`<div class="jogo"><div class="ic">${esc(s.icone||'🎮')}</div><div class="tx"><b>${esc(s.nome)}</b><small>Versão ${esc(s.versao)} do site</small></div><div class="ac"><button class="env" data-s="${i}">Abrir</button></div></div>`).join('');
+}
+$('estante').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-s]');if(!b)return;const s=estante[+b.dataset.s];if(!s)return;
+  const ja=jogos.find(j=>j.origem===s.slug&&Number(j.siteVersao)===Number(s.versao));
+  if(ja){abrir(ja);toast('Abrindo a sua cópia da versão '+s.versao+'.');return}
+  b.disabled=true;b.textContent='…';
+  try{
+    const r=await fetch(s.arquivo,{cache:'no-cache'});if(!r.ok)throw 0;const html=await r.text();
+    const ver=Number((html.match(/N7VER\s*=\s*(\d+)/)||[])[1])||Number(s.versao)||1;
+    const ja2=jogos.find(x=>x.origem===s.slug&&Number(x.siteVersao)===ver);if(ja2){abrir(ja2);b.disabled=false;b.textContent='Abrir';return}
+    const j={id:novoId(),nome:s.nome+' (site v'+ver+')',ideia:'',resumo:'',html,base:html,versao:ver,save:'',icone:s.icone||'🎮',importado:true,origem:s.slug,siteVersao:ver,criado:Date.now()};
+    jogos.unshift(j);await guardar(j);desenhaLista();abrir(j);
+    const velha=jogos.find(x=>x!==j&&x.origem===s.slug);
+    toast(velha?'Cópia nova da versão '+s.versao+'. A cópia antiga continua na lista.':'Cópia da versão '+s.versao+' do site aberta!');
+  }catch(err){toast('Não consegui abrir agora. Tente de novo.')}
+  b.disabled=false;b.textContent='Abrir';
+});
+
+/* ---------- ícone ---------- */
+const svgUrl=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+function limpaSvg(t){let s=(String(t).match(/<svg[\s\S]*<\/svg>/i)||[])[0];if(!s)return '';
+  return s.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi,'').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi,'').replace(/(href\s*=\s*["'])(?!#|data:image)[^"']*/gi,'$1#')}
+function iconePadrao(j){
+  const n=esc(j.nome).slice(0,40);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><rect width="512" height="512" fill="#ff5b3a"/><circle cx="256" cy="230" r="150" fill="#ffd23f"/><text x="256" y="290" font-size="170" text-anchor="middle">${esc(j.icone||'🎮')}</text><text x="256" y="430" font-size="44" font-family="Arial Black,sans-serif" font-weight="900" fill="#fff" text-anchor="middle">${n}</text></svg>`;
+}
+const icSrc=j=>j.iconeImg||svgUrl(j.iconeSvg||iconePadrao(j));
+function mostraIcone(){const j=atual,tem=!!(j.iconeImg||j.iconeSvg);$('icImg').src=icSrc(j);
+  $('icNota').textContent=tem?(j.iconeOk?'Ícone aprovado ✅':'Gostou? Toque em Aprovar.'):'Ícone simples. A IA pode fazer um, ou use uma foto da galeria ou desenhe.';$('icOk').disabled=!tem||j.iconeOk}
+$('mIcone').onclick=()=>{folha('fIcone');mostraIcone()};
+$('icFecha').onclick=()=>folha(null);
+$('icOk').onclick=async()=>{atual.iconeOk=true;await guardar(atual);mostraIcone();toast('Ícone aprovado!')};
+$('icNovo').onclick=async()=>{
+  if(!sample){toast('A IA não está disponível aqui.');return}
+  const j=atual;$('icNovo').disabled=true;$('icNota').textContent='Desenhando o ícone… (até 1 minuto)';
+  const sobre=(j.resumo||j.ideia||j.html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,600));
+  const p=`Desenhe o ÍCONE de app do jogo "${j.nome}". Sobre o jogo: ${sobre}
+Responda SÓ com um SVG completo: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">...</svg>.
+Regras: quadrado cheio (fundo colorido cobrindo tudo, sem cantos transparentes nem bordas brancas); o personagem do jogo em ação, grande, colorido, alegre e inventado (nada famoso); o nome do jogo em letras grossas e bonitas (font-family="Arial Black, sans-serif"), com contorno para ler bem; tudo o que importa (personagem e nome) dentro do círculo central de raio 205; sem imagens, fontes ou links externos, sem script, sem foreignObject.`;
+  try{const {text}=await sample(p,{modelTier:'default',cache:false});
+    const s=limpaSvg(text);if(!s)throw {code:'vazio'};
+    j.iconeSvg=s;j.iconeImg='';j.iconeOk=false;await guardar(j);
+  }catch(e){toast(e.code==='vazio'?'O ícone não veio certo. Tente de novo.':erroTexto(e))}
+  $('icNovo').disabled=false;if(atual===j)mostraIcone();
+};
+function pngDe(j,tam){return new Promise((ok,no)=>{
+  const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=tam;const x=c.getContext('2d');x.drawImage(im,0,0,tam,tam);c.toBlob(b=>b?ok(b):no(),'image/png')};
+  im.onerror=()=>{if(j.iconeSvg||j.iconeImg){const k={...j,iconeSvg:'',iconeImg:''};pngDe(k,tam).then(ok,no)}else no()};
+  im.src=icSrc(j);})}
+
+/* ---------- ícone da galeria ou desenhado ---------- */
+const IC={img:null,z:1,ox:0,oy:0,fundo:'#ff5b3a',nome:false,pincel:false,cor:'#ffffff',grosso:false,tinta:null};
+const icFundos=['#ff5b3a','#2b9bf4','#ffd23f','#2ecc71','#ff7ad9','#2a1638','#ffffff'];
+$('imgCores').innerHTML=CORES.map(c=>`<button data-c="${c}" style="background:${c}" aria-label="Cor"></button>`).join('');
+function icDesenhaTudo(){const c=$('imgCv'),x=c.getContext('2d');
+  x.fillStyle=IC.fundo;x.fillRect(0,0,512,512);
+  if(IC.img){const s=Math.max(512/IC.img.width,512/IC.img.height)*IC.z,w=IC.img.width*s,hh=IC.img.height*s;
+    IC.ox=Math.min(0,Math.max(512-w,IC.ox));IC.oy=Math.min(0,Math.max(512-hh,IC.oy));x.drawImage(IC.img,IC.ox,IC.oy,w,hh)}
+  x.drawImage(IC.tinta,0,0);
+  if(IC.nome){const n=atual.nome.replace(/\s*\(site v\d+\)$/,'');let t=60;x.font=`${t}px 'Lilita One',sans-serif`;while(x.measureText(n).width>330&&t>24){t-=4;x.font=`${t}px 'Lilita One',sans-serif`}
+    x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=t/5;x.strokeStyle='#2a1638';x.strokeText(n,256,372);x.fillStyle='#fff';x.fillText(n,256,372)}
+  for(const b of $('imgCores').children)b.classList.toggle('on',IC.pincel&&b.dataset.c===IC.cor);
+  $('imgPincel').classList.toggle('on',IC.pincel);$('imgNome').classList.toggle('on',IC.nome);$('imgFino').classList.toggle('on',!IC.grosso);$('imgGrosso').classList.toggle('on',IC.grosso);
+  $('imgFoto').hidden=!IC.img;
+  $('imgNota').textContent=IC.pincel?'Desenhe com o dedo. O círculo mostra o que o Android nunca corta.':(IC.img?'Arraste para posicionar a foto.':'Toque em 🖌️ Pincel para desenhar.')}
+function icAbre(img){IC.img=img;IC.z=1;IC.ox=img?-1e4:0;IC.oy=img?-1e4:0;IC.pincel=!img;IC.nome=false;
+  IC.tinta=document.createElement('canvas');IC.tinta.width=IC.tinta.height=512;$('imgZoom').value=100;
+  if(img){const s=Math.max(512/img.width,512/img.height);IC.ox=(512-img.width*s)/2;IC.oy=(512-img.height*s)/2}
+  $('imgT').textContent=img?'Ícone com sua foto':'Desenhe seu ícone';folha('fImg');
+  (document.fonts?document.fonts.ready:Promise.resolve()).then(icDesenhaTudo);icDesenhaTudo()}
+$('icDesenha').onclick=()=>icAbre(null);
+$('icArq').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>icAbre(im);im.onerror=()=>toast('Não consegui abrir essa imagem.');im.src=u};
+$('imgZoom').oninput=()=>{if(!IC.img)return;const z0=IC.z;IC.z=$('imgZoom').value/100;const k=IC.z/z0;IC.ox=256-(256-IC.ox)*k;IC.oy=256-(256-IC.oy)*k;icDesenhaTudo()};
+$('imgPincel').onclick=()=>{IC.pincel=!IC.pincel;icDesenhaTudo()};
+$('imgCores').onclick=e=>{const b=e.target.closest('button');if(b){IC.cor=b.dataset.c;IC.pincel=true;icDesenhaTudo()}};
+$('imgFino').onclick=()=>{IC.grosso=false;icDesenhaTudo()};$('imgGrosso').onclick=()=>{IC.grosso=true;icDesenhaTudo()};
+$('imgFundo').onclick=()=>{IC.fundo=icFundos[(icFundos.indexOf(IC.fundo)+1)%icFundos.length];icDesenhaTudo()};
+$('imgNome').onclick=()=>{IC.nome=!IC.nome;icDesenhaTudo()};
+$('imgLimpa').onclick=()=>{IC.tinta.getContext('2d').clearRect(0,0,512,512);icDesenhaTudo()};
+$('imgSai').onclick=()=>{folha('fIcone');mostraIcone()};
+{let pt=null;const cv=$('imgCv');
+  const pos=e=>{const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*512/r.width,y:(e.clientY-r.top)*512/r.height}};
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pt=pos(e);
+    if(IC.pincel){const x=IC.tinta.getContext('2d');x.fillStyle=IC.cor;x.beginPath();x.arc(pt.x,pt.y,(IC.grosso?22:8)/2,0,7);x.fill();icDesenhaTudo()}});
+  cv.addEventListener('pointermove',e=>{if(!pt)return;const q=pos(e);
+    if(IC.pincel){const x=IC.tinta.getContext('2d');x.strokeStyle=IC.cor;x.lineWidth=IC.grosso?22:8;x.lineCap='round';x.beginPath();x.moveTo(pt.x,pt.y);x.lineTo(q.x,q.y);x.stroke()}
+    else if(IC.img){IC.ox+=q.x-pt.x;IC.oy+=q.y-pt.y}
+    pt=q;icDesenhaTudo()});
+  const fim=()=>{pt=null};cv.addEventListener('pointerup',fim);cv.addEventListener('pointercancel',fim)}
+$('imgUsa').onclick=async()=>{const j=atual;j.iconeImg=$('imgCv').toDataURL('image/jpeg',.88);j.iconeOk=false;await guardar(j);folha('fIcone');mostraIcone();toast('Ícone pronto! Se gostou, toque em Aprovar.')};
+
+/* ---------- pacote para instalar ---------- */
+const slug=n=>String(n).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)||'jogo';
+function carregaZip(){if(window.JSZip)return Promise.resolve();return new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=ok;s.onerror=no;document.head.append(s)})}
+function versaoSite(j,sl){
+  const v=Number(j.versao)||1;
+  const cab=`<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#ff5b3a">
+<script>(function(){var P=${JSON.stringify(sl)},ev=null;window.N7={version:${v},
+load:function(){try{return JSON.parse(localStorage.getItem(P+'-save'))}catch(e){return null}},
+save:function(d){try{localStorage.setItem(P+'-save',JSON.stringify(d))}catch(e){}},
+instalar:function(){if(ev){ev.prompt();ev=null}else{var m=document.createElement('div');m.textContent='Para instalar: menu ⋮ do Chrome > Instalar app';m.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 14px;border-radius:12px;z-index:99999;font:16px sans-serif';document.body.appendChild(m);setTimeout(function(){m.remove()},3500)}}};
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e});
+if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});})();<\/script>`;
+  let h=j.html;return /<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+cab):cab+h;
+}
+function swDe(sl,v){return `// ${sl}: cache só deste jogo. Arquivos pela rede primeiro; sem rede, usa a cópia.
+const P='${sl}-';const C=P+'v${v}';
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'])).catch(()=>{}))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(P)&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
+e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{const c=r.clone();caches.open(C).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request)))});
+`}
+$('mPacote').onclick=async()=>{
+  const j=atual;if(j.rascunho){toast('Antes, salve 💾 ou descarte ✖ as mudanças.');folha(null);return}
+  let dl=null;try{dl=await claude.use('downloads')}catch(e){}
+  $('mPacote').disabled=true;toast('Preparando o pacote…');
+  try{
+    await carregaZip();const sl=slug(j.nome),v=Number(j.versao)||1,z=new JSZip(),p=z.folder(sl);
+    const [i512,i192]=await Promise.all([pngDe(j,512),pngDe(j,192)]);
+    p.file('icon-512.png',i512);p.file('icon-192.png',i192);
+    if(j.importado){p.file('index.html',j.html)}
+    else{
+      p.file('index.html',versaoSite(j,sl));
+      p.file('manifest.json',JSON.stringify({name:j.nome,short_name:j.nome.slice(0,12),id:'/'+sl+'/',start_url:'./',scope:'./',display:'fullscreen',orientation:'any',background_color:'#ff5b3a',theme_color:'#ff5b3a',icons:[{src:'icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:'icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'},{src:'icon-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}]},null,2));
+      p.file('sw.js',swDe(sl,v));
+    }
+    p.file('LEIA-ME.txt',`Jogo: ${j.nome} (versão ${v})
+Pasta: ${sl}/
+${j.origem?'Feito a partir da versão '+j.siteVersao+' do site ('+j.origem+'/). Na hora de publicar, o Claude compara com a versão do site para nada se perder.\n':''}${j.importado?'Este é um jogo que você abriu na Fábrica. Só o index.html e o ícone vieram; os outros arquivos dele continuam no site.':'Arquivos: index.html (o jogo), manifest.json e sw.js (para instalar como app), icon-192.png e icon-512.png (ícone).'}
+Prefixo do save: ${sl}-save   Prefixo do cache: ${sl}-   id do app: /${sl}/
+
+Para publicar no site nane7jogos: leve este .zip para a conversa do Claude e peça "publicar este jogo no meu site".
+O progresso jogado dentro da Fábrica não passa para o site: são lugares diferentes.
+Ícone ${j.iconeOk?'aprovado':'ainda NÃO aprovado'}.
+`);
+    const blob=await z.generateAsync({type:'blob'});
+    if(dl)await dl.save({filename:sl+'.zip',data:blob});
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=sl+'.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+    toast('Pacote baixado! 📦');
+  }catch(e){toast(e&&e.code==='declined'?'Download cancelado.':(e&&e.code==='host_unavailable'?'Este app não salva arquivos. Abra no navegador.':'Não consegui montar o pacote.'))}
+  $('mPacote').disabled=false;
+};
+
+/* ---------- microfone ---------- */
+async function ligaMic(){
+  let d=null;try{d=await claude.use('dictation')}catch(e){}
+  if(!d)return;
+  const pares=[[$('micC'),$('txtC')],[$('micM'),$('txtM')],[$('micV'),$('txtV')]];
+  let alvo=null,base='',ouvindo=false;
+  d.onPartial(({text})=>{if(alvo)alvo[1].value=(base?base+' ':'')+text});
+  d.onFinal(({text})=>{if(!alvo)return;base=(base?base+' ':'')+text;alvo[1].value=base});
+  d.onState(({state})=>{ouvindo=state==='listening';for(const [b] of pares){const on=ouvindo&&alvo&&alvo[0]===b;b.classList.toggle('on',on);b.textContent=on?'⏹':'🎤'}if(!ouvindo)alvo=null});
+  for(const par of pares){const [btn,campo]=par;btn.hidden=false;
+    btn.onclick=()=>{
+      if(ouvindo){d.stop().catch(()=>{});return}
+      alvo=par;base=campo.value.trim();
+      d.start().catch(e=>{if(e&&e.code==='not_granted')for(const [b] of pares)b.hidden=true});
+    };
+  }
+}
+
+/* ---------- música da Fábrica (original, gerada aqui) ---------- */
+const MUS={ctx:null,buf:null,src:null,g:null,on:true,compondo:null,vista:'home'};
+try{MUS.on=localStorage.getItem('fabrica-musica')!=='0'}catch(e){}
+function compor(){
+  const sr=22050,bpm=64,bt=60/bpm,barras=24,loop=barras*4*bt,cauda=4,L=loop+cauda;
+  const oc=new OfflineAudioContext(2,Math.ceil(L*sr),sr);
+  let s=7;const rnd=()=>{s=(s*16807)%2147483647;return (s-1)/2147483646};
+  const hz=m=>440*Math.pow(2,(m-69)/12);
+  const mestre=oc.createGain();mestre.gain.value=.8;const comp=oc.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;mestre.connect(comp).connect(oc.destination);
+  const rev=oc.createConvolver();{const n=Math.floor(sr*3.2),ir=oc.createBuffer(2,n,sr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}rev.buffer=ir}
+  const molhado=oc.createGain();molhado.gain.value=.42;rev.connect(molhado).connect(mestre);
+  const seco=oc.createGain();seco.gain.value=1;seco.connect(mestre);
+  const saida=(no,wet)=>{no.connect(seco);const w=oc.createGain();w.gain.value=wet;no.connect(w).connect(rev)};
+  const ACORDES=[[39,[55,58,62,65]],[44,[55,60,63,70]],[43,[53,58,62,65]],[36,[55,58,62,63]],[41,[56,60,63,67]],[46,[56,60,63,67]],[46,[56,62,65,67]],[39,[55,58,62,67]]];
+  const ESCALA=[63,65,67,70,72,75,77,79];
+  function piano(t,m,v,dur){const f=hz(m),o=oc.createOscillator(),mo=oc.createOscillator(),mg=oc.createGain(),a=oc.createGain(),pan=oc.createStereoPanner();
+    o.frequency.value=f;mo.frequency.value=f;mg.gain.setValueAtTime(f*1.4,t);mg.gain.exponentialRampToValueAtTime(f*.08,t+1.2);mo.connect(mg).connect(o.frequency);
+    a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(v,t+.006);a.gain.exponentialRampToValueAtTime(v*.35,t+1.4);a.gain.setTargetAtTime(0,t+dur,.35);
+    pan.pan.value=(m-60)/40;o.connect(a).connect(pan);saida(pan,.5);o.start(t);mo.start(t);o.stop(t+dur+2);mo.stop(t+dur+2)}
+  function orgao(t,m,dur){const a=oc.createGain(),lp=oc.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;
+    a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(.022,t+.9);a.gain.setValueAtTime(.022,t+dur-.2);a.gain.linearRampToValueAtTime(0,t+dur+.9);
+    for(const [k,g] of [[1,1],[2,.45],[3,.18]]){const o=oc.createOscillator(),og=oc.createGain();o.frequency.value=hz(m)*k;og.gain.value=g;o.connect(og).connect(a);o.start(t);o.stop(t+dur+1)}
+    const tr=oc.createOscillator(),tg=oc.createGain();tr.frequency.value=5.2;tg.gain.value=.006;tr.connect(tg).connect(a.gain);tr.start(t);tr.stop(t+dur+1);
+    a.connect(lp);saida(lp,.6)}
+  function baixo(t,m,dur){const o=oc.createOscillator(),o2=oc.createOscillator(),a=oc.createGain(),lp=oc.createBiquadFilter();o.frequency.value=hz(m);o2.type='triangle';o2.frequency.value=hz(m);
+    lp.type='lowpass';lp.frequency.value=320;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(.2,t+.02);a.gain.exponentialRampToValueAtTime(.08,t+dur);a.gain.linearRampToValueAtTime(0,t+dur+.15);
+    o.connect(a);o2.connect(a);a.connect(lp);saida(lp,.15);o.start(t);o2.start(t);o.stop(t+dur+.3);o2.stop(t+dur+.3)}
+  function sax(t,m,dur){const f=hz(m),o=oc.createOscillator(),a=oc.createGain(),lp=oc.createBiquadFilter(),pk=oc.createBiquadFilter(),pan=oc.createStereoPanner();
+    o.type='sawtooth';o.frequency.setValueAtTime(f*.965,t);o.frequency.exponentialRampToValueAtTime(f,t+.07);
+    const vb=oc.createOscillator(),vg=oc.createGain();vb.frequency.value=4.8;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(0,t+Math.min(.35,dur*.5));vg.gain.linearRampToValueAtTime(f*.007,t+dur);vb.connect(vg).connect(o.frequency);
+    lp.type='lowpass';lp.Q.value=.7;lp.frequency.setValueAtTime(700,t);lp.frequency.linearRampToValueAtTime(1900,t+.12);lp.frequency.linearRampToValueAtTime(1300,t+dur);
+    pk.type='peaking';pk.frequency.value=1150;pk.gain.value=5;pk.Q.value=1.2;
+    a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(.075,t+.09);a.gain.linearRampToValueAtTime(.095,t+dur*.6);a.gain.linearRampToValueAtTime(0,t+dur+.18);
+    const nb=oc.createBuffer(1,Math.ceil(sr*(dur+.3)),sr),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+    const ns=oc.createBufferSource(),nf=oc.createBiquadFilter(),ng=oc.createGain();ns.buffer=nb;nf.type='bandpass';nf.frequency.value=2400;nf.Q.value=.8;
+    ng.gain.setValueAtTime(0,t);ng.gain.linearRampToValueAtTime(.018,t+.05);ng.gain.linearRampToValueAtTime(.006,t+dur);ng.gain.linearRampToValueAtTime(0,t+dur+.15);
+    pan.pan.value=.12;o.connect(lp).connect(pk).connect(a).connect(pan);ns.connect(nf).connect(ng).connect(pan);saida(pan,.55);
+    o.start(t);vb.start(t);ns.start(t);o.stop(t+dur+.3);vb.stop(t+dur+.3);ns.stop(t+dur+.3)}
+  for(let b=0;b<barras;b++){const t=b*4*bt,[bx,voz]=ACORDES[b%8],pass=Math.floor(b/8);
+    for(const m of voz)piano(t+rnd()*.03,m,.05,3.6*bt);
+    if(b%2===1||pass===1)for(const [k,m] of [[2.5,voz[1]],[3,voz[2]]])piano(t+k*bt,m,.028,.8*bt);
+    orgao(t,voz[0]-12,4*bt);orgao(t,voz[2]-12,4*bt);
+    baixo(t,bx,1.8*bt);baixo(t+2*bt,bx+(rnd()<.5?7:0),1.6*bt);
+    if(pass===0&&b<2)continue;
+    const densidade=[.5,.75,.45][pass];
+    if(b%2===0||rnd()<densidade){let x=(b%2===0?.5:0)+rnd()*.5;const fim=b%2===0?3.5:2.5;let idx=Math.floor(rnd()*4)+2;
+      const tons=voz.map(n=>n%12);
+      while(x<fim){let d=[1,1.5,2,.5,1][Math.floor(rnd()*5)];if(x+d>4)d=4-x;
+        idx=Math.max(0,Math.min(ESCALA.length-1,idx+[-1,1,-2,1,0,2,-1][Math.floor(rnd()*7)]));let m=ESCALA[idx];
+        if(x===Math.floor(x)&&!tons.includes(m%12)){const alt=ESCALA.find(n=>Math.abs(n-m)<=2&&tons.includes(n%12));if(alt)m=alt}
+        if(b===barras-1){m=63;d=Math.max(d,2)}
+        sax(t+x*bt,m,d*bt*.92);x+=d+(rnd()<.35?.5:0)}}}
+  return oc.startRendering().then(r=>{const n=Math.round(loop*sr),c=Math.round(cauda*sr),out=new AudioBuffer({numberOfChannels:2,length:n,sampleRate:sr});
+    for(let ch=0;ch<2;ch++){const src=r.getChannelData(ch),dst=out.getChannelData(ch);dst.set(src.subarray(0,n));for(let i=0;i<c&&n+i<src.length;i++)dst[i]+=src[n+i]}
+    return out})
+}
+/* a música é gravada uma vez e guardada no aparelho para tocar na hora nas próximas vezes */
+const MUS_CHAVE='fabrica-musica-v1';
+function musIDB(){return new Promise((ok,no)=>{try{const r=indexedDB.open('fabrica-musica',1);r.onupgradeneeded=()=>r.result.createObjectStore('m');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})}
+async function musicaCarrega(){
+  try{const db=await musIDB();const v=await new Promise(ok=>{const q=db.transaction('m').objectStore('m').get(MUS_CHAVE);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)});
+    if(v&&v.sr&&v.l&&v.r){const b=new AudioBuffer({numberOfChannels:2,length:v.l.length,sampleRate:v.sr});
+      for(const [c,a] of [[0,v.l],[1,v.r]]){const d=b.getChannelData(c);for(let i=0;i<a.length;i++)d[i]=a[i]/32767}return b}}catch(e){}
+  const b=await compor();
+  try{const para16=d=>{const o=new Int16Array(d.length);for(let i=0;i<d.length;i++)o[i]=Math.max(-1,Math.min(1,d[i]))*32767;return o};
+    const db=await musIDB();db.transaction('m','readwrite').objectStore('m').put({sr:b.sampleRate,l:para16(b.getChannelData(0)),r:para16(b.getChannelData(1))},MUS_CHAVE)}catch(e){}
+  return b}
+function musicaDeveTocar(){return MUS.on&&MUS.vista!=='jogar'&&!document.hidden}
+async function musicaAjusta(){
+  const btn=$('musBtn');if(btn){btn.textContent=MUS.on?'🎵':'🔇';btn.setAttribute('aria-pressed',MUS.on)}
+  if(!MUS.ctx)return;
+  const quer=musicaDeveTocar(),agora=MUS.ctx.currentTime;
+  if(quer){
+    if(!MUS.buf){if(!MUS.compondo)MUS.compondo=musicaCarrega().then(b=>{MUS.buf=b;musicaAjusta();if(MUS.ctx&&MUS.ctx.state!=='running')toast('Música pronta! Toque na tela para ouvir 🎵')}).catch(()=>{toast('Não consegui preparar a música.')});return}
+    if(!MUS.src){MUS.g=MUS.ctx.createGain();MUS.g.gain.value=0;MUS.g.connect(MUS.ctx.destination);MUS.src=MUS.ctx.createBufferSource();MUS.src.buffer=MUS.buf;MUS.src.loop=true;MUS.src.connect(MUS.g);MUS.src.start()}
+    try{await MUS.ctx.resume()}catch(e){}
+    MUS.g.gain.cancelScheduledValues(agora);MUS.g.gain.setValueAtTime(MUS.g.gain.value,agora);MUS.g.gain.linearRampToValueAtTime(.38,agora+2.5);
+  }else if(MUS.g){
+    MUS.g.gain.cancelScheduledValues(agora);MUS.g.gain.setValueAtTime(MUS.g.gain.value,agora);MUS.g.gain.linearRampToValueAtTime(0,agora+.6);
+    clearTimeout(MUS.t);MUS.t=setTimeout(()=>{if(!musicaDeveTocar()&&MUS.ctx)MUS.ctx.suspend().catch(()=>{})},700)}
+}
+function musicaToque(){if(!MUS.on)return;
+  if(!MUS.ctx){try{MUS.ctx=new AudioContext({latencyHint:'playback'})}catch(e){return}
+    try{const b=MUS.ctx.createBuffer(1,1,22050),s=MUS.ctx.createBufferSource();s.buffer=b;s.connect(MUS.ctx.destination);s.start(0)}catch(e){}
+  }
+  if(MUS.ctx.state!=='running'&&musicaDeveTocar())MUS.ctx.resume().catch(()=>{});
+  musicaAjusta()}
+for(const ev of ['pointerup','touchend','click','keydown'])document.addEventListener(ev,musicaToque,true);
+document.addEventListener('visibilitychange',musicaAjusta);
+/* tenta tocar sozinha ao abrir: já prepara a música e pede para o navegador liberar o som */
+function musicaAuto(){if(!MUS.on||MUS.ctx)return;try{MUS.ctx=new AudioContext({latencyHint:'playback'})}catch(e){return}musicaAjusta()}
+musicaAuto();
+$('musBtn').onclick=()=>{MUS.on=!MUS.on;try{localStorage.setItem('fabrica-musica',MUS.on?'1':'0')}catch(e){}
+  if(MUS.on&&!MUS.ctx)musicaToque();else musicaAjusta();toast(MUS.on?'Música ligada 🎵':'Música desligada')};
+musicaAjusta();
+
+/* ---------- idiomas: português, inglês, espanhol ---------- */
+const IDIOMAS=[['pt','PT','português do Brasil'],['en','EN','English'],['es','ES','español']];
+let LANG='pt';
+try{LANG=localStorage.getItem('fabrica-idioma')||''}catch(e){}
+if(!['pt','en','es'].includes(LANG)){const n=(navigator.language||'pt').slice(0,2).toLowerCase();LANG=n==='en'?'en':n==='es'?'es':'pt'}
+const T=[
+['A+','A+','A+'],['A−','A−','A−'],['OK','OK','OK'],['Zoom','Zoom','Zoom'],
+['Adiantar um passo','Redo one step','Rehacer un paso'],['Voltar um passo','Undo one step','Deshacer un paso'],
+['Agora não','Not now','Ahora no'],['Cancelar','Cancel','Cancelar'],['Fechar','Close','Cerrar'],['Parar','Stop','Parar'],['Enviar','Send','Enviar'],['Falar','Speak','Hablar'],
+['Arraste para posicionar. O círculo mostra o que o Android nunca corta.','Drag to position. The circle shows what Android never crops.','Arrastra para colocar. El círculo muestra lo que Android nunca recorta.'],
+['Carregando seus jogos…','Loading your games…','Cargando tus juegos…'],
+['Conte a ideia. A fábrica monta o jogo para jogar no celular.','Tell your idea. The factory builds the game to play on the phone.','Cuenta la idea. La fábrica arma el juego para jugar en el celular.'],
+['Conversar','Chat','Conversar'],['Conversar sobre o jogo','Chat about the game','Conversar sobre el juego'],['Descartar mudanças','Discard changes','Descartar cambios'],
+['Esconder ou mostrar o painel','Hide or show the panel','Ocultar o mostrar el panel'],['Escreva ou fale a ideia…','Write or say your idea…','Escribe o di tu idea…'],
+['Ex.: deixa mais fácil e põe um cachorro','E.g.: make it easier and add a dog','Ej.: hazlo más fácil y pon un perro'],
+['Fazer mudança','Make change','Hacer cambio'],['Fino','Thin','Fino'],['Grosso','Thick','Grueso'],['Jogo novo','New game','Juego nuevo'],
+['Fábrica de','Game','Fábrica de'],['🏭 Fábrica de','🏭 Game','🏭 Fábrica de'],['Jogos','Factory','Juegos'],['Fábrica de Jogos','Game Factory','Fábrica de Juegos'],
+['Jogos do site','Games on the site','Juegos del sitio'],['Letra maior','Bigger letters','Letra más grande'],['Letra menor','Smaller letters','Letra más pequeña'],
+['Ligar ou desligar a música','Turn music on or off','Encender o apagar la música'],['Mais opções','More options','Más opciones'],['Meus jogos','My games','Mis juegos'],
+['Montando o jogo…','Building the game…','Armando el juego…'],['Mudar o jogo','Change the game','Cambiar el juego'],['Mudar o painel de lado','Move the panel','Cambiar el panel de lado'],
+['Novo texto','New text','Texto nuevo'],['O círculo mostra a parte que o Android nunca corta.','The circle shows the part Android never crops.','El círculo muestra la parte que Android nunca recorta.'],
+['O que você quer mudar?','What do you want to change?','¿Qué quieres cambiar?'],
+['Para a IA funcionar, abra este app dentro do Claude e toque em Permitir quando ele perguntar.','For the AI to work, open this app inside Claude and tap Allow when asked.','Para que la IA funcione, abre esta app dentro de Claude y toca Permitir cuando te pregunte.'],
+['Pegar o bloco de fora','Pick the outer block','Tomar el bloque de afuera'],['Pergunte ou peça uma mudança…','Ask or request a change…','Pregunta o pide un cambio…'],
+['Pode levar de 1 a 3 minutos. Deixe esta tela aberta.','It may take 1 to 3 minutes. Keep this screen open.','Puede tardar de 1 a 3 minutos. Deja esta pantalla abierta.'],
+['Pode levar de 1 a 4 minutos. Deixe esta tela aberta.','It may take 1 to 4 minutes. Keep this screen open.','Puede tardar de 1 a 4 minutos. Deja esta pantalla abierta.'],
+['Salvar versão','Save version','Guardar versión'],['Sempre a versão mais nova que está publicada. Abrir faz uma cópia sua para mexer.','Always the newest published version. Opening makes your own copy to edit.','Siempre la versión más nueva publicada. Abrir crea tu propia copia para editar.'],
+['Seu ícone','Your icon','Tu ícono'],['Sombra','Shadow','Sombra'],['Ver prévia','See preview','Ver vista previa'],['Voltar este item ao normal','Reset this item','Volver este elemento a lo normal'],
+['pensando','thinking','pensando'],['Ícone do jogo','Game icon','Ícono del juego'],['← Voltar','← Back','← Volver'],['↩️ Versão anterior','↩️ Previous version','↩️ Versión anterior'],
+['↺ Item','↺ Item','↺ Elemento'],['⏸ Parar animações','⏸ Stop animations','⏸ Parar animaciones'],['▶ Soltar animações','▶ Resume animations','▶ Reanudar animaciones'],['⛶ Tela cheia','⛶ Full screen','⛶ Pantalla completa'],
+['✏️ Texto','✏️ Text','✏️ Texto'],['✔ Aplicar','✔ Apply','✔ Aplicar'],['✔ Usar este','✔ Use this','✔ Usar este'],['✖ Cancelar','✖ Cancel','✖ Cancelar'],
+['✨ Criar jogo novo','✨ Create new game','✨ Crear juego nuevo'],['✨ IA faz','✨ AI makes it','✨ La IA lo hace'],['⬆ Bloco','⬆ Block','⬆ Bloque'],
+['🎨 Ajustar visual','🎨 Adjust look','🎨 Ajustar diseño'],['🎨 Fundo','🎨 Background','🎨 Fondo'],['👍 Aprovar','👍 Approve','👍 Aprobar'],['💬 Conversar','💬 Chat','💬 Conversar'],
+['💾 Salvar agora','💾 Save now','💾 Guardar ahora'],['💾 Salvar versão','💾 Save version','💾 Guardar versión'],['📂 Abrir jogo meu','📂 Open my game','📂 Abrir mi juego'],
+['📋 Copiar código','📋 Copy code','📋 Copiar código'],['📦 Baixar para instalar','📦 Download to install','📦 Descargar para instalar'],['📷 Da galeria','📷 From gallery','📷 De la galería'],
+['🔍 IA conferir antes de salvar','🔍 AI check before saving','🔍 Revisar con IA antes de guardar'],['🔍 Ver tudo','🔍 See all','🔍 Ver todo'],['🔤 Nome','🔤 Name','🔤 Nombre'],
+['🖌️ Desenhar','🖌️ Draw','🖌️ Dibujar'],['🖌️ Pincel','🖌️ Brush','🖌️ Pincel'],['🖼️ Ícone do jogo','🖼️ Game icon','🖼️ Ícono del juego'],['🗑 Limpar','🗑 Clear','🗑 Borrar'],
+['Mais opções','More options','Más opciones'],['Abrir','Open','Abrir'],['Jogar','Play','Jugar'],['Apagar?','Delete?','¿Borrar?'],['Apagar','Delete','Borrar'],['Descartar?','Discard?','¿Descartar?'],
+['✏️ Não salvo','✏️ Not saved','✏️ Sin guardar'],['Salvar versão','Save version','Guardar versión'],['Ops, parou no meio','Oops, it stopped halfway','Ups, se detuvo a la mitad'],
+['▶️ Continuar de onde parou','▶️ Continue where it stopped','▶️ Continuar donde se detuvo'],['🔁 Começar de novo','🔁 Start over','🔁 Empezar de nuevo'],
+['💾 Salvar','💾 Save','💾 Guardar'],['Nenhum jogo ainda. Toque em','No games yet. Tap','Aún no hay juegos. Toca'],['Criar jogo novo','Create new game','Crear juego nuevo'],
+['🎮 Fazer o jogo!','🎮 Make the game!','🎮 ¡Hacer el juego!'],['✏️ Quero ajustar algo','✏️ I want to adjust something','✏️ Quiero ajustar algo'],
+['Pensando','Thinking','Pensando'],['Pensando…','Thinking…','Pensando…'],['Parado.','Stopped.','Detenido.'],['▶️ Jogar agora','▶️ Play now','▶️ Jugar ahora'],
+['📥 O Claude mandou uma versão','📥 Claude sent a version','📥 Claude envió una versión'],
+/* moldes e atalhos */
+['🃏 Cartas rápido','🃏 Quick cards','🃏 Cartas rápidas'],['🏃 Parkour 3D','🏃 Parkour 3D','🏃 Parkour 3D'],['🏎️ Corrida 3D','🏎️ Racing 3D','🏎️ Carreras 3D'],['🪓 Construção 3D','🪓 Building 3D','🪓 Construcción 3D'],
+['🏙️ Vida na cidade 3D','🏙️ City life 3D','🏙️ Vida en la ciudad 3D'],['❓ Quiz','❓ Quiz','❓ Quiz'],['👆 Reflexo','👆 Reflex','👆 Reflejos'],['🎉 Festa de minijogos','🎉 Minigame party','🎉 Fiesta de minijuegos'],
+['Deixa mais fácil','Make it easier','Hazlo más fácil'],['Deixa mais difícil','Make it harder','Hazlo más difícil'],['Mais 3 fases','3 more levels','3 niveles más'],['Mais itens na loja','More shop items','Más artículos en la tienda'],
+['Avatar completo de menina e menino','Full girl and boy avatar','Avatar completo de niña y niño'],['Câmera de 3 modos (3D)','3-mode camera (3D)','Cámara de 3 modos (3D)'],
+['Botão 💾 em todas as telas sem cobrir nada','💾 button on every screen without covering anything','Botón 💾 en todas las pantallas sin tapar nada'],['Música mais animada na partida','Livelier music during play','Música más animada en la partida'],
+['Rodada 2 com loja exclusiva','Round 2 with exclusive shop','Ronda 2 con tienda exclusiva'],['Poderes de 50 estrelas com teste grátis','50-star powers with free trial','Poderes de 50 estrellas con prueba gratis'],
+['Recorde de tempo e de quedas','Time and falls records','Récord de tiempo y caídas'],['Arrumar botões com o celular em pé e deitado','Fix buttons in portrait and landscape','Arreglar botones con el celular vertical y horizontal'],
+['Abertura mais bonita com o nome','Nicer intro with the name','Apertura más bonita con el nombre'],
+/* avisos */
+['A IA não aceitou esse pedido. Tente explicar de outro jeito.','The AI did not accept this request. Try explaining it another way.','La IA no aceptó ese pedido. Intenta explicarlo de otra forma.'],
+['A IA não está disponível aqui.','The AI is not available here.','La IA no está disponible aquí.'],
+['A IA não foi liberada aqui. Abra pelo Claude e toque em Permitir.','The AI was not allowed here. Open it in Claude and tap Allow.','La IA no fue permitida aquí. Ábrelo en Claude y toca Permitir.'],
+['A versão nova não veio completa. Tente pedir de novo.','The new version came incomplete. Try asking again.','La nueva versión llegó incompleta. Intenta pedirla de nuevo.'],
+['Ajuste aplicado! Teste e depois 💾 Salvar ou ✖ Descartar.','Adjustment applied! Test it, then 💾 Save or ✖ Discard.','¡Ajuste aplicado! Pruébalo y luego 💾 Guardar o ✖ Descartar.'],
+['Animações paradas. Toque duas vezes num texto.','Animations stopped. Double-tap a text.','Animaciones detenidas. Toca dos veces un texto.'],
+['Aqui os jogos não ficam guardados. Abra pelo Claude para guardar.','Games are not stored here. Open it in Claude to store them.','Aquí los juegos no se guardan. Ábrelo en Claude para guardarlos.'],
+['Seus jogos ficam guardados só neste aparelho.','Your games are stored only on this device.','Tus juegos se guardan solo en este dispositivo.'],
+['Arraste para posicionar a foto.','Drag to position the photo.','Arrastra para colocar la foto.'],['Baixar não funciona aqui.','Downloading does not work here.','Descargar no funciona aquí.'],
+['Código copiado!','Code copied!','¡Código copiado!'],['Deu um erro. Tente de novo.','Something went wrong. Try again.','Hubo un error. Inténtalo de nuevo.'],
+['Desenhando o cenário…','Drawing the scenery…','Dibujando el escenario…'],['Criando os personagens…','Creating the characters…','Creando los personajes…'],['Compondo a música…','Composing the music…','Componiendo la música…'],
+['Montando as fases…','Building the levels…','Armando los niveles…'],['Abrindo a loja…','Opening the shop…','Abriendo la tienda…'],['Testando os botões…','Testing the buttons…','Probando los botones…'],
+['Desenhando o ícone… (até 1 minuto)','Drawing the icon… (up to 1 minute)','Dibujando el ícono… (hasta 1 minuto)'],
+['Desenhe com o dedo. O círculo mostra o que o Android nunca corta.','Draw with your finger. The circle shows what Android never crops.','Dibuja con el dedo. El círculo muestra lo que Android nunca recorta.'],
+['Desenhe seu ícone','Draw your icon','Dibuja tu ícono'],['Ícone com sua foto','Icon with your photo','Ícono con tu foto'],
+['Entre de novo na sua conta do Claude.','Sign in to your Claude account again.','Vuelve a entrar en tu cuenta de Claude.'],['Espaço cheio. Apague um jogo.','Storage full. Delete a game.','Espacio lleno. Borra un juego.'],
+['Essa parte é desenhada: peça a mudança no ✏️.','This part is drawn: ask for the change with ✏️.','Esta parte está dibujada: pide el cambio en ✏️.'],
+['Este app não salva arquivos. Abra no navegador.','This app cannot save files. Open it in the browser.','Esta app no guarda archivos. Ábrela en el navegador.'],
+['Este jogo é grande e precisa de um recurso que não está disponível aqui.','This game is big and needs a feature that is not available here.','Este juego es grande y necesita un recurso que no está disponible aquí.'],
+['Fiz a mudança.','I made the change.','Hice el cambio.'],['Gostou? Toque em Aprovar.','Like it? Tap Approve.','¿Te gusta? Toca Aprobar.'],
+['Jogo aberto! O progresso dele aqui é separado do site.','Game opened! Its progress here is separate from the site.','¡Juego abierto! Su progreso aquí es aparte del sitio.'],
+['Jogo grande demais para a Fábrica.','Game too big for the Factory.','Juego demasiado grande para la Fábrica.'],['Jogo grande demais para guardar.','Game too big to store.','Juego demasiado grande para guardar.'],
+['Jogo pronto! 🎉','Game ready! 🎉','¡Juego listo! 🎉'],['Mudança feita! Salve ou descarte na faixa de cima.','Change made! Save or discard in the top bar.','¡Cambio hecho! Guarda o descarta en la barra de arriba.'],
+['Muitos pedidos agora. Espere um pouco e tente de novo.','Too many requests right now. Wait a bit and try again.','Demasiados pedidos ahora. Espera un poco e inténtalo de nuevo.'],
+['Música desligada','Music off','Música apagada'],['Música ligada 🎵','Music on 🎵','Música encendida 🎵'],
+['Não achei diferença entre esta versão e a última salva.','I found no difference from the last saved version.','No encontré diferencias con la última versión guardada.'],
+['Não achei um jogo nesse arquivo. Escolha o .zip ou o index.html do jogo.','I found no game in this file. Pick the game .zip or index.html.','No encontré un juego en ese archivo. Elige el .zip o el index.html del juego.'],
+['Não consegui abrir agora. Tente de novo.','Could not open it now. Try again.','No pude abrirlo ahora. Inténtalo de nuevo.'],['Não consegui abrir essa imagem.','Could not open this image.','No pude abrir esa imagen.'],
+['Não consegui abrir esse arquivo.','Could not open this file.','No pude abrir ese archivo.'],['Não consegui buscar seus jogos agora. Os novos serão guardados.','Could not load your games now. New ones will be stored.','No pude cargar tus juegos ahora. Los nuevos se guardarán.'],
+['Não consegui copiar.','Could not copy.','No pude copiar.'],['Não consegui fazer essa mudança. Tente explicar de outro jeito.','Could not make this change. Try explaining it another way.','No pude hacer ese cambio. Intenta explicarlo de otra forma.'],
+['Não consegui guardar agora.','Could not store it now.','No pude guardarlo ahora.'],['Não consegui guardar neste aparelho.','Could not store it on this device.','No pude guardarlo en este dispositivo.'],
+['Não consegui montar o pacote.','Could not build the package.','No pude armar el paquete.'],['Não entendi direito. Pode contar de novo?','I did not quite understand. Can you tell me again?','No entendí bien. ¿Me lo cuentas de nuevo?'],
+['O jogo não veio completo.','The game came incomplete.','El juego llegó incompleto.'],['O ícone não veio certo. Tente de novo.','The icon did not come out right. Try again.','El ícono no salió bien. Inténtalo de nuevo.'],
+['Oi! Me conta a ideia do jogo. Pode escrever, falar no 🎤 ou tocar num molde pronto:','Hi! Tell me your game idea. You can write, speak with 🎤 or tap a ready template:','¡Hola! Cuéntame la idea del juego. Puedes escribir, hablar con 🎤 o tocar un molde listo:'],
+['Oi! Pode perguntar sobre jogos: ideias, problemas, instalação… Para mexer num jogo, abra o jogo e toque em 💬.','Hi! Ask about games: ideas, problems, installing… To change a game, open it and tap 💬.','¡Hola! Pregunta sobre juegos: ideas, problemas, instalación… Para cambiar un juego, ábrelo y toca 💬.'],
+['Conversar','Chat','Conversar'],['Para instalar: menu ⋮ do Chrome > Instalar app','To install: Chrome menu ⋮ > Install app','Para instalar: menú ⋮ de Chrome > Instalar app'],
+['Para mudar o texto, toque duas vezes direto nas letras.','To change the text, double-tap right on the letters.','Para cambiar el texto, toca dos veces justo sobre las letras.'],
+['Preparando o pacote…','Preparing the package…','Preparando el paquete…'],['Pacote baixado! 📦','Package downloaded! 📦','¡Paquete descargado! 📦'],['Download cancelado.','Download cancelled.','Descarga cancelada.'],
+['Pronto! Fiz a mudança. Abra o jogo para testar e depois toque em 💾 Salvar versão ou ✖ Descartar.','Done! I made the change. Open the game to test, then tap 💾 Save version or ✖ Discard.','¡Listo! Hice el cambio. Abre el juego para probar y luego toca 💾 Guardar versión o ✖ Descartar.'],
+['Tela cheia não é permitida aqui.','Full screen is not allowed here.','La pantalla completa no está permitida aquí.'],['Toque DUAS vezes seguidas para escolher.','Tap TWICE in a row to choose.','Toca DOS veces seguidas para elegir.'],
+['Toque duas vezes num texto para escolher. Deslize com um dedo para mover a tela.','Double-tap a text to choose it. Swipe with one finger to move the screen.','Toca dos veces un texto para elegirlo. Desliza con un dedo para mover la pantalla.'],
+['Toque em 🖌️ Pincel para desenhar.','Tap 🖌️ Brush to draw.','Toca 🖌️ Pincel para dibujar.'],['Tudo do seu padrão está no jogo ✅','Everything from your standard is in the game ✅','Todo tu estándar está en el juego ✅'],
+['Ícone aprovado ✅','Icon approved ✅','Ícono aprobado ✅'],['Ícone aprovado!','Icon approved!','¡Ícono aprobado!'],['Ícone pronto! Se gostou, toque em Aprovar.','Icon ready! If you like it, tap Approve.','¡Ícono listo! Si te gusta, toca Aprobar.'],
+['Ícone simples. A IA pode fazer um, ou use uma foto da galeria ou desenhe.','Simple icon. The AI can make one, or use a gallery photo or draw.','Ícono simple. La IA puede hacer uno, o usa una foto de la galería o dibuja.'],
+['⚠️ Atenção antes de salvar:','⚠️ Attention before saving:','⚠️ Atención antes de guardar:'],['✅ Parece tudo certo.','✅ Everything looks right.','✅ Todo parece correcto.'],['🔍 Conferindo…','🔍 Checking…','🔍 Revisando…'],
+['Nada mudou ainda.','Nothing changed yet.','Nada cambió todavía.'],['Mandando…','Sending…','Enviando…'],['Escreva o que quer mudar.','Write what you want to change.','Escribe lo que quieres cambiar.'],
+['Escreva o que quer mudar no resumo.','Write what you want to change in the summary.','Escribe lo que quieres cambiar en el resumen.'],['Abrindo o .zip…','Opening the .zip…','Abriendo el .zip…'],
+['Arquivo grande demais.','File too big.','Archivo demasiado grande.'],['Modo ajuste: toque num texto do jogo','Adjust mode: tap a text in the game','Modo ajuste: toca un texto del juego'],
+['Voltei um passo.','Went back one step.','Volví un paso.'],['Ícone do jogo','Game icon','Ícono del juego'],['Lendo só as partes certas do jogo. Pode levar de 1 a 3 minutos.','Reading only the right parts of the game. It may take 1 to 3 minutes.','Leyendo solo las partes correctas del juego. Puede tardar de 1 a 3 minutos.'],
+['Procurando no código…','Searching the code…','Buscando en el código…'],['Lendo o código…','Reading the code…','Leyendo el código…'],['Carregando a versão do Claude…','Loading Claude’s version…','Cargando la versión de Claude…'],
+['Não consegui carregar agora.','Could not load it now.','No pude cargarlo ahora.'],['Voltei para a versão anterior.','Back to the previous version.','Volví a la versión anterior.'],['Cópia nova','New copy','Copia nueva'],['Idioma','Language','Idioma'],['Esta versão instalada ainda não tem IA. Para criar e mudar com IA, use a Fábrica dentro do Claude.','This installed version has no AI yet. To create and change with AI, use the Factory inside Claude.','Esta versión instalada aún no tiene IA. Para crear y cambiar con IA, usa la Fábrica dentro de Claude.'],['Esta versão instalada ainda não tem IA. Aqui você usa o 🎨 Ajustar visual, o ícone, a prateleira e o 📦. Para criar e mudar com IA, use a Fábrica dentro do Claude.','This installed version has no AI yet. Here you can use 🎨 Adjust look, the icon, the shelf and 📦. To create and change with AI, use the Factory inside Claude.','Esta versión instalada aún no tiene IA. Aquí usas 🎨 Ajustar diseño, el ícono, el estante y 📦. Para crear y cambiar con IA, usa la Fábrica dentro de Claude.'],['📲 Instalar como app','📲 Install as app','📲 Instalar como app'],['Modo de abertura: app instalado','Opening mode: installed app','Modo de apertura: app instalada'],['Modo de abertura: navegador','Opening mode: browser','Modo de apertura: navegador'],['Preparando a música… 🎵','Preparing the music… 🎵','Preparando la música… 🎵'],['Música pronta! Toque na tela para ouvir 🎵','Music ready! Tap the screen to hear it 🎵','¡Música lista! Toca la pantalla para escucharla 🎵'],['Não consegui preparar a música.','Could not prepare the music.','No pude preparar la música.']
+];
+const DIC={};for(const [p,e,s] of T)DIC[p]={en:e,es:s};
+const LIT=T.filter(r=>r[0].length>=14).sort((a,b)=>b[0].length-a[0].length);
+const PAD=[
+[/Versão (\d+) do site/g,'Site version $1','Versión $1 del sitio'],[/\bVersão (\d+)/g,'Version $1','Versión $1'],
+[/Vai virar a versão (\d+)\. Quer que a IA confira as mudanças antes\?/g,'It will become version $1. Want the AI to check the changes first?','Será la versión $1. ¿Quieres que la IA revise los cambios antes?'],
+[/Salvo como versão (\d+)!/g,'Saved as version $1!','¡Guardado como versión $1!'],[/Voltei para a versão (\d+) salva\./g,'Back to saved version $1.','Volví a la versión $1 guardada.'],
+[/Voltei para a versão (\d+) da prateleira\./g,'Back to shelf version $1.','Volví a la versión $1 del estante.'],[/Abrindo a sua cópia da versão (\d+)\./g,'Opening your copy of version $1.','Abriendo tu copia de la versión $1.'],
+[/Cópia nova da versão (\d+)\. A cópia antiga continua na lista\./g,'New copy of version $1. The old copy stays in the list.','Copia nueva de la versión $1. La copia antigua sigue en la lista.'],
+[/Cópia da versão (\d+) do site aberta!/g,'Copy of site version $1 opened!','¡Copia de la versión $1 del sitio abierta!'],[/Já tenho (\d+) KB prontos\./g,'I already have $1 KB ready.','Ya tengo $1 KB listos.'],
+[/\(código: /g,'(code: ','(código: '],[/^Mudando (.+)…$/g,'Changing $1…','Cambiando $1…'],[/^Montando (.+)…$/g,'Building $1…','Armando $1…'],
+[/^Escolhido: /g,'Selected: ','Elegido: '],[/ · arraste para mover/g,' · drag to move',' · arrastra para mover'],[/\(bloco sem texto\)/g,'(block without text)','(bloque sin texto)'],
+[/Trocando (\d+) parte\(s\) do jogo…/g,'Changing $1 part(s) of the game…','Cambiando $1 parte(s) del juego…'],[/^Faltam: /g,'Missing: ','Faltan: '],
+[/O que você quer saber ou mudar no (.+)\?/g,'What do you want to know or change in $1?','¿Qué quieres saber o cambiar en $1?'],[/^Sobre (.+)$/g,'About $1','Sobre $1'],
+[/Faltam (\d+) itens do padrão/g,'$1 standard items missing','Faltan $1 elementos del estándar'],[/Padrão completo/g,'Standard complete','Estándar completo'],
+[/\(site v(\d+)\)/g,'(site v$1)','(sitio v$1)'],[/Atenção: faltaram arquivos do jogo/g,'Warning: some game files were missing','Atención: faltaron archivos del juego'],[/\. Pode não funcionar tudo\./g,'. Not everything may work.','. Puede que no todo funcione.'],
+[/Não consegui conferir agora\. /g,'Could not check now. ','No pude revisar ahora. '],[/Trocando /g,'Changing ','Cambiando ']
+];
+function tr(s){if(LANG==='pt'||!s)return s;const k=s.trim();if(!k)return s;
+  const d=DIC[k];if(d)return s.replace(k,d[LANG]);
+  let r=s;for(const [p,e,es] of LIT)if(r.includes(p))r=r.split(p).join(LANG==='en'?e:es);
+  for(const [re,e,es] of PAD){re.lastIndex=0;r=r.replace(re,LANG==='en'?e:es)}
+  return r}
+const ORIG=new WeakMap();
+function trNo(n){if(n.parentElement&&n.parentElement.closest('script,style,textarea'))return;const atual=n.nodeValue;
+  let o=ORIG.get(n);if(o===undefined||(o.t!==atual)){o={pt:atual,t:atual};ORIG.set(n,o)}
+  const novo=LANG==='pt'?o.pt:tr(o.pt);if(novo!==atual){o.t=novo;n.nodeValue=novo}else o.t=atual}
+const ATRS=['placeholder','aria-label','title'];
+function trEl(el){for(const a of ATRS){if(!el.hasAttribute||!el.hasAttribute(a))continue;const k='data-pt-'+a;
+  if(!el.hasAttribute(k)||(el.getAttribute(a)!==el.getAttribute('data-tr-'+a)))el.setAttribute(k,el.getAttribute(a));
+  const v=LANG==='pt'?el.getAttribute(k):tr(el.getAttribute(k));el.setAttribute('data-tr-'+a,v);if(el.getAttribute(a)!==v)el.setAttribute(a,v)}}
+function trTudo(raiz){const w=document.createTreeWalker(raiz,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())trNo(n);
+  if(raiz.querySelectorAll)for(const el of raiz.querySelectorAll('[placeholder],[aria-label],[title]'))trEl(el)}
+let trOcup=false;
+new MutationObserver(ms=>{if(trOcup)return;trOcup=true;try{for(const m of ms){
+  if(m.type==='characterData')trNo(m.target);
+  else if(m.type==='attributes')trEl(m.target);
+  else for(const n of m.addedNodes){if(n.nodeType===3)trNo(n);else if(n.nodeType===1){trEl(n);trTudo(n)}}}}finally{trOcup=false}})
+  .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATRS});
+function mudaIdioma(l){LANG=l;try{localStorage.setItem('fabrica-idioma',l)}catch(e){}document.documentElement.lang=l==='pt'?'pt-BR':l;
+  $('langBtn').textContent='🌐 '+IDIOMAS.find(x=>x[0]===l)[1];trOcup=true;try{trTudo(document.body)}finally{trOcup=false}}
+$('langBtn').onclick=()=>{const i=IDIOMAS.findIndex(x=>x[0]===LANG);mudaIdioma(IDIOMAS[(i+1)%3][0])};
+const idiomaIA=()=>IDIOMAS.find(x=>x[0]===LANG)[2];
+function comIdioma(input){if(LANG==='pt')return input;const nota=`\n\nIDIOMA / LANGUAGE: write every answer and every text shown to the player in ${idiomaIA()} (not Portuguese). Keep code identifiers as they are.`;
+  if(typeof input==='string')return input+nota;if(Array.isArray(input)&&input.length){const c=input.slice();const u=c[c.length-1];c[c.length-1]={...u,content:u.content+nota};return c}return input}
+mudaIdioma(LANG);
+
+/* ---------- app instalado (só na versão do site) ---------- */
+if(FORA){
+  $('appBox').hidden=false;
+  const instalado=()=>(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches)&&!document.fullscreenElement;
+  const mostraModo=()=>{$('modoTxt').textContent='Modo de abertura: '+(instalado()?'app instalado':'navegador')};mostraModo();
+  $('verTxt').textContent='Versão '+(window.N7VER||1);
+  let evInst=null;
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();evInst=e;$('instalar').hidden=false});
+  $('instalar').onclick=async()=>{if(!evInst){toast('Para instalar: menu ⋮ do Chrome > Instalar app');return}evInst.prompt();try{await evInst.userChoice}catch(e){}evInst=null;$('instalar').hidden=true};
+  window.addEventListener('appinstalled',()=>{$('instalar').hidden=true;mostraModo()});
+  try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+
+/* ---------- início ---------- */
+(async()=>{
+  try{const raw=await claude.use('sample');if(raw){sample=(i,o)=>raw(comIdioma(i),o);sample.json=(i,o)=>raw.json(comIdioma(i),o);sample.limits=()=>raw.limits()}}catch(e){sample=null}
+  if(!sample){$('semIA').hidden=false;if(FORA)$('semIA').textContent='Esta versão instalada ainda não tem IA. Aqui você usa o 🎨 Ajustar visual, o ícone, a prateleira e o 📦. Para criar e mudar com IA, use a Fábrica dentro do Claude.'}
+  carregar();ligaMic();carregaEstante();
+})();
+}
+</script>
+</body>
+</html>

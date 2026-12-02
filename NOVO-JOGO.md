@@ -87,6 +87,8 @@ Fontes: [taxa](https://support.google.com/googleplay/android-developer/answer/61
 
 - Prêmio de 24 h do campeonato do Racha Nitro liberava de novo mudando a hora do celular (02/12/2026, v22): agora a hora vem do servidor do Firebase (`{'.sv':'timestamp'}`) em `rachanitro/salas/premio-<pid>/`, dentro da regra que já existia (sem regra nova). Dentro do Claude continua pelo relógio do celular.
 
+- Fábrica de Jogos instalável (02/12/2026, pasta /fabrica/, sw fabrica-v1): é a ferramenta de criar e ajustar jogos, a mesma que existe como artefato dentro do Claude. Fora do Claude ela ainda não tem IA (criar, mudar pelo ✏️, conversar e conferir avisam isso); funcionam o 🎨 Ajustar visual, o ícone, a prateleira (lê os jogos direto do site, versão pelo N7VER) e o 📦. Os jogos dela ficam no IndexedDB `fabrica-jogos`, nunca no localStorage (o espaço do localStorage é dividido com os saves das crianças). Os jogos abertos nela rodam num iframe sandbox (origem separada): não leem nem apagam o save de verdade de nenhum jogo. Para ter IA aqui, falta a API paga do Claude com um servidor no meio para esconder a chave.
+
 ## Resumo da conversa sobre a skill de jogos (01/12/2026)
 
 - A skill `nane7jogos-jogos` existe. Versão nova proposta: mais curta (sem tabela de prefixos nem pendências, manda ler `CLAUDE.md`, este arquivo e `_modelo-jogo/`), descrição com as palavras da Marilane, roteiro fixo de entrega e parte de segurança das crianças.
