@@ -408,7 +408,7 @@ input[type=range]{width:min(260px,100%);accent-color:var(--amb);height:44px}
       <div class="rowc"><div><b>Brilho da imagem</b><small>Se ficar claro ou escuro demais, ajuste aqui</small></div><input type="range" id="cBri" min="0.5" max="1.5" step="0.05" aria-label="Brilho"></div>
       <div class="rowc"><div><b>Gráficos</b><small>Alto liga sombras e resolução máxima. Use Baixo se travar.</small></div><div class="opts" data-k="gfx"><button data-v="alto">Alto</button><button data-v="medio">Médio</button><button data-v="baixo">Baixo</button></div></div>
       <div class="rowc"><div><b>Câmbio</b><small>Manual: soltar e acelerar de novo sobe a marcha; o − embaixo do acelerador desce (teclas E e Q)</small></div><div class="opts" data-k="gearbox"><button data-v="manual">Manual</button><button data-v="auto">Automático</button></div></div>
-      <div class="rowc"><div><b>Som do motor</b><small>Do carro: muscle e picape roncam V8; os outros são 6 em linha turbo (estilo 2JZ)</small></div><div class="opts" data-k="engine"><button data-v="auto">Do carro</button><button data-v="v8">V8</button><button data-v="i6">6 turbo</button></div></div>
+      <div class="rowc"><div><b>Som do motor</b><small>V8 em todos os carros, ou troque por 6 turbo (estilo 2JZ) ou Fórmula 1</small></div><div class="opts" data-k="engine"><button data-v="v8">V8</button><button data-v="i6">6 turbo</button><button data-v="f1">Fórmula 1</button></div></div>
       <div class="rowc"><div><b>Câmera</b><small>Na corrida, troque pelo botão da câmera (ou tecla C)</small></div><div class="opts" data-k="cam"><button data-v="perto">3ª perto</button><button data-v="longe">3ª longe</button><button data-v="primeira">1ª pessoa</button><button data-v="cima">De cima</button></div></div>
       <div class="rowc"><div><b>Botões na tela</b><small>Setas grandes para celular</small></div><div class="opts" data-k="btns"><button data-v="auto">Auto</button><button data-v="sim">Sempre</button><button data-v="nao">Nunca</button></div></div>
       <div class="rowc"><div><b>Modo de abertura</b><small id="cMode">Verificando…</small></div><button class="btn ghost" id="cInst" hidden>Instalar como app</button></div>
@@ -459,9 +459,9 @@ const PAINTS=['#e6e8ea','#c91c1c','#1f6bff','#ffb02e','#16a864','#ff4fa3','#0f13
 const avatar=p=>`<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="${p.h}" fill-opacity=".16"/><ellipse cx="50" cy="86" rx="30" ry="10" fill="#0004"/><circle cx="50" cy="52" r="33" fill="${p.h}"/><path d="M17 56h66v4a33 26 0 0 1-66 0z" fill="#0003"/><path d="M24 42q26-16 52 0v15q-26 8-52 0z" fill="${p.v}"/><path d="M30 44q20-10 40 0" stroke="#fff" stroke-opacity=".55" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M50 19v16" stroke="#fff" stroke-opacity=".45" stroke-width="6" stroke-linecap="round"/></svg>`;
 
 /* ---------- salvamento ---------- */
-const DEF={coins:0,best:0,cars:['brisa'],car:'brisa',pilots:['leo'],pilot:'leo',paint:{},music:.55,volMenu:.55,volGame:.6,sfx:.8,gfx:'alto',cam:'perto',btns:'auto',engine:'auto',gearbox:'manual',name:'',bright:.95};
+const DEF={coins:0,best:0,cars:['brisa'],car:'brisa',pilots:['leo'],pilot:'leo',paint:{},music:.55,volMenu:.55,volGame:.6,sfx:.8,gfx:'alto',cam:'perto',btns:'auto',engine:'v8',gearbox:'manual',name:'',bright:.95};
 const SAVE_KEY='rachanitro-save';let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(SAVE_KEY)||localStorage.getItem('rachaNitro')||'{}'))}catch(e){S=Object.assign({},DEF)}
-if(!S.paint||typeof S.paint!=='object')S.paint={};if(!S.fit||typeof S.fit!=='object')S.fit={};if(!Array.isArray(S.ownParts))S.ownParts=[];if(typeof S.pid!=='string'||!/^[a-z0-9]{10}$/.test(S.pid))S.pid=[...Array(10)].map(()=>'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*32)]).join('');if(typeof S.bright!=='number')S.bright=.95;if(typeof S.volMenu!=='number')S.volMenu=typeof S.music==='number'?S.music:.55;if(typeof S.volGame!=='number')S.volGame=typeof S.music==='number'?S.music:.6;
+if(!S.paint||typeof S.paint!=='object')S.paint={};if(!S.fit||typeof S.fit!=='object')S.fit={};if(!Array.isArray(S.ownParts))S.ownParts=[];if(!['v8','i6','f1'].includes(S.engine))S.engine='v8';if(typeof S.pid!=='string'||!/^[a-z0-9]{10}$/.test(S.pid))S.pid=[...Array(10)].map(()=>'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*32)]).join('');if(typeof S.bright!=='number')S.bright=.95;if(typeof S.volMenu!=='number')S.volMenu=typeof S.music==='number'?S.music:.55;if(typeof S.volGame!=='number')S.volGame=typeof S.music==='number'?S.music:.6;
 const save=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}try{window.__rnBk&&window.__rnBk()}catch(e){}};
 const car=()=>CARS.find(c=>c.id===S.car)||CARS[0];
 const pil=()=>PILOTS.find(p=>p.id===S.pilot)||PILOTS[0];
@@ -492,36 +492,60 @@ function aInit(){
  A.eng=buildEngine(C);
  setVol();A.track=null;A.want=null;A.cur=null;
 }
-/* ---------- motor: V8 (ronco grosso e irregular) ou 6 em linha turbo (estilo 2JZ: liso, agudo, turbo e válvula de alívio) ---------- */
-const ENG={v8:{cyl:8,idle:800,red:6600,drive:3.2},i6:{cyl:6,idle:950,red:7800,drive:2}};
-const engType=()=>S.engine==='v8'?'v8':S.engine==='i6'?'i6':(car().type==='muscle'||car().type==='pickup'?'v8':'i6');
-function shCurve(k){const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(k*x)/Math.tanh(k)}return c}
+/* Ronco de motor por pulsos de escape (sem WebAudio): gera um laço sem emenda
+   para um giro fixo. Usado no jogo e no teste em Node. */
+(function(root){
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return((s>>>0)/4294967296)}}
+function biquad(type,f,q,sr){const w=2*Math.PI*f/sr,c=Math.cos(w),s=Math.sin(w),a=s/(2*q);let b0,b1,b2,a0,a1,a2;
+ if(type==='bp'){b0=a;b1=0;b2=-a}else if(type==='lp'){b0=(1-c)/2;b1=1-c;b2=(1-c)/2}else{b0=(1+c)/2;b1=-(1+c);b2=(1+c)/2}
+ a0=1+a;a1=-2*c;a2=1-a;return{b0:b0/a0,b1:b1/a0,b2:b2/a0,a1:a1/a0,a2:a2/a0,x1:0,x2:0,y1:0,y2:0}}
+function run(f,x){const y=f.b0*x+f.b1*f.x1+f.b2*f.x2-f.a1*f.y1-f.a2*f.y2;f.x2=f.x1;f.x1=x;f.y2=f.y1;f.y1=y;return y}
+const PROFS={
+ v8:{cyl:8,amp:[1,.62,.9,.5,1,.7,.84,.55],jit:[0,.07,-.03,.09,0,.06,-.04,.08],thump:70,tauT:.018,tauN:.006,noise:.55,res:[[150,2.2,1],[330,3,.55],[700,2.5,.18]],lp:1500,drive:1.8,seed:8},
+ f1:{cyl:10,amp:[1,.97,.99,.96,1,.98,.97,.99,.96,1],jit:[0,.01,-.008,.012,0,-.01,.008,-.006,.01,0],thump:330,tauT:.0042,tauN:.0018,noise:.35,res:[[900,3,.9],[1900,3.5,.6],[3600,3,.35]],lp:7500,drive:1.4,seed:10},
+ i6:{cyl:6,amp:[1,.93,.97,.95,.99,.92],jit:[0,.015,-.01,.012,0,-.012],thump:115,tauT:.010,tauN:.004,noise:.8,res:[[260,2.5,.8],[620,3,.6],[1400,3,.3]],lp:3200,drive:1.5,seed:6}};
+/* laço com número inteiro de ciclos (2 voltas do virabrequim) para emendar sem estalo */
+function engLoop(type,rpm,sr,minDur){const P=PROFS[type],cyc=120/rpm,nc=Math.max(1,Math.round((minDur||.6)/cyc)),n=Math.round(nc*cyc*sr),out=new Float32Array(n),R=rng(P.seed*997+rpm|0);
+ const pulse=new Float32Array(Math.round(sr*.08));for(let i=0;i<pulse.length;i++){const t=i/sr;pulse[i]=Math.exp(-t/P.tauT)*Math.sin(2*Math.PI*P.thump*t)*(1-Math.exp(-t/.0015))}
+ const spacing=cyc/P.cyl;
+ const ue=Math.max(.25,Math.min(1,1.3-rpm/5500));/* irregularidade forte em giro baixo, some em giro alto */
+ for(let c=0;c<nc;c++)for(let k=0;k<P.cyl;k++){const t0=(c*P.cyl+k+P.jit[k]*.5*ue)*spacing,a=(1-(1-P.amp[k])*ue)*(.92+R()*.16),i0=Math.round(t0*sr);
+  for(let i=0;i<pulse.length;i++){const j=(i0+i)%n;out[j]+=a*pulse[i]}
+  const nl=Math.round(sr*P.tauN*5);for(let i=0;i<nl;i++){const j=(i0+i)%n;out[j]+=a*P.noise*(R()*2-1)*Math.exp(-(i/sr)/P.tauN)}}
+ /* escapamento: ressonâncias + passa-baixa; roda duas vezes para o filtro "esquentar" e o laço fechar liso */
+ const fs=P.res.map(([f,q,g])=>({f:biquad('bp',f,q,sr),g})),lp=biquad('lp',P.lp,.7,sr),lp2=biquad('lp',P.lp*1.4,.7,sr),hp=biquad('hp',35,.7,sr),y=new Float32Array(n);
+ for(let pass=0;pass<2;pass++)for(let i=0;i<n;i++){const x=out[i];let v=x*.25;for(const r of fs)v+=run(r.f,x)*r.g;v=run(hp,run(lp2,run(lp,v)));if(pass)y[i]=v}
+ let m=0;for(let i=0;i<n;i++)m=Math.max(m,Math.abs(y[i]));const k=P.drive/(m||1);for(let i=0;i<n;i++)y[i]=Math.tanh(y[i]*k)/Math.tanh(P.drive)*.9;
+ return y}
+const RPMS={f1:[4000,7000,10000,13000,15500,18000],v8:[900,1800,3000,4300,5600,6800],i6:[1000,2000,3300,4700,6200,7800]};
+root.EngineSynth={engLoop,RPMS,PROFS};
+})(typeof window!=='undefined'?window:globalThis);
+
+/* ---------- motor: laços gravados por pulsos de escape (V8 padrão; 6 turbo e Fórmula 1 em Config), trocados conforme o giro ---------- */
+const ENG={v8:{idle:850,red:6600},i6:{idle:950,red:7800},f1:{idle:4200,red:18000}};
+const engType=()=>S.engine==='i6'?'i6':S.engine==='f1'?'f1':'v8';
 function buildEngine(C){const E={};E.out=C.createGain();E.out.gain.value=0;E.out.connect(A.fx);
- E.lp=C.createBiquadFilter();E.lp.type='lowpass';E.lp.Q.value=1.4;E.lp.connect(E.out);
- E.sh=C.createWaveShaper();E.sh.curve=shCurve(3);E.sh.connect(E.lp);E.am=C.createGain();E.am.gain.value=.7;E.am.connect(E.sh);
- E.mix=C.createGain();E.mix.gain.value=.45;E.mix.connect(E.am);
- const osc=(type,g)=>{const o=C.createOscillator(),gg=C.createGain();o.type=type;gg.gain.value=g;o.connect(gg);gg.connect(E.mix);o.start();return{o,g:gg}};
- E.f1=osc('sawtooth',.6);E.f2=osc('square',.3);E.sub=osc('sine',.6);
- E.lfo=C.createOscillator();E.lfoG=C.createGain();E.lfoG.gain.value=0;E.lfo.connect(E.lfoG);E.lfoG.connect(E.am.gain);E.lfo.start();
+ E.lp=C.createBiquadFilter();E.lp.type='lowpass';E.lp.Q.value=.7;E.lp.frequency.value=2000;E.lp.connect(E.out);
  E.tb=C.createOscillator();E.tb.type='sine';E.tbG=C.createGain();E.tbG.gain.value=0;E.tb.connect(E.tbG);E.tbG.connect(A.fx);E.tb.start();
  const ns=C.createBufferSource();ns.buffer=A.noise;ns.loop=true;const nf=C.createBiquadFilter();nf.type='highpass';nf.frequency.value=2500;E.nzG=C.createGain();E.nzG.gain.value=0;ns.connect(nf);nf.connect(E.nzG);E.nzG.connect(A.fx);ns.start();
- E.gear=1;E.boost=0;E.gas=false;E.ty='';return E}
-function engPop(t,n){for(let i=0;i<n;i++)nz(t+Math.random()*.35,'bandpass',600+Math.random()*900,1.5,.18+Math.random()*.15,.05,A.fx)}
+ E.src=[];E.ty='';E.boost=0;E.gas=false;return E}
+function engLoad(E,ty){const C=A.ctx,sr=Math.min(32000,C.sampleRate);E.src.forEach(o=>{try{o.s.stop()}catch(e){}o.g.disconnect()});E.src=[];E.ty=ty;E.R=EngineSynth.RPMS[ty];
+ E.R.forEach(r=>{const d=EngineSynth.engLoop(ty,r,sr,.6),b=C.createBuffer(1,d.length,sr);b.getChannelData(0).set(d);const s=C.createBufferSource(),g=C.createGain();s.buffer=b;s.loop=true;g.gain.value=0;s.connect(g);g.connect(E.lp);s.start();E.src.push({s,g,r})})}
+function engPop(t,n){for(let i=0;i<n;i++)nz(t+Math.random()*.35,'bandpass',500+Math.random()*700,1.5,.16+Math.random()*.14,.05,A.fx)}
 function engBlowOff(t){const C=A.ctx,s=C.createBufferSource(),f=C.createBiquadFilter(),g=C.createGain();s.buffer=A.noise;f.type='bandpass';f.Q.value=2;f.frequency.setValueAtTime(3200,t);f.frequency.exponentialRampToValueAtTime(900,t+.35);
- g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.4);s.connect(f);f.connect(g);g.connect(A.fx);s.start(t,Math.random()*.5);s.stop(t+.45)}
-function shiftSound(up){if(!A.ctx)return;const t=A.ctx.currentTime;if(engType()==='v8'){tone(t,'sine',up?55:70,.25,.12,A.fx);engPop(t+.05,up?3:5)}else{if(up)engBlowOff(t);else engPop(t,2)}}
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.14,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.4);s.connect(f);f.connect(g);g.connect(A.fx);s.start(t,Math.random()*.5);s.stop(t+.45)}
+function shiftSound(up){if(!A.ctx)return;const t=A.ctx.currentTime,ty=engType();if(ty==='v8'){engPop(t+.03,up?3:5)}else if(ty==='i6'){if(up)engBlowOff(t);else engPop(t,2)}else engPop(t,up?2:3)}
 function engineTick(on){const E=A.eng;if(!E)return;const C=A.ctx,t=C.currentTime,ty=engType(),K=ENG[ty];
+ if(E.ty!==ty){if(!on&&E.ty)return;engLoad(E,ty)}
  let rf=on?clamp(rpmF,0,1):0;if(on&&lim)rf=.95+Math.random()*.05;
- const rpm=K.idle+rf*(K.red-K.idle),f=rpm/60*K.cyl/2;
- if(on&&E.gas&&!gas&&rf>.6){if(ty==='v8')engPop(t,5);else engBlowOff(t)}
- E.gas=gas;if(E.ty!==ty){E.ty=ty;E.sh.curve=shCurve(K.drive)}
- const st=(prm,val,tc)=>prm.setTargetAtTime(val,t,tc||.06);
- if(ty==='v8'){st(E.f1.o.frequency,f);st(E.f2.o.frequency,f/2);st(E.sub.o.frequency,f/2);st(E.f2.g.gain,.35);st(E.sub.g.gain,.75);st(E.lfo.frequency,Math.max(4,rpm/120));st(E.lfoG.gain,.35);st(E.lp.frequency,240+rpm*.12);st(E.tbG.gain,0)}
- else{E.boost=clamp(E.boost+((gas||rf>.6)&&on?.22:-.25),0,1);
-  st(E.f1.o.frequency,f);st(E.f2.o.frequency,f*2);st(E.sub.o.frequency,f);st(E.f2.g.gain,.12);st(E.sub.g.gain,.35);st(E.lfo.frequency,rpm/60);st(E.lfoG.gain,.04);st(E.lp.frequency,650+rpm*.32);
-  st(E.tb.frequency,2200+E.boost*2600);st(E.tbG.gain,on?E.boost*.018:0,.15)}
- st(E.nzG.gain,on&&nitroOn?.09:0,.08);
- st(E.out.gain,on?(gas||nitroOn?.13:.09):0,.12)}
+ const rpm=K.idle+rf*(K.red-K.idle),R=E.R;let k=0;while(k<R.length-2&&rpm>R[k+1])k++;const fr=clamp((rpm-R[k])/(R[k+1]-R[k]),0,1);
+ const st=(prm,val,tc)=>prm.setTargetAtTime(val,t,tc||.05);
+ E.src.forEach((o,j)=>{st(o.s.playbackRate,rpm/o.r);st(o.g.gain,j===k?Math.cos(fr*Math.PI/2):j===k+1?Math.sin(fr*Math.PI/2):0)});
+ const load=on&&(gas||nitroOn)?1:.25;st(E.lp.frequency,(ty==='f1'?2500:900)+load*(ty==='f1'?9000:5000),.08);
+ if(on&&E.gas&&!gas&&rf>.6){if(ty==='i6')engBlowOff(t);else engPop(t,ty==='v8'?6:3)}E.gas=gas;
+ if(ty==='i6'){E.boost=clamp(E.boost+((gas||rf>.6)&&on?.22:-.25),0,1);st(E.tb.frequency,2200+E.boost*2600);st(E.tbG.gain,on?E.boost*.012:0,.15)}else st(E.tbG.gain,0);
+ st(E.nzG.gain,on&&nitroOn?.08:0,.08);
+ st(E.out.gain,on?(.55+.45*load)*.32:0,.1)}
 function setVol(){updMusBtn();if(!A.ctx)return;A.mus.gain.value=S.musOff?0:.75;A.fx.gain.value=S.sfx;if(A.cur)A.cur.g.gain.setTargetAtTime(tVol(A.cur.n),A.ctx.currentTime,.05)}
 function env(g,t,a,pk,dec){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec)}
 function tone(t,type,f,v,dec,dest){const C=A.ctx,o=C.createOscillator(),g=C.createGain();o.type=type;o.frequency.setValueAtTime(f,t);env(g,t,.003,v,dec);o.connect(g);g.connect(dest||A.mus);o.start(t);o.stop(t+dec+.06)}
@@ -1248,7 +1272,7 @@ if('serviceWorker' in navigator){addEventListener('load',()=>{
 <p><b>Para sair:</b> aperte o botão de início do celular ⚪ ou deslize de baixo para cima.</p>
 <button id="n7volta">▶ Voltar ao jogo</button></div></div>
 <script>window.__n7anch=[".hl"];</script>
-<script>window.N7VER=25;</script>
+<script>window.N7VER=26;</script>
 <script>(function(){var b=document.getElementById('n7sair'),o=document.getElementById('n7ov');/* número da versão nos Ajustes (igual ao do sw.js) */function n7v(){var L=document.querySelectorAll('.n7ver');for(var i=0;i<L.length;i++)if(L[i].textContent.indexOf('Versão')<0)L[i].textContent='Versão '+(window.N7VER||'?')}n7v();setInterval(n7v,700);/* fica no canto de cima à esquerda; se o jogo tiver algo ali, fica logo abaixo, alinhado, sem mexer nos outros botões */var A=window.__n7anch||[];function vis(e){return e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'}function place(){for(var i=0;i<A.length;i++){var e=document.querySelector(A[i]);if(vis(e)){var r=e.getBoundingClientRect();b.style.left=Math.max(4,r.left)+'px';b.style.top=(r.bottom+6)+'px';return}}b.style.left='';b.style.top=''}place();setInterval(place,400);addEventListener('resize',place);
 b.addEventListener('pointerdown',function(e){e.stopPropagation()});
 b.onclick=function(e){e.stopPropagation();try{window.__n7save&&window.__n7save()}catch(_){}/* tenta fechar o app de verdade (o Chrome só deixa no app instalado, aberto sem navegar); se não fechar, mostra como sair */setTimeout(function(){try{window.close()}catch(_){}setTimeout(function(){o.hidden=false},350)},150)};

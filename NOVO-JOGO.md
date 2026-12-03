@@ -103,6 +103,8 @@ Fontes: [taxa](https://support.google.com/googleplay/android-developer/answer/61
 Como instalar: abrir o link no Chrome (se abrir dentro do WhatsApp, "Abrir no Chrome"), menu ⋮ > Instalar app. Nunca "Criar atalho".
 No WhatsApp a imagem do jogo aparece sozinha (og:image = share.png de cada jogo).
 
+- Ronco do motor do Racha Nitro parecendo "abelha" e "peido" (02/12/2026, v26): osciladores puros soam falsos. Solução: laços gravados por pulsos de escape (cada explosão = pulso + ressonâncias do escapamento), 6 giros por motor, trocados e acelerados conforme o giro (`EngineSynth` no index.html). Antes de pôr no jogo, mandar amostra em MP3 para ela aprovar.
+
 ## Resumo da conversa sobre a skill de jogos (01/12/2026)
 
 - A skill `nane7jogos-jogos` existe. Versão nova proposta: mais curta (sem tabela de prefixos nem pendências, manda ler `CLAUDE.md`, este arquivo e `_modelo-jogo/`), descrição com as palavras da Marilane, roteiro fixo de entrega e parte de segurança das crianças.
