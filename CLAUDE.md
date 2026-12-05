@@ -53,3 +53,5 @@ mesmo armazenamento no celular. Para um jogo nunca atrapalhar o outro:
     (título, manifesto e abertura; o app instalado pega sozinho). Trocar o nome do LINK (pasta) vira app novo: só com a combinação
     da Marilane, deixando a pasta antiga levando para a nova e sem mexer nos prefixos de save.
 9. **Para criar jogo novo ou resolver problema de instalação, ler o `NOVO-JOGO.md`** (https://github.com/nane7jogos/nane7jogos.github.io/blob/main/NOVO-JOGO.md). Ele traz o passo a passo, o diagnóstico na ordem certa e o registro de erros já resolvidos.
+
+10. **Skills dos jogos:** ficam em `.claude/skills/` do repositório do site (https://github.com/nane7jogos/nane7jogos.github.io/tree/main/.claude/skills): `nane7jogos-jogos` (cuidar dos jogos) e `fabrica-de-jogos` (criar jogo novo). Ler antes de criar ou mudar um jogo.

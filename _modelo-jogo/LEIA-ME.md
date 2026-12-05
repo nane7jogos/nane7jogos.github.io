@@ -18,7 +18,7 @@ O nome da pasta começa com `_`, então o GitHub Pages **não publica** o modelo
 5. Trocar o jogo de exemplo (contador) pelo jogo de verdade. Manter: `const fresh=()=>({...})` com todos os campos (valor inicial de cada um), `load()`, `save()` e o restante do script (instalação, nuvem, service worker). Se o jogo é em pé, apagar o aviso `#rot`.
 6. No jogo de verdade, fazer `window.__safe` devolver `false` durante a partida (assim a atualização automática não recarrega no meio do jogo).
 7. Conferir:  `python3 _modelo-jogo/verificar-jogo.py pastaDoJogo pastaOutroJogo ...` (passar também as pastas dos outros jogos para detectar `id` repetido). Tem que dar "TUDO CERTO (sem ERRO)".
-8. Adicionar o prefixo novo à tabela do `CLAUDE.md` de TODOS os repositórios e criar o `CLAUDE.md` do jogo.
+8. Adicionar o prefixo novo à tabela do `CLAUDE.md` de TODOS os repositórios e criar o `CLAUDE.md` do jogo. No `CLAUDE.md` do jogo, incluir o item das skills (`.claude/skills/` do repositório do site), copiando do `CLAUDE.md` da raiz.
 9. Testar a cópia na nuvem sem internet de verdade: `node _modelo-jogo/testar-nuvem.js pastaDoJogo chaveDoSave nomeDoJogo` (ex.: `node _modelo-jogo/testar-nuvem.js superpizza superpizza-save superpizza`). Tem que dar "TUDO CERTO". Precisa dos ids `bkCode`, `bkMsg`, `bkIn`, `bkNow`, `bkGet`.
 10. No celular: Chrome, menu ⋮, "Instalar app" (nunca "Criar atalho"); `chrome://webapks` deve listar o jogo; abrir pelo ícone novo e ver o ícone do jogo nos recentes.
 
