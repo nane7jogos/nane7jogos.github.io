@@ -100,6 +100,7 @@ Fontes: [taxa](https://support.google.com/googleplay/android-developer/answer/61
 - Vida na Cidade RP: https://nane7jogos.github.io/Vida-na-Cidade-RP/
 - Racha Nitro: https://nane7jogos.github.io/rachanitro/
 - Fábrica de Jogos: https://nane7jogos.github.io/fabrica/
+- Parkour Geométrico: https://nane7jogos.github.io/parkourgeometrico/ (novo em 07/12/2026, ainda não testado pelo WhatsApp)
 Como instalar: abrir o link no Chrome (se abrir dentro do WhatsApp, "Abrir no Chrome"), menu ⋮ > Instalar app. Nunca "Criar atalho".
 No WhatsApp a imagem do jogo aparece sozinha (og:image = share.png de cada jogo).
 
@@ -115,3 +116,4 @@ No WhatsApp a imagem do jogo aparece sozinha (og:image = share.png de cada jogo)
 - Teste da skill com casos reais (01/12/2026): "instalou como Chrome" e "criar jogo novo" são cobertos. "Subir fase do Quick Duel" não era: faltava dizer como mudar regras e fases sem perder o save (campo novo em `fresh()`, nunca renomear chave de save, testar com save antigo). Acrescentado à skill.
 - Conectores/plugins avaliados: Firebase (Google) para apertar as regras do banco antes de divulgar; Pwa2play (comunidade) para Play Store, analisar antes de usar. Nada deixa ver a tela do celular da Marilane.
 - Casos em aberto: Racha Nitro com ícone do Chrome nos recentes (estético); Quick Duel fases 11+ (testar para 4 jogadores); Parkour STAR com `id` `./` (só trocar com a combinação dela); Play Store e anúncios adiados; regras do Firebase abertas.
+- Parkour Geométrico criado (07/12/2026, v1) a partir do `_modelo-jogo/`: 3 fases + rodadas sem fim (10% mais rápidas, estrelas em dobro, até 1,3x), loja com prévia 3D, escudo com teste grátis, 3 câmeras, músicas gravadas no IndexedDB. As fases são conferidas por um robô (`fis()` fica no bloco `<script id="logica">`, sem tela): todas passam e dão as 3 estrelas em todas as velocidades. Ao mudar fase, rodar o robô de novo.
