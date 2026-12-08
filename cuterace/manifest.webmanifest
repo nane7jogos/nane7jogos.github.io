@@ -1,0 +1,33 @@
+{
+  "background_color": "#0b103e",
+  "description": "Cute Race: jogo 3D de corrida e pulos com Lua, Estrela, Ovelhinha, Ursinho e Corujinha.",
+  "display": "fullscreen",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "https://nane7jogos.github.io/Corrida-dos-Bichinhos/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "https://nane7jogos.github.io/Corrida-dos-Bichinhos/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "https://nane7jogos.github.io/Corrida-dos-Bichinhos/icon-maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "id": "/cuterace/",
+  "lang": "pt-BR",
+  "name": "Cute Race",
+  "orientation": "any",
+  "scope": "./",
+  "short_name": "Cute Race",
+  "start_url": "./",
+  "theme_color": "#0b103e"
+}
