@@ -1,6 +1,6 @@
-# Pontos de Amadurecimento — Regras do aplicativo
+# Jardim da Vida — Regras do aplicativo
 
-Aplicativo independente (PWA) da Marilane para as filhas **Maria Fernanda** e **Giovanna Fernandes**: um jogo de pontos de amadurecimento em que cada ponto vira uma figurinha para colecionar no jardim-álbum, até completar o álbum e escolher um prêmio. Nome provisório — pode ser trocado depois sem perder nada.
+Aplicativo independente (PWA) da Marilane para as filhas **Maria Fernanda** e **Giovanna Fernandes**: um jogo de pontos de amadurecimento em que cada ponto vira uma figurinha para colecionar no jardim-álbum, até completar o álbum e escolher um prêmio. Nome definitivo escolhido pela Marilane em 10/12/2026: Jardim da Vida. Os identificadores técnicos (pasta, id do manifesto e prefixo de salvamento) continuam os mesmos, para nunca quebrar instalações nem salvamentos.
 
 ---
 
