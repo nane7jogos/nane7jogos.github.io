@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1d4d24">
+<title>Pontos de Amadurecimento</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#122b14; --bg2:#1a3a1c; --surface:#1e4222; --surface2:#26532b;
+  --text:#f4f7ec; --dim:#b9c9a8; --border:#3a6b3f;
+  --accent:#8fce6e; --on-accent:#12300f; --gold:#f2c14e; --danger:#e2706a;
+  --radius:20px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; padding:0; height:100%;}
+body{
+  font-family:"Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  background:linear-gradient(180deg, var(--bg) 0%, #0d200e 100%);
+  color:var(--text); overflow:hidden;
+}
+button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit;}
+input,select,textarea{font-family:inherit; font-size:1rem; color:var(--text);
+  background:#0f2410; border:1.5px solid var(--border); border-radius:12px; padding:.6rem .7rem; width:100%;}
+input:focus,select,textarea:focus{outline:2px solid var(--accent); border-color:var(--accent);}
+h1,h2,h3{margin:.2em 0;}
+.dim{color:var(--dim);} .small{font-size:.85rem;} .center{text-align:center;}
+.btn{display:inline-flex; align-items:center; gap:.45rem; justify-content:center;
+  background:var(--surface2); color:var(--text); border:1.5px solid var(--border);
+  border-radius:999px; padding:.65rem 1.1rem; font-size:1rem; font-weight:600;}
+.btn.primary{background:var(--accent); color:var(--on-accent); border-color:var(--accent);}
+.btn.gold{background:var(--gold); color:#3a2a05; border-color:var(--gold);}
+.btn.danger{background:transparent; color:var(--danger); border-color:var(--danger);}
+.btn.small{padding:.4rem .8rem; font-size:.88rem;}
+.btn:disabled{opacity:.45; cursor:default;}
+.chip{display:inline-flex; align-items:center; gap:.4rem; border-radius:999px; padding:.55rem 1rem;
+  border:2px solid var(--border); background:var(--surface); font-weight:700; font-size:1rem;}
+.chip.sel{border-color:#fff; box-shadow:0 0 0 2px rgba(255,255,255,.25);}
+.dot{width:.65rem; height:.65rem; border-radius:50%; display:inline-block;}
+
+/* ---------- Topo: música + sair ---------- */
+#musicBtn{position:fixed; top:.6rem; right:.6rem; z-index:90; width:2.3rem; height:2.3rem;
+  border-radius:50%; background:var(--surface); border:1.5px solid var(--border); color:var(--dim);
+  font-size:1.05rem; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,.35);}
+#musicBtn.on{background:var(--accent); color:var(--on-accent); border-color:var(--accent);}
+#musicBtn .slash{position:absolute; width:1.4rem; height:2px; background:currentColor; transform:rotate(45deg); border-radius:2px;}
+#sairBtn{position:fixed; left:.6rem; bottom:.6rem; z-index:90; background:var(--surface);
+  border:1.5px solid var(--border); color:var(--text); border-radius:999px; padding:.5rem 1rem;
+  font-weight:700; font-size:.92rem; box-shadow:0 2px 8px rgba(0,0,0,.35);}
+
+/* ---------- Deck de slides ---------- */
+#deck{display:flex; flex-direction:row; overflow-x:auto; overflow-y:hidden; height:100dvh;
+  scroll-snap-type:x mandatory; scrollbar-width:none;}
+#deck::-webkit-scrollbar{display:none;}
+.slide{min-width:100%; width:100%; height:100dvh; scroll-snap-align:start; overflow-y:auto;
+  padding:1rem 1rem 4.5rem; }
+.slide-inner{max-width:560px; margin:0 auto;}
+.deck-nav{position:fixed; bottom:.55rem; left:50%; transform:translateX(-50%); z-index:80;
+  display:flex; align-items:center; gap:.7rem; background:rgba(15,32,16,.85);
+  border:1px solid var(--border); border-radius:999px; padding:.3rem .7rem;}
+.deck-nav .arrow{font-size:1.25rem; color:var(--text); padding:.1rem .35rem;}
+.dots{display:flex; gap:.35rem;}
+.dots span{width:.5rem; height:.5rem; border-radius:50%; background:#4a724e; display:block;}
+.dots span.on{background:var(--accent); transform:scale(1.25);}
+#sairBtn{left:.6rem;} /* deck-nav centered, sair left, ok */
+
+/* ---------- Cartões ---------- */
+.card{background:var(--surface); border:1.5px solid var(--border); border-radius:var(--radius);
+  padding:1rem; margin:.7rem 0;}
+.action-card{display:flex; gap:.8rem; align-items:center; background:var(--surface);
+  border:1.5px solid var(--border); border-radius:var(--radius); padding:.75rem .85rem; margin:.55rem 0;}
+.sticker{flex:0 0 auto; width:3.6rem; height:3.6rem; border-radius:50%; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; font-size:1.45rem; border:3px solid #b9c6ae; background:#e7eddd; position:relative;}
+.sticker .tier{font-size:.52rem; font-weight:800; letter-spacing:.02em; color:#33402a; text-transform:uppercase;}
+.sticker.bronze{border-color:#b0793f; background:#f3e3d3;}
+.sticker.prata{border-color:#9aa5ad; background:#e8ecee;}
+.sticker.ouro{border-color:#d9a514; background:#f7ecc8;}
+.sticker.diamante{border-color:#5ec8d8; background:#d8f2f7; box-shadow:0 0 10px rgba(94,200,216,.55);}
+.sticker.none{opacity:.75;}
+.grow{flex:1 1 auto; min-width:0;}
+.badge{display:inline-block; font-size:.72rem; font-weight:800; border-radius:999px; padding:.12rem .55rem;
+  background:var(--surface2); border:1px solid var(--border); color:var(--dim);}
+.badge.gold{background:#4a3a08; color:var(--gold); border-color:var(--gold);}
+.progress{height:.65rem; background:#0f2410; border-radius:999px; overflow:hidden; border:1px solid var(--border);}
+.progress > div{height:100%; background:var(--accent); border-radius:999px; transition:width .4s;}
+.swatches{display:flex; gap:.55rem; flex-wrap:wrap;}
+.swatch{width:2.4rem; height:2.4rem; border-radius:50%; border:3px solid transparent;}
+.swatch.sel{border-color:#fff; box-shadow:0 0 0 2px rgba(255,255,255,.3);}
+.styles{display:flex; gap:.5rem; flex-wrap:wrap;}
+.style-opt{border:2px solid var(--border); background:var(--surface); border-radius:14px; padding:.5rem .7rem; font-weight:600;}
+.style-opt.sel{border-color:#fff; background:var(--surface2);}
+.toast{position:fixed; left:50%; bottom:4.2rem; transform:translateX(-50%) translateY(20px); z-index:120;
+  background:#0d200e; border:1.5px solid var(--accent); color:var(--text); border-radius:999px;
+  padding:.6rem 1.1rem; font-weight:700; opacity:0; pointer-events:none; transition:all .3s; max-width:92vw; text-align:center;}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+/* ---------- Álbum tela cheia ---------- */
+#albumView{position:fixed; inset:0; z-index:100; background:#0a1a0b; display:none; flex-direction:column;}
+#albumView.open{display:flex;}
+#albumClose{position:absolute; top:.6rem; right:3.4rem; z-index:105; width:2.3rem; height:2.3rem; border-radius:50%;
+  background:rgba(10,26,11,.55); color:#fff; font-size:1.05rem; display:flex; align-items:center; justify-content:center;}
+#albumStage{flex:1; position:relative; overflow:hidden; touch-action:pan-y;}
+.album-page{position:absolute; inset:0; padding:2.6rem 1rem 2.2rem; display:none; flex-direction:column;}
+.album-page.cur{display:flex;}
+.album-cover{padding:0;}
+.cover-bg{position:absolute; inset:0;}
+.cover-name{position:absolute; top:6%; left:0; right:0; text-align:center; font-size:2.1rem; font-weight:900;
+  letter-spacing:.14em; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.65); text-transform:uppercase;}
+.cover-num{position:absolute; bottom:6%; left:0; right:0; text-align:center; font-size:1.35rem; font-weight:900;
+  letter-spacing:.18em; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.65);}
+.spots{position:relative; flex:1;}
+.spot{position:absolute; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  border-radius:16px; text-align:center; padding:.25rem;}
+.spot.sticker-spot{border:2.5px dashed rgba(255,255,255,.4); background:rgba(255,255,255,.06); color:var(--dim);}
+.spot.sticker-spot.filled{border-style:solid; color:var(--text);}
+.spot .spot-emoji{font-size:1.9rem; line-height:1;}
+.spot .spot-name{font-size:.6rem; font-weight:700; margin-top:.15rem; line-height:1.15;}
+.spot .spot-num{font-size:1.3rem; font-weight:900; color:rgba(255,255,255,.5);}
+.spot.scratch-spot{border:2.5px solid var(--gold); background:#4a3a08; overflow:hidden;}
+.spot canvas{position:absolute; inset:0; width:100%; height:100%; border-radius:14px; touch-action:none;}
+.spot .scratch-label{font-weight:900; color:var(--gold); font-size:.85rem; pointer-events:none;}
+#albumDots{position:absolute; bottom:.5rem; left:0; right:0; display:flex; justify-content:center; gap:.4rem; z-index:104;}
+#albumDots span{width:.5rem; height:.5rem; border-radius:50%; background:rgba(255,255,255,.35);}
+#albumDots span.on{background:#fff;}
+
+/* ---------- Raspadinha de prêmio ---------- */
+.prize-scratch{position:relative; border-radius:16px; overflow:hidden; border:2px solid var(--gold);
+  background:#fdf6d8; color:#3a2a05; min-height:7.5rem; margin:.6rem 0;}
+.prize-scratch .prize-inside{padding:1rem; text-align:center;}
+.prize-scratch canvas{position:absolute; inset:0; width:100%; height:100%; touch-action:none;}
+
+/* ---------- Modo Mamãe ---------- */
+#momView{display:none; height:100dvh; overflow-y:auto; padding:1rem 1rem 4.5rem;}
+#momView.open{display:block;}
+.mom-inner{max-width:620px; margin:0 auto;}
+.mom-tabs{display:flex; gap:.45rem; flex-wrap:wrap; margin:.7rem 0;}
+.mom-tab{border:1.5px solid var(--border); background:var(--surface); border-radius:999px; padding:.5rem .85rem; font-weight:700;}
+.mom-tab.sel{background:var(--accent); color:var(--on-accent); border-color:var(--accent);}
+.pin-wrap{max-width:380px; margin:8vh auto 0; text-align:center;}
+.pin-dots{font-size:1.6rem; letter-spacing:.5rem; margin:.6rem 0; min-height:2rem;}
+.eye-row{display:flex; gap:.5rem; align-items:center;}
+.eye-btn{flex:0 0 auto; width:2.8rem; height:2.8rem; border-radius:12px; border:1.5px solid var(--border);
+  background:var(--surface); font-size:1.15rem;}
+.list-row{display:flex; gap:.6rem; align-items:center; justify-content:space-between; padding:.45rem 0; border-bottom:1px solid rgba(255,255,255,.07);}
+.hidden{display:none !important;}
+#byeOverlay{position:fixed; inset:0; z-index:130; background:rgba(8,20,9,.96); display:none;
+  align-items:center; justify-content:center; flex-direction:column; gap:1rem; text-align:center; padding:2rem;}
+#byeOverlay.open{display:flex;}
+label.lbl{display:block; font-size:.85rem; font-weight:700; color:var(--dim); margin:.55rem 0 .3rem;}
+</style>
+</head>
+<body>
+
+<button id="musicBtn" type="button" aria-label="Ligar ou desligar a música">♪<span class="slash" id="musicSlash"></span></button>
+<button id="sairBtn" type="button">Sair</button>
+
+<main id="deck" aria-label="Slides do jardim"></main>
+<div class="deck-nav" id="deckNav">
+  <button class="arrow" id="deckPrev" type="button" aria-label="Slide anterior">‹</button>
+  <div class="dots" id="deckDots"></div>
+  <button class="arrow" id="deckNext" type="button" aria-label="Próximo slide">›</button>
+</div>
+
+<section id="albumView" aria-label="Meu álbum">
+  <button id="albumClose" type="button" aria-label="Fechar o álbum">✕</button>
+  <div id="albumStage"></div>
+  <div id="albumDots"></div>
+</section>
+
+<section id="momView" aria-label="Modo Mamãe"></section>
+
+<div id="byeOverlay">
+  <div style="font-size:3rem">🌷</div>
+  <h2>Até logo!</h2>
+  <p class="dim">O jardim fica guardado neste celular.<br>Toque para voltar quando quiser.</p>
+  <button class="btn primary" id="byeBack" type="button">Voltar ao jardim</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   Pontos de Amadurecimento — aplicativo independente (PWA)
+   Save próprio, prefixo "pontosamadurecimento-": nunca limpa o
+   armazenamento inteiro e nunca mexe em dados de outro jogo/app.
+   ===================================================================== */
+var PREFIX = "pontosamadurecimento-";
+var SAVE_KEY = PREFIX + "save";
+var MUSIC_KEY = PREFIX + "music";
+var MOM_SESSION_KEY = PREFIX + "momsession"; /* sessionStorage */
+var SAVE_VERSION = 1;
+
+var ICONS = { flower:"🌷", bed:"🛏️", sparkles:"✨", shirt:"👕", utensils:"🍽️", droplets:"💧",
+  sofa:"🛋️", pencil:"✏️", book:"📖", palette:"🎨", heart:"❤️", hands:"🤲", sandwich:"🥪",
+  clock:"⏰", lock:"🔒", message:"💬", star:"⭐", sun:"☀️", moon:"🌙", music:"🎵", home:"🏠" };
+var PROFILE_COLORS = ["#e77fa2","#7c6bd6","#3d8fa8","#d99a16","#2e6b34","#d95763","#e2703a","#4a7fc9"];
+var PROFILE_STYLES = [
+  {key:"flores", label:"Flores", emoji:"🌷"}, {key:"estrelas", label:"Estrelas", emoji:"⭐"},
+  {key:"coracoes", label:"Corações", emoji:"❤️"}, {key:"lua", label:"Lua e noite", emoji:"🌙"},
+  {key:"sol", label:"Sol", emoji:"☀️"}, {key:"brilhos", label:"Brilhos", emoji:"✨"}
+];
+var TIERS = [
+  {key:"none", label:"Semente", cls:"none"},
+  {key:"bronze", label:"Bronze", cls:"bronze"},
+  {key:"prata", label:"Prata", cls:"prata"},
+  {key:"ouro", label:"Ouro", cls:"ouro"},
+  {key:"diamante", label:"Diamante", cls:"diamante"}
+];
+var CHEERS = { fiz_sozinha:"Fiz sozinha!", consegui:"Consegui!", quero_ajudar:"Quero ajudar!" };
+
+function seedState(){
+  var worlds = [
+    {id:"w1", name:"Cuidar de mim", tagline:"Meu corpo, minhas coisas, meu cantinho", icon:"sparkles", color:"#e77fa2"},
+    {id:"w2", name:"Cuidar da casa", tagline:"Ajudar a casa a florescer", icon:"home", color:"#d99a16"},
+    {id:"w3", name:"Estudos e criatividade", tagline:"Aprender, ler e inventar", icon:"book", color:"#7c6bd6"},
+    {id:"w4", name:"Coração", tagline:"Gentileza que floresce", icon:"heart", color:"#d95763"},
+    {id:"w5", name:"Mundo digital", tagline:"Crescer bem também nas telinhas", icon:"smartphone", color:"#3d8fa8"}
+  ];
+  var A = [];
+  function act(id, w, title, detail, points, kind, icon, round){ A.push({id:id, worldId:w, title:title, detail:detail||"", points:points, kind:kind, icon:icon, round:round||1, active:true}); }
+  act("a1","w1","Arrumar a cama","Deixar a cama arrumadinha ao acordar",1,"solo","bed");
+  act("a2","w1","Escovar os dentes sem ninguém precisar lembrar","",1,"solo","sparkles");
+  act("a3","w1","Guardar as roupas no lugar certo","",1,"solo","shirt");
+  act("a4","w2","Ajudar a pôr ou tirar a mesa","",1,"solo","utensils");
+  act("a5","w2","Regar as plantinhas","",1,"solo","droplets");
+  act("a6","w2","Arrumar a sala juntas","Peça de irmãs: só completa quando as duas fazem juntas",2,"duo","sofa");
+  act("a7","w3","Fazer a tarefa sem enrolar","",2,"solo","pencil");
+  act("a8","w3","Ler um pouquinho por conta própria","",1,"solo","book");
+  act("a9","w3","Criar algo com as próprias mãos","Desenho, costura, uma invenção nova…",2,"solo","palette");
+  act("a10","w4","Pedir desculpas de coração","",2,"solo","heart");
+  act("a11","w4","Ajudar alguém sem ninguém pedir","",2,"solo","hands");
+  act("a12","w4","Preparar um lanchinho para a família","Peça de irmãs: só completa quando as duas fazem juntas",2,"duo","sandwich");
+  act("a13","w5","Respeitar o tempo de tela combinado","",2,"solo","clock");
+  act("a14","w5","Guardar a senha e não contar para ninguém","",1,"solo","lock");
+  act("a15","w5","Falar com respeito nas mensagens e nos jogos","",1,"solo","message");
+  /* Rodadas 2, 3 e 4: 7 figurinhas INÉDITAS em cada uma — nenhuma se repete. */
+  var seasons = [
+    [["w1","Vestir-se sozinha do começo ao fim","",1,"solo","shirt"],["w1","Pentear o cabelo sozinha","",1,"solo","sparkles"],["w2","Dobrar e guardar as próprias roupas","",1,"solo","shirt"],["w3","Escrever uma cartinha para alguém","",2,"solo","message"],["w3","Terminar um desenho até o fim","Sem largar no meio do caminho",1,"solo","palette"],["w4","Consolar alguém que está triste","",2,"solo","heart"],["w5","Avisar a mamãe se algo estranho aparecer na tela","",2,"solo","lock"]],
+    [["w1","Tomar banho caprichado sem precisar lembrar","",1,"solo","droplets"],["w2","Ajudar a lavar a louça","",1,"solo","utensils"],["w2","Organizar um cantinho da casa sem ninguém pedir","",2,"solo","home"],["w3","Contar uma história inventada por ela","",2,"solo","book"],["w4","Dividir o lanche com quem não tem","",2,"solo","hands"],["w4","Fazer um cartão de carinho para a família","Peça de irmãs: só completa quando as duas fazem juntas",2,"duo","heart"],["w5","Desligar a tela na hora combinada, sem briga","",2,"solo","clock"]],
+    [["w1","Preparar a mochila para o dia seguinte","",1,"solo","star"],["w2","Cuidar de uma plantinha por uma semana","",2,"solo","flower"],["w3","Aprender uma música nova inteirinha","",2,"solo","music"],["w3","Ajudar a irmã na tarefa","Peça de irmãs: só completa quando as duas fazem juntas",2,"duo","book"],["w4","Orar por alguém que está precisando","",2,"solo","sun"],["w4","Perdoar de coração e seguir em frente","",2,"solo","heart"],["w5","Ensinar algo bom para alguém na internet ou no jogo","",2,"solo","message"]]
+  ];
+  seasons.forEach(function(list, si){
+    list.forEach(function(it, ii){ act("r"+(si+2)+"a"+(ii+1), it[0], it[1], it[2], it[3], it[4], it[5], si+2); });
+  });
+  function newDaughter(id, name, short, color){
+    return { id:id, name:name, short:short, nickname:short, color:color, style:"flores",
+      points:0, credits:0, currentRound:1, stickers:{}, awards:[], albumSpots:{},
+      scratchedPages:{}, prizeDone:{}, vault:[], chosen:[] };
+  }
+  return {
+    version: SAVE_VERSION,
+    pin: null,
+    rules: { creditsForPoint: 10, creditsToHelpSister: 15 },
+    daughters: [ newDaughter("maria","Maria Fernanda","Maria","#e77fa2"),
+                 newDaughter("giovanna","Giovanna Fernandes","Giovanna","#7c6bd6") ],
+    worlds: worlds,
+    actions: A,
+    prizes: [],
+    letters: { w1:"", w2:"", w3:"", w4:"", w5:"" },
+    cheers: []
+  };
+}
+
+/* Converte saves antigos para o formato atual — nunca apaga dados. */
+function migrateState(raw){
+  if(!raw || typeof raw !== "object") return seedState();
+  var s = raw;
+  if(typeof s.version !== "number") s.version = 0;
+  if(s.version < 1){
+    if(!s.rules) s.rules = { creditsForPoint:10, creditsToHelpSister:15 };
+    if(!Array.isArray(s.cheers)) s.cheers = [];
+    if(!s.letters) s.letters = {};
+    (s.daughters||[]).forEach(function(d){
+      if(!d.stickers) d.stickers = {};
+      if(!d.awards) d.awards = [];
+      if(!d.albumSpots) d.albumSpots = {};
+      if(!d.scratchedPages) d.scratchedPages = {};
+      if(!d.prizeDone) d.prizeDone = {};
+      if(!d.vault) d.vault = [];
+      if(!d.chosen) d.chosen = [];
+      if(typeof d.currentRound !== "number") d.currentRound = 1;
+      if(typeof d.credits !== "number") d.credits = 0;
+      if(typeof d.points !== "number") d.points = 0;
+      if(!d.style) d.style = "flores";
+      if(!d.nickname) d.nickname = d.short || d.name;
+    });
+    s.version = 1;
+  }
+  return s;
+}
+function loadState(){
+  try{
+    var raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return seedState();
+    return migrateState(JSON.parse(raw));
+  }catch(e){ return seedState(); }
+}
+var state = loadState();
+function save(){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }catch(e){}
+}
+save();
+
+/* ---------------- utilidades ---------------- */
+function $(sel, el){ return (el||document).querySelector(sel); }
+function esc(t){ return String(t==null?"":t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function daughter(id){ return state.daughters.find(function(d){ return d.id===id; }) || state.daughters[0]; }
+function sisterOf(d){ return state.daughters.find(function(x){ return x.id!==d.id; }); }
+function actionById(id){ return state.actions.find(function(a){ return a.id===id; }); }
+function worldById(id){ return state.worlds.find(function(w){ return w.id===id; }); }
+function stickerOf(d, actionId){ return d.stickers[actionId] || {count:0}; }
+function tierOf(count){ return TIERS[Math.min(count,4)]; }
+function roundActions(round){ return state.actions.filter(function(a){ return a.active && a.round===round; }); }
+function maxRound(){ return state.actions.reduce(function(m,a){ return Math.max(m, a.round||1); }, 1); }
+function albumComplete(d){
+  var acts = roundActions(d.currentRound);
+  if(!acts.length) return false;
+  return acts.every(function(a){ return stickerOf(d, a.id).count>0; });
+}
+function worldComplete(d, worldId){
+  var acts = roundActions(d.currentRound).filter(function(a){ return a.worldId===worldId; });
+  if(!acts.length) return false;
+  return acts.every(function(a){ return stickerOf(d, a.id).count>0; });
+}
+function fmtDate(iso){
+  try{ return new Intl.DateTimeFormat("pt-BR",{day:"numeric",month:"short",year:"numeric"}).format(new Date(iso)); }
+  catch(e){ return ""; }
+}
+var toastTimer = null;
+function toast(msg){
+  var t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+
+/* Dar ponto: figurinha evolui Bronze→Prata→Ouro→Diamante (repetições 1–4,
+   somando os pontos da ação); da 5ª repetição em diante, cada repetição
+   vira exatamente 1 crédito no potinho. Peça de irmãs vale para as duas. */
+function applyAward(daughterId, action, phrase){
+  var targets = action.kind === "duo" ? state.daughters : [daughter(daughterId)];
+  var results = [];
+  targets.forEach(function(d){
+    var st = d.stickers[action.id] || (d.stickers[action.id] = {count:0, firstAt:null});
+    var wasInAlbum = st.count > 0;
+    st.count += 1;
+    var gotCredit = false;
+    if(st.count <= 4){ d.points += action.points; }
+    else { d.credits += 1; gotCredit = true; }
+    if(!wasInAlbum){
+      var key = String(d.currentRound);
+      if(!d.albumSpots[key]) d.albumSpots[key] = [];
+      if(d.albumSpots[key].indexOf(action.id) < 0) d.albumSpots[key].push(action.id);
+      st.firstAt = new Date().toISOString();
+    }
+    d.awards.unshift({ actionId: action.id, at: new Date().toISOString(), phrase: phrase||"", tier: tierOf(st.count).key, credit: gotCredit });
+    results.push({ daughter:d, tier:tierOf(st.count), credit:gotCredit });
+  });
+  save();
+  return results;
+}
+/* Expõe a lógica para os testes automatizados. */
+window.PAM = { get state(){ return state; }, applyAward:applyAward, albumComplete:albumComplete,
+  tierOf:tierOf, roundActions:roundActions, PREFIX:PREFIX, SAVE_KEY:SAVE_KEY };
+</script>
+
+<script>
+/* =====================================================================
+   Música: violão acústico gospel suave, sintetizado no navegador
+   (Karplus-Strong). Base macia, SEM batida aguda: tudo passa por um
+   filtro corta-agudos (low-pass 1500 Hz) e o volume master é baixo
+   (0,34). A mesma música no app inteiro; não para ao trocar de modo;
+   retoma sozinha ao voltar do segundo plano. O som só começa depois do
+   primeiro toque na tela (regra do navegador).
+   ===================================================================== */
+var Music = (function(){
+  var BPM = 68, EIGHTH = 60 / BPM / 2;
+  var PROGRESSION = [
+    [43,59,62,67,71],[42,57,62,66,69],[40,59,64,67,71],[36,60,64,67,72],
+    [43,59,62,67,71],[45,57,60,64,69],[38,57,62,65,69],[43,59,62,67,74]
+  ];
+  var PATTERNS = [[0,2,3,4,3,2,3,4],[0,3,2,4,2,3,4,2],[0,2,4,3,4,2,3,2]];
+  var ctx=null, master=null, timer=null, nextNoteTime=0, step=0, buffers={}, playing=false;
+  function midiToFreq(m){ return 440*Math.pow(2,(m-69)/12); }
+  function pluckBuffer(midi){
+    if(buffers[midi]) return buffers[midi];
+    var sr = ctx.sampleRate, seconds = midi<50?2.4:1.8;
+    var length = Math.floor(sr*seconds), buffer = ctx.createBuffer(1,length,sr), data = buffer.getChannelData(0);
+    var period = Math.max(2, Math.round(sr/midiToFreq(midi)));
+    var line = new Float32Array(period), i;
+    for(i=0;i<period;i++) line[i]=Math.random()*2-1;
+    var raw = Float32Array.from(line);
+    for(i=0;i<period;i++){
+      var prev=raw[(i-1+period)%period], cur=raw[i], next=raw[(i+1)%period];
+      line[i]=(prev+cur*2+next)/4;
+    }
+    var idx=0, stretch = midi<50?0.996:0.994;
+    for(i=0;i<length;i++){
+      var current=line[idx], nx=line[(idx+1)%period];
+      var value=stretch*0.5*(current+nx);
+      line[idx]=value; data[i]=current; idx=(idx+1)%period;
+    }
+    var fade=Math.floor(sr*0.08);
+    for(i=0;i<fade;i++){ var pos=length-1-i; data[pos]=data[pos]*(i/fade); }
+    buffers[midi]=buffer; return buffer;
+  }
+  function playNote(midi, time, volume){
+    var src=ctx.createBufferSource(); src.buffer=pluckBuffer(midi);
+    var g=ctx.createGain(); g.gain.value=volume;
+    src.connect(g); g.connect(master); src.start(time);
+  }
+  function schedule(){
+    if(!ctx) return;
+    while(nextNoteTime < ctx.currentTime + 0.35){
+      var bar = Math.floor(step/8) % PROGRESSION.length;
+      var chord = PROGRESSION[bar];
+      var pattern = PATTERNS[Math.floor(step/8) % PATTERNS.length];
+      var toneIndex = pattern[step % 8];
+      var midi = chord[toneIndex];
+      if(midi !== undefined){
+        var isBass = toneIndex===0;
+        playNote(midi, nextNoteTime, isBass?0.44:(0.23 + ((step*7)%3)*0.03));
+      }
+      nextNoteTime += EIGHTH; step++;
+    }
+  }
+  function pref(){ try{ return localStorage.getItem(MUSIC_KEY) || "on"; }catch(e){ return "on"; } }
+  function setPref(v){ try{ localStorage.setItem(MUSIC_KEY, v); }catch(e){} }
+  function start(){
+    if(playing){
+      if(ctx && ctx.state==="suspended") ctx.resume();
+      return;
+    }
+    if(!ctx){
+      var Ctor = window.AudioContext || window.webkitAudioContext;
+      if(!Ctor) return;
+      ctx = new Ctor();
+      master = ctx.createGain(); master.gain.value = 0.34;
+      var lowpass = ctx.createBiquadFilter(); lowpass.type="lowpass"; lowpass.frequency.value=1500; lowpass.Q.value=0.4;
+      lowpass.connect(ctx.destination);
+      var delay = ctx.createDelay(1); delay.delayTime.value = (EIGHTH*3)/2;
+      var feedback = ctx.createGain(); feedback.gain.value=0.18;
+      var wet = ctx.createGain(); wet.gain.value=0.12;
+      master.connect(lowpass); master.connect(delay);
+      delay.connect(feedback); feedback.connect(delay);
+      delay.connect(wet); wet.connect(lowpass);
+    }
+    ctx.resume();
+    playing = true; step = 0; nextNoteTime = ctx.currentTime + 0.06;
+    schedule();
+    timer = setInterval(schedule, 120);
+  }
+  function stop(){
+    playing = false;
+    if(timer){ clearInterval(timer); timer=null; }
+    if(ctx) ctx.suspend();
+  }
+  return { start:start, stop:stop, pref:pref, setPref:setPref,
+           isPlaying:function(){ return playing; } };
+})();
+
+var musicBtn = document.getElementById("musicBtn");
+function paintMusicBtn(){
+  var on = Music.pref() === "on";
+  musicBtn.classList.toggle("on", on);
+  document.getElementById("musicSlash").style.display = on ? "none" : "block";
+  musicBtn.setAttribute("aria-label", on ? "Desligar a música" : "Ligar a música");
+}
+musicBtn.addEventListener("click", function(){
+  if(Music.pref() === "on"){ Music.setPref("off"); Music.stop(); }
+  else { Music.setPref("on"); Music.start(); }
+  paintMusicBtn();
+});
+/* Primeiro toque (e retorno do segundo plano) acorda a música, se ligada. */
+document.addEventListener("pointerdown", function(){
+  if(Music.pref() === "on") Music.start();
+});
+document.addEventListener("visibilitychange", function(){
+  if(document.visibilityState === "visible" && Music.pref() === "on") Music.start();
+});
+paintMusicBtn();
+window.PAMMusic = Music;
+</script>
+
+<script>
+/* ============================ DECK DE SLIDES ============================ */
+var ui = { daughterId: "maria", slide: 0 };
+var SLIDE_NAMES = ["inicio","w1","w2","w3","w4","w5","potinho","premios","perfil","memorias"];
+
+function styleEmoji(key){ var s = PROFILE_STYLES.find(function(x){ return x.key===key; }); return s ? s.emoji : "🌷"; }
+function stickerHTML(d, a, cheerBtn){
+  var st = stickerOf(d, a.id), tier = tierOf(st.count);
+  var html = '<div class="action-card">' +
+    '<div class="sticker ' + tier.cls + '"><span>' + (ICONS[a.icon]||"🌷") + '</span><span class="tier">' + tier.label + '</span></div>' +
+    '<div class="grow"><strong>' + esc(a.title) + '</strong>' +
+    (a.detail ? '<div class="dim small">' + esc(a.detail) + '</div>' : '') +
+    '<div class="small dim">' + (st.count ? ('Floresceu ' + st.count + 'x · ' + tier.label) : 'Ainda é uma sementinha') +
+    ' · vale ' + a.points + (a.points===1?' ponto':' pontos') + (a.kind==="duo" ? ' · <span class="badge gold">peça de irmãs</span>' : '') + '</div></div>';
+  if(cheerBtn) html += '<button class="btn small" data-cheer="consegui" data-action="' + a.id + '">Consegui!</button>';
+  return html + '</div>';
+}
+function daughterChips(){
+  return state.daughters.map(function(d){
+    return '<button class="chip' + (ui.daughterId===d.id?' sel':'') + '" data-daughter="' + d.id + '">' +
+      '<span class="dot" style="background:' + d.color + '"></span>' + esc(d.nickname) + '</button>';
+  }).join(" ");
+}
+function albumProgressHTML(d){
+  var acts = roundActions(d.currentRound);
+  var got = acts.filter(function(a){ return stickerOf(d,a.id).count>0; }).length;
+  var pct = acts.length ? Math.round(got/acts.length*100) : 0;
+  return '<div class="small dim" style="margin:.4rem 0 .25rem">Álbum nº ' + d.currentRound + ': ' + got + ' de ' + acts.length + ' figurinhas coladas</div>' +
+    '<div class="progress"><div style="width:' + pct + '%"></div></div>';
+}
+function slideInicio(d){
+  var sis = sisterOf(d);
+  return '<div class="slide-inner">' +
+    '<h1 style="margin-top:1.6rem">🌷 Pontos de Amadurecimento</h1>' +
+    '<p class="dim">O jardim-álbum de <strong>' + esc(d.name) + '</strong> e <strong>' + esc(sis.name) + '</strong>.<br>A mamãe comanda; vocês acompanham e comemoram.</p>' +
+    '<div style="display:flex; gap:.5rem; flex-wrap:wrap; margin:.8rem 0">' + daughterChips() + '</div>' +
+    '<div class="card" style="border-color:' + d.color + '">' +
+      '<div style="font-size:1.6rem">' + styleEmoji(d.style) + ' <strong>' + esc(d.nickname) + '</strong></div>' +
+      '<div style="display:flex; gap:1rem; margin:.5rem 0; flex-wrap:wrap">' +
+        '<span>⭐ <strong>' + d.points + '</strong> pontos</span>' +
+        '<span>🫙 <strong>' + d.credits + '</strong> créditos no potinho</span>' +
+        '<span>📖 Álbum nº <strong>' + d.currentRound + '</strong></span></div>' +
+      albumProgressHTML(d) +
+      '<div style="display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.8rem">' +
+        '<button class="btn primary" id="openAlbumBtn">📖 Meu álbum</button>' +
+        '<button class="btn gold" id="goScratchBtn">✦ Raspadinhas de prêmio</button>' +
+      '</div></div>' +
+    '<div class="card"><h3>Avisinhos para a mamãe 💌</h3>' +
+      '<p class="dim small">Estes botões só avisam a mamãe — eles não mudam nenhum ponto.</p>' +
+      '<div style="display:flex; gap:.5rem; flex-wrap:wrap">' +
+        '<button class="btn" data-cheer="fiz_sozinha">Fiz sozinha!</button>' +
+        '<button class="btn" data-cheer="consegui">Consegui!</button>' +
+        '<button class="btn" data-cheer="quero_ajudar">Quero ajudar!</button>' +
+      '</div></div>' +
+    '<div class="card"><h3>Tenha o app no seu celular 📱</h3>' +
+      '<p class="dim small">Instale para abrir em tela cheia, com ícone próprio, mesmo sem internet.</p>' +
+      '<button class="btn primary" id="installBtn">Instalar o app</button> ' +
+      '<button class="btn" id="downloadBtn">Baixar o jogo</button>' +
+      '<p class="dim small">No Chrome: menu ⋮ → “Instalar app”. Cada celular guarda o seu próprio jardim.</p></div>' +
+    '<button class="btn" id="momEntryBtn" style="margin:.4rem 0 1rem">🔒 Modo Mamãe</button>' +
+  '</div>';
+}
+function slideWorld(d, w){
+  var acts = roundActions(d.currentRound).filter(function(a){ return a.worldId===w.id; });
+  var done = acts.filter(function(a){ return stickerOf(d,a.id).count>0; }).length;
+  var html = '<div class="slide-inner"><h2 style="margin-top:1.6rem"><span class="dot" style="background:' + w.color + '"></span> ' + esc(w.name) + '</h2>' +
+    '<p class="dim">' + esc(w.tagline) + ' · ' + done + ' de ' + acts.length + ' florescendo</p>' +
+    '<div style="display:flex; gap:.5rem; flex-wrap:wrap">' + daughterChips() + '</div>';
+  if(!acts.length) html += '<div class="card dim">Nenhuma ação neste mundo no Álbum nº ' + d.currentRound + '.</div>';
+  acts.forEach(function(a){ html += stickerHTML(d, a, true); });
+  return html + '</div>';
+}
+function slidePotinho(d){
+  var r = state.rules, sis = sisterOf(d);
+  return '<div class="slide-inner"><h2 style="margin-top:1.6rem">🫙 Potinho de créditos</h2>' +
+    '<div style="display:flex; gap:.5rem; flex-wrap:wrap">' + daughterChips() + '</div>' +
+    '<div class="card center"><div style="font-size:2.4rem">🫙</div>' +
+    '<div style="font-size:1.6rem"><strong>' + d.credits + '</strong> créditos</div>' +
+    '<p class="dim small">Quando uma figurinha já é Diamante, cada repetição da ação vira 1 crédito aqui.</p></div>' +
+    '<div class="card"><h3>Trocar créditos (regras da mamãe)</h3>' +
+    '<button class="btn primary" id="exchPointBtn" ' + (d.credits>=r.creditsForPoint?'':'disabled') + '>Trocar ' + r.creditsForPoint + ' créditos por 1 ponto válido</button>' +
+    '<p class="dim small">Faltam ' + Math.max(0, r.creditsForPoint - d.credits) + ' créditos para essa troca.</p>' +
+    '<button class="btn" id="exchHelpBtn" ' + (d.credits>=r.creditsToHelpSister?'':'disabled') + '>Usar ' + r.creditsToHelpSister + ' créditos para ajudar ' + esc(sis.nickname) + '</button>' +
+    '<p class="dim small">Ajudar a irmã coloca 1 crédito de presente no potinho dela.</p></div></div>';
+}
+function slidePremios(d){
+  var round = d.currentRound, done = d.prizeDone[String(round)];
+  var html = '<div class="slide-inner"><h2 style="margin-top:1.6rem">🎁 Prêmios do álbum</h2>' +
+    '<div style="display:flex; gap:.5rem; flex-wrap:wrap">' + daughterChips() + '</div>';
+  if(d.chosen.length){
+    html += '<div class="card"><h3>Prêmio já escolhido 🏆</h3>' + d.chosen.map(function(c){
+      var p = state.prizes.find(function(x){ return x.id===c.prizeId; });
+      return '<div>' + (p ? '🎉 <strong>' + esc(p.title) + '</strong> <span class="dim small">(Álbum nº ' + c.round + ')</span>' : '') + '</div>';
+    }).join("") + '</div>';
+  }
+  if(albumComplete(d) && !done){
+    if(state.prizes.length === 0){
+      html += '<div class="card dim">O álbum está completo! A mamãe ainda não cadastrou os prêmios escondidos — quando ela cadastrar, as raspadinhas aparecem aqui.</div>';
+    } else {
+      html += '<div class="card"><h3>Álbum completo! 🎉</h3><p class="dim small">Raspe uma raspadinha para revelar um prêmio. Você escolhe <strong>1</strong>; os outros vão para o Cofre de Sonhos.</p><div id="prizeScratchList">' +
+        state.prizes.map(function(p){
+          return '<div class="prize-scratch" data-prize="' + p.id + '"><div class="prize-inside">' +
+            '<div style="font-size:1.8rem">🎁</div><strong>' + esc(p.title) + '</strong>' +
+            (p.detail ? '<div class="small">' + esc(p.detail) + '</div>' : '') +
+            '<div style="margin-top:.5rem"><button class="btn gold small" data-choose-prize="' + p.id + '">Escolher este prêmio</button></div></div>' +
+            '<canvas></canvas></div>';
+        }).join("") + '</div></div>';
+    }
+  } else if(!done){
+    html += '<div class="card dim">Complete o Álbum nº ' + round + ' para liberar as raspadinhas de prêmio.</div>' + albumProgressHTML(d);
+  }
+  html += '<div class="card"><h3>🗝️ Cofre de Sonhos</h3>' +
+    (d.vault.length ? d.vault.map(function(pid){
+      var p = state.prizes.find(function(x){ return x.id===pid; });
+      return p ? '<div>💭 ' + esc(p.title) + ' <span class="dim small">— meta do próximo álbum</span></div>' : '';
+    }).join("") : '<p class="dim small">Os prêmios não escolhidos ficam guardados aqui como sonhos para o próximo álbum.</p>') +
+    '</div></div>';
+  return html;
+}
+function slidePerfil(d){
+  var html = '<div class="slide-inner"><h2 style="margin-top:1.6rem">' + styleEmoji(d.style) + ' Meu perfil</h2>' +
+    '<p class="dim small">Aqui cada uma muda <strong>só o próprio jardim</strong> — sem senha, sem mexer no da irmã nem nas regras da mamãe.</p>' +
+    '<div style="display:flex; gap:.5rem; flex-wrap:wrap">' + daughterChips() + '</div>' +
+    '<div class="card"><label class="lbl" for="pfNick">Nome de carinho</label>' +
+    '<input id="pfNick" type="text" maxlength="24" value="' + esc(d.nickname) + '">' +
+    '<label class="lbl">Cor do meu jardim</label><div class="swatches">' +
+    PROFILE_COLORS.map(function(c){ return '<button class="swatch' + (d.color===c?' sel':'') + '" data-color="' + c + '" style="background:' + c + '" aria-label="Cor ' + c + '"></button>'; }).join("") +
+    '</div><label class="lbl">Meu estilo</label><div class="styles">' +
+    PROFILE_STYLES.map(function(s){ return '<button class="style-opt' + (d.style===s.key?' sel':'') + '" data-style="' + s.key + '">' + s.emoji + ' ' + s.label + '</button>'; }).join("") +
+    '</div><div style="margin-top:1rem"><button class="btn primary" id="pfSave">Salvar o meu perfil</button></div></div></div>';
+  return html;
+}
+function slideMemorias(d){
+  var html = '<div class="slide-inner"><h2 style="margin-top:1.6rem">💌 Memórias e Cartas da Mamãe</h2>' +
+    '<div style="display:flex; gap:.5rem; flex-wrap:wrap">' + daughterChips() + '</div>';
+  html += '<div class="card"><h3>Cartas da Mamãe</h3>' + state.worlds.map(function(w){
+    var open = worldComplete(d, w.id), body = state.letters[w.id] || "";
+    if(open) return '<div style="margin:.5rem 0"><strong>' + esc(w.name) + '</strong><div class="dim" style="white-space:pre-wrap">' + (body ? esc(body) : 'A mamãe ainda vai escrever esta carta…') + '</div></div>';
+    return '<div style="margin:.5rem 0" class="dim">🔒 Complete o mundo <strong>' + esc(w.name) + '</strong> para abrir a carta.</div>';
+  }).join("") + '</div>';
+  html += '<div class="card"><h3>Flores que já floresceram</h3>' +
+    (d.awards.length ? d.awards.slice(0,30).map(function(aw){
+      var a = actionById(aw.actionId); if(!a) return "";
+      return '<div class="list-row"><span>' + (ICONS[a.icon]||"🌷") + ' <strong>' + esc(a.title) + '</strong>' +
+        (aw.credit ? ' <span class="badge gold">virou crédito</span>' : ' <span class="badge">' + (tierOf({bronze:1,prata:2,ouro:3,diamante:4}[aw.tier]||0).label) + '</span>') +
+        (aw.phrase ? '<div class="dim small">“' + esc(aw.phrase) + '”</div>' : '') +
+        '</span><span class="dim small">' + fmtDate(aw.at) + '</span></div>';
+    }).join("") : '<p class="dim small">Nenhuma flor ainda — a primeira está a caminho.</p>') + '</div></div>';
+  return html;
+}
+function renderDeck(){
+  var deck = $("#deck"), d = daughter(ui.daughterId);
+  var slides = [ slideInicio(d) ];
+  state.worlds.forEach(function(w){ slides.push(slideWorld(d, w)); });
+  slides.push(slidePotinho(d), slidePremios(d), slidePerfil(d), slideMemorias(d));
+  deck.innerHTML = slides.map(function(s){ return '<section class="slide">' + s + '</section>'; }).join("");
+  $("#deckDots").innerHTML = slides.map(function(_, i){ return '<span class="' + (i===ui.slide?'on':'') + '"></span>'; }).join("");
+  bindDeckEvents();
+  deck.scrollLeft = ui.slide * deck.clientWidth;
+  initPrizeScratches(d);
+}
+function goToSlide(i){
+  var deck = $("#deck");
+  ui.slide = Math.max(0, Math.min(SLIDE_NAMES.length-1, i));
+  deck.scrollTo({ left: ui.slide * deck.clientWidth, behavior:"smooth" });
+  paintDots();
+}
+function paintDots(){
+  var dots = $("#deckDots").children;
+  for(var i=0;i<dots.length;i++) dots[i].classList.toggle("on", i===ui.slide);
+}
+function bindDeckEvents(){
+  var deck = $("#deck");
+  deck.querySelectorAll("[data-daughter]").forEach(function(b){
+    b.addEventListener("click", function(){ ui.daughterId = b.getAttribute("data-daughter"); renderDeck(); });
+  });
+  deck.querySelectorAll("[data-cheer]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var kind = b.getAttribute("data-cheer");
+      state.cheers.push({ id:"c"+Date.now()+Math.floor(Math.random()*999), daughterId: ui.daughterId,
+        kind: kind, actionId: b.getAttribute("data-action") || null, at: new Date().toISOString(), seen:false });
+      save(); toast("Avisinho enviado para a mamãe 💌");
+    });
+  });
+  var oa = $("#openAlbumBtn"); if(oa) oa.addEventListener("click", openAlbum);
+  var gs = $("#goScratchBtn"); if(gs) gs.addEventListener("click", function(){ goToSlide(7); });
+  var me = $("#momEntryBtn"); if(me) me.addEventListener("click", openMom);
+  var ib = $("#installBtn"); if(ib) ib.addEventListener("click", installApp);
+  var db = $("#downloadBtn"); if(db) db.addEventListener("click", downloadApp);
+  var ep = $("#exchPointBtn"); if(ep) ep.addEventListener("click", function(){
+    var d = daughter(ui.daughterId), r = state.rules;
+    if(d.credits >= r.creditsForPoint){ d.credits -= r.creditsForPoint; d.points += 1; save(); renderDeck(); toast("Trocou " + r.creditsForPoint + " créditos por 1 ponto! ⭐"); }
+  });
+  var eh = $("#exchHelpBtn"); if(eh) eh.addEventListener("click", function(){
+    var d = daughter(ui.daughterId), r = state.rules, sis = sisterOf(d);
+    if(d.credits >= r.creditsToHelpSister){ d.credits -= r.creditsToHelpSister; sis.credits += 1; save(); renderDeck(); toast("Você ajudou " + sis.nickname + " com 1 crédito de presente 🤲"); }
+  });
+  var pfSave = $("#pfSave");
+  if(pfSave){
+    var pendingColor = daughter(ui.daughterId).color, pendingStyle = daughter(ui.daughterId).style;
+    deck.querySelectorAll("[data-color]").forEach(function(b){ b.addEventListener("click", function(){
+      pendingColor = b.getAttribute("data-color");
+      deck.querySelectorAll("[data-color]").forEach(function(x){ x.classList.toggle("sel", x===b); });
+    });});
+    deck.querySelectorAll("[data-style]").forEach(function(b){ b.addEventListener("click", function(){
+      pendingStyle = b.getAttribute("data-style");
+      deck.querySelectorAll("[data-style]").forEach(function(x){ x.classList.toggle("sel", x===b); });
+    });});
+    pfSave.addEventListener("click", function(){
+      var d = daughter(ui.daughterId);
+      d.nickname = ($("#pfNick").value || d.short).trim() || d.short;
+      d.color = pendingColor; d.style = pendingStyle;
+      save(); renderDeck(); toast("Perfil de " + d.nickname + " salvo " + styleEmoji(d.style));
+    });
+  }
+  deck.querySelectorAll("[data-choose-prize]").forEach(function(b){
+    b.addEventListener("click", function(){ choosePrize(daughter(ui.daughterId), b.getAttribute("data-choose-prize")); });
+  });
+}
+function choosePrize(d, prizeId){
+  var round = String(d.currentRound);
+  if(d.prizeDone[round]) return;
+  d.chosen.push({ prizeId: prizeId, round: d.currentRound, at: new Date().toISOString() });
+  state.prizes.forEach(function(p){ if(p.id !== prizeId && d.vault.indexOf(p.id) < 0) d.vault.push(p.id); });
+  d.prizeDone[round] = true;
+  save(); renderDeck(); toast("Prêmio escolhido! Os outros foram para o Cofre de Sonhos 🗝️");
+}
+/* ---------------- raspadinha (canvas) ---------------- */
+function setupScratch(canvas, cover, onReveal){
+  if(!canvas) return;
+  var rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = Math.max(120, Math.floor(rect.width));
+  canvas.height = Math.max(90, Math.floor(rect.height));
+  var c = canvas.getContext("2d");
+  c.fillStyle = cover; c.fillRect(0,0,canvas.width,canvas.height);
+  c.fillStyle = "rgba(255,255,255,.85)"; c.font = "900 20px sans-serif"; c.textAlign = "center";
+  c.fillText("✦ Raspe ✦", canvas.width/2, canvas.height/2 + 7);
+  var drawing = false, revealed = false;
+  function pos(e){ var r = canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) }; }
+  function scratch(e){
+    if(!drawing) return;
+    var p = pos(e);
+    c.globalCompositeOperation = "destination-out";
+    c.beginPath(); c.arc(p.x, p.y, 22, 0, Math.PI*2); c.fill();
+    c.globalCompositeOperation = "source-over";
+  }
+  function check(){
+    if(revealed) return;
+    try{
+      var data = c.getImageData(0,0,canvas.width,canvas.height).data, clear = 0, total = 0;
+      for(var i=3;i<data.length;i+=16){ total++; if(data[i]===0) clear++; }
+      if(total && clear/total > 0.42){ revealed = true; c.clearRect(0,0,canvas.width,canvas.height); onReveal && onReveal(); }
+    }catch(e){}
+  }
+  canvas.addEventListener("pointerdown", function(e){ drawing = true; canvas.setPointerCapture(e.pointerId); scratch(e); });
+  canvas.addEventListener("pointermove", scratch);
+  canvas.addEventListener("pointerup", function(){ drawing = false; check(); });
+  canvas.addEventListener("pointercancel", function(){ drawing = false; });
+}
+function initPrizeScratches(d){
+  document.querySelectorAll(".prize-scratch").forEach(function(box){
+    setupScratch(box.querySelector("canvas"), "#c9a227", null);
+  });
+}
+</script>
+
+<script>
+/* ============================ MEU ÁLBUM (tela cheia) ============================ */
+var albumPage = 0;
+function gardenSVG(){
+  return '<svg viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block" aria-hidden="true">' +
+  '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c7a3f"/><stop offset=".7" stop-color="#1d5527"/><stop offset="1" stop-color="#173d1e"/></linearGradient></defs>' +
+  '<rect width="400" height="700" fill="url(#sky)"/>' +
+  '<circle cx="322" cy="105" r="42" fill="#fad54a"/>' +
+  '<g stroke="#2a7a38" stroke-width="7"><line x1="70" y1="560" x2="70" y2="430"/><line x1="150" y1="570" x2="150" y2="380"/><line x1="235" y1="565" x2="235" y2="415"/><line x1="315" y1="570" x2="315" y2="450"/></g>' +
+  '<g><circle cx="70" cy="405" r="30" fill="#ff7d8a"/><circle cx="70" cy="405" r="12" fill="#ffd54a"/>' +
+  '<circle cx="150" cy="348" r="38" fill="#e77fa2"/><circle cx="150" cy="348" r="15" fill="#ffd54a"/>' +
+  '<circle cx="235" cy="385" r="32" fill="#ffa83c"/><circle cx="235" cy="385" r="13" fill="#ffe066"/>' +
+  '<circle cx="315" cy="420" r="28" fill="#a78bfa"/><circle cx="315" cy="420" r="11" fill="#ffd54a"/></g>' +
+  '<g fill="#4aa454"><ellipse cx="52" cy="480" rx="20" ry="10" transform="rotate(-30 52 480)"/><ellipse cx="172" cy="450" rx="22" ry="10" transform="rotate(25 172 450)"/><ellipse cx="255" cy="480" rx="20" ry="10" transform="rotate(-25 255 480)"/></g>' +
+  '<rect x="0" y="548" width="400" height="152" fill="#7a4f2c"/><rect x="0" y="548" width="400" height="34" fill="#925e36"/>' +
+  '<g fill="#63b06b"><circle cx="105" cy="530" r="9"/><circle cx="118" cy="522" r="8"/><circle cx="282" cy="532" r="9"/><circle cx="295" cy="524" r="8"/></g>' +
+  '</svg>';
+}
+/* 7 lugares por página, em tamanhos e posições desiguais (colagem). */
+var SLOTS = [
+  {x:4,  y:2,  w:42, h:33, r:-3}, {x:53, y:4,  w:43, h:29, r:2},
+  {x:7,  y:40, w:29, h:29, r:2},  {x:41, y:36, w:27, h:37, r:-2},
+  {x:73, y:37, w:25, h:33, r:3},  {x:6,  y:74, w:40, h:23, r:-1},
+  {x:55, y:76, w:41, h:21, r:1}
+];
+var SCRATCH_PHRASES = ["✦ Você brilha! ✦","✦ Que orgulho! ✦","✦ Flor rara! ✦","✦ Continue florescendo! ✦","✦ A mamãe te ama! ✦","✦ Estrela do jardim! ✦","✦ Você consegue! ✦"];
+function albumPages(d){
+  var pages = [];
+  pages.push({type:"cover"});
+  for(var p=0;p<7;p++) pages.push({type:"spots", page:p});
+  pages.push({type:"end"});
+  return pages;
+}
+function renderAlbum(){
+  var d = daughter(ui.daughterId);
+  var stage = $("#albumStage");
+  var pages = albumPages(d);
+  var spots = d.albumSpots[String(d.currentRound)] || [];
+  stage.innerHTML = pages.map(function(pg, idx){
+    var cls = "album-page" + (idx===albumPage ? " cur" : "") + (pg.type==="cover" ? " album-cover" : "");
+    var style = 'background:' + (pg.type==="cover" ? "#173d1e" : "linear-gradient(180deg,#1a3a1c,#122b14)") + ';';
+    var inner = "";
+    if(pg.type === "cover"){
+      inner = '<div class="cover-bg">' + gardenSVG() + '</div>' +
+        '<div class="cover-name">' + esc(d.nickname) + '</div>' +
+        '<div class="cover-num">ÁLBUM Nº ' + d.currentRound + '</div>';
+    } else if(pg.type === "spots"){
+      var rotated = SLOTS.map(function(_, i){ return SLOTS[(i + pg.page) % SLOTS.length]; });
+      inner = '<div class="spots">' + rotated.map(function(slot, si){
+        var st = 'left:' + slot.x + '%;top:' + slot.y + '%;width:' + slot.w + '%;height:' + slot.h + '%;transform:rotate(' + slot.r + 'deg);';
+        if(si === 6){
+          var key = d.currentRound + ":" + pg.page;
+          if(d.scratchedPages[key]){
+            return '<div class="spot scratch-spot" style="' + st + '"><span class="scratch-label">' + SCRATCH_PHRASES[pg.page % SCRATCH_PHRASES.length] + '</span></div>';
+          }
+          return '<div class="spot scratch-spot" style="' + st + '"><span class="scratch-label">✦ Raspe ✦</span><canvas data-scratch-page="' + pg.page + '"></canvas></div>';
+        }
+        var spotIdx = pg.page * 6 + si;
+        var actionId = spots[spotIdx];
+        var a = actionId ? actionById(actionId) : null;
+        if(a){
+          var tier = tierOf(stickerOf(d, a.id).count);
+          return '<div class="spot sticker-spot filled sticker-' + tier.cls + '" style="' + st + ' border-color:' +
+            ({none:"#b9c6ae",bronze:"#b0793f",prata:"#9aa5ad",ouro:"#d9a514",diamante:"#5ec8d8"})[tier.cls] +
+            ';background:rgba(255,255,255,.12)"><span class="spot-emoji">' + (ICONS[a.icon]||"🌷") + '</span><span class="spot-name">' + esc(a.title) + '</span><span class="spot-name">' + tier.label + '</span></div>';
+        }
+        return '<div class="spot sticker-spot" style="' + st + '"><span class="spot-num">' + (spotIdx+1) + '</span></div>';
+      }).join("") + '</div>';
+    } else {
+      var complete = albumComplete(d), done = !!d.prizeDone[String(d.currentRound)];
+      var hasNext = roundActions(d.currentRound + 1).length > 0;
+      inner = '<div class="center" style="margin:auto; max-width:420px">' +
+        '<div style="font-size:2.6rem">📖</div><h2>Fim deste álbum</h2>' +
+        (complete
+          ? (done
+              ? (hasNext
+                  ? '<p class="dim">Você completou o Álbum nº ' + d.currentRound + ' e já escolheu o prêmio!</p><button class="btn primary" id="nextRoundBtn">Abrir o Álbum nº ' + (d.currentRound+1) + '</button>'
+                  : '<p class="dim">Álbum completo e prêmio escolhido! A mamãe cria a próxima rodada de figurinhas inéditas no Modo Mamãe.</p>')
+              : '<p class="dim">Álbum completo! Falta raspar e escolher o prêmio — é no slide <strong>Prêmios do álbum</strong>.</p><button class="btn gold" id="endGoScratch">Ir para as raspadinhas de prêmio</button>')
+          : '<p class="dim">Ainda faltam figurinhas neste álbum. Continue florescendo!</p>') +
+        '</div>';
+    }
+    return '<div class="' + cls + '" style="' + style + '">' + inner + '</div>';
+  }).join("");
+  $("#albumDots").innerHTML = pages.map(function(_, i){ return '<span class="' + (i===albumPage?'on':'') + '"></span>'; }).join("");
+  /* raspadinhas das páginas */
+  stage.querySelectorAll("canvas[data-scratch-page]").forEach(function(cv){
+    setupScratch(cv, "#c9a227", function(){
+      var d2 = daughter(ui.daughterId);
+      d2.scratchedPages[d2.currentRound + ":" + cv.getAttribute("data-scratch-page")] = true;
+      save(); renderAlbum();
+    });
+  });
+  var nr = $("#nextRoundBtn");
+  if(nr) nr.addEventListener("click", function(){
+    var d2 = daughter(ui.daughterId);
+    d2.currentRound += 1; save(); albumPage = 0; renderAlbum(); renderDeck();
+    toast("Álbum nº " + d2.currentRound + " aberto — figurinhas inéditas! 📖");
+  });
+  var eg = $("#endGoScratch");
+  if(eg) eg.addEventListener("click", function(){ closeAlbum(); goToSlide(7); });
+}
+function openAlbum(){
+  albumPage = 0;
+  renderAlbum();
+  $("#albumView").classList.add("open");
+}
+function closeAlbum(){ $("#albumView").classList.remove("open"); }
+$("#albumClose").addEventListener("click", closeAlbum);
+(function(){
+  var stage = $("#albumStage"), sx = 0, sy = 0;
+  stage.addEventListener("touchstart", function(e){ sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive:true});
+  stage.addEventListener("touchend", function(e){
+    var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if(Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) turnAlbum(dx < 0 ? 1 : -1);
+  }, {passive:true});
+  stage.addEventListener("click", function(e){
+    if(e.target.closest(".spot") || e.target.closest("button")) return;
+    var r = stage.getBoundingClientRect(), x = e.clientX - r.left;
+    if(x > r.width * 0.62) turnAlbum(1);
+    else if(x < r.width * 0.38) turnAlbum(-1);
+  });
+})();
+function turnAlbum(dir){
+  var total = albumPages(daughter(ui.daughterId)).length;
+  albumPage = Math.max(0, Math.min(total - 1, albumPage + dir));
+  renderAlbum();
+}
+</script>
+
+<script>
+/* ============================ MODO MAMÃE ============================ */
+var momTab = "pontos", momDaughter = "maria";
+function momLogged(){ try{ return sessionStorage.getItem(MOM_SESSION_KEY) === "1"; }catch(e){ return false; } }
+function setMomSession(on){
+  try{ if(on) sessionStorage.setItem(MOM_SESSION_KEY, "1"); else sessionStorage.removeItem(MOM_SESSION_KEY); }catch(e){}
+}
+function openMom(){
+  $("#deck").style.display = "none";
+  $("#deckNav").style.display = "none";
+  $("#momView").classList.add("open");
+  if(momLogged()) renderMomHome(); else renderPinGate();
+  $("#momView").scrollTop = 0;
+}
+function exitMom(){
+  setMomSession(false);
+  $("#momView").classList.remove("open");
+  $("#deck").style.display = "";
+  $("#deckNav").style.display = "";
+  renderDeck();
+}
+function pinField(id, label){
+  return '<label class="lbl" for="' + id + '">' + label + '</label><div class="eye-row">' +
+    '<input id="' + id + '" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••">' +
+    '<button class="eye-btn" type="button" data-eye="' + id + '" aria-label="Mostrar ou esconder a senha">👁</button></div>';
+}
+function bindEyes(root){
+  root.querySelectorAll("[data-eye]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var inp = document.getElementById(b.getAttribute("data-eye"));
+      inp.type = inp.type === "password" ? "text" : "password";
+      b.textContent = inp.type === "password" ? "👁" : "🙈";
+    });
+  });
+}
+function validPin(v){ return /^[0-9]{4,8}$/.test(v); }
+function renderPinGate(){
+  var v = $("#momView");
+  if(!state.pin){
+    v.innerHTML = '<div class="pin-wrap"><div style="font-size:2.6rem">🔒</div>' +
+      '<h2>Crie a senha da mamãe</h2>' +
+      '<p class="dim small">Um número de 4 a 8 dígitos, só seu. Com ele você comanda o jardim; sem ele, o aplicativo fica no modo de acompanhar.</p>' +
+      pinField("pinNew1","Senha") + pinField("pinNew2","Repita a senha") +
+      '<div style="margin-top:1rem; display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap">' +
+      '<button class="btn primary" id="pinCreate">Criar senha e entrar</button>' +
+      '<button class="btn" id="pinBack">Voltar ao jardim</button></div></div>';
+    bindEyes(v);
+    $("#pinBack").addEventListener("click", exitMom);
+    $("#pinCreate").addEventListener("click", function(){
+      var a = $("#pinNew1").value.trim(), b = $("#pinNew2").value.trim();
+      if(!validPin(a)){ toast("A senha precisa ter de 4 a 8 números."); return; }
+      if(a !== b){ toast("As senhas não são iguais. Confira e tente de novo."); return; }
+      state.pin = a; save(); setMomSession(true); renderMomHome(); toast("Senha criada. Bem-vinda, mamãe! 🌷");
+    });
+  } else {
+    v.innerHTML = '<div class="pin-wrap"><div style="font-size:2.6rem">🔒</div>' +
+      '<h2>Senha da mamãe</h2><p class="dim small">Digite a sua senha para comandar o jardim.</p>' +
+      pinField("pinLogin","Senha") +
+      '<div style="margin-top:1rem; display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap">' +
+      '<button class="btn primary" id="pinEnter">Entrar</button>' +
+      '<button class="btn" id="pinBack">Voltar ao jardim</button></div></div>';
+    bindEyes(v);
+    $("#pinBack").addEventListener("click", exitMom);
+    $("#pinEnter").addEventListener("click", function(){
+      if($("#pinLogin").value.trim() === state.pin){ setMomSession(true); renderMomHome(); }
+      else toast("Senha incorreta. Tente de novo.");
+    });
+  }
+}
+function momTabsHTML(){
+  var unseen = state.cheers.filter(function(c){ return !c.seen; }).length;
+  var tabs = [["pontos","⭐ Dar pontos"],["avisinhos","🔔 Avisinhos" + (unseen ? " (" + unseen + ")" : "")],
+    ["acoes","🌱 Ações e regras"],["premios","🎁 Prêmios"],["cartas","💌 Cartas"],["ajustes","⚙️ Ajustes"]];
+  return '<div class="mom-tabs">' + tabs.map(function(t){
+    return '<button class="mom-tab' + (momTab===t[0]?' sel':'') + '" data-momtab="' + t[0] + '">' + t[1] + '</button>';
+  }).join("") + '</div>';
+}
+function renderMomHome(){
+  var v = $("#momView");
+  var head = '<div class="mom-inner"><div style="display:flex; justify-content:space-between; align-items:center; gap:.6rem; flex-wrap:wrap">' +
+    '<h2>🔒 Modo Mamãe</h2><button class="btn small" id="momExit">← Voltar ao jardim</button></div>' + momTabsHTML();
+  var body = "";
+  if(momTab === "pontos") body = momPontosHTML();
+  else if(momTab === "avisinhos") body = momAvisinhosHTML();
+  else if(momTab === "acoes") body = momAcoesHTML();
+  else if(momTab === "premios") body = momPremiosHTML();
+  else if(momTab === "cartas") body = momCartasHTML();
+  else if(momTab === "ajustes") body = momAjustesHTML();
+  v.innerHTML = head + body + '</div>';
+  bindMomEvents();
+}
+function momPontosHTML(){
+  var d = daughter(momDaughter);
+  var html = '<label class="lbl" for="momPhrase">Frase de parabéns (fica guardada na memória da flor)</label>' +
+    '<input id="momPhrase" type="text" maxlength="120" placeholder="Ex.: Que orgulho de você!">' +
+    '<div style="display:flex; gap:.5rem; flex-wrap:wrap; margin:.7rem 0">' +
+    state.daughters.map(function(dd){
+      return '<button class="chip' + (momDaughter===dd.id?' sel':'') + '" data-momdaughter="' + dd.id + '"><span class="dot" style="background:' + dd.color + '"></span>' + esc(dd.nickname) + '</button>';
+    }).join("") + '</div>' +
+    '<p class="dim small">Álbum nº ' + d.currentRound + ' de ' + esc(d.nickname) + ' · ⭐ ' + d.points + ' pontos · 🫙 ' + d.credits + ' créditos. Peça de irmãs vale para as duas de uma vez.</p>';
+  state.worlds.forEach(function(w){
+    var acts = roundActions(d.currentRound).filter(function(a){ return a.worldId===w.id; });
+    if(!acts.length) return;
+    html += '<h3 style="margin-top:1rem">' + esc(w.name) + '</h3>';
+    acts.forEach(function(a){
+      var st = stickerOf(d, a.id), tier = tierOf(st.count);
+      html += '<div class="action-card"><div class="sticker ' + tier.cls + '"><span>' + (ICONS[a.icon]||"🌷") + '</span><span class="tier">' + tier.label + '</span></div>' +
+        '<div class="grow"><strong>' + esc(a.title) + '</strong><div class="small dim">' + (st.count ? st.count + 'x · ' + tier.label : 'Semente') + (a.kind==="duo" ? ' · peça de irmãs' : '') + '</div></div>' +
+        '<button class="btn primary small" data-give="' + a.id + '">Dar ponto</button></div>';
+    });
+  });
+  return html;
+}
+function momAvisinhosHTML(){
+  if(!state.cheers.length) return '<div class="card dim">Nenhum avisinho por enquanto. Quando elas tocarem em “Fiz sozinha!”, “Consegui!” ou “Quero ajudar!”, aparece aqui.</div>';
+  return state.cheers.slice().reverse().map(function(c){
+    var d = daughter(c.daughterId), a = c.actionId ? actionById(c.actionId) : null;
+    return '<div class="card" style="' + (c.seen ? 'opacity:.65' : '') + '"><strong>' + esc(d.nickname) + '</strong>: ' + esc(CHEERS[c.kind]||c.kind) +
+      (a ? '<div class="small dim">' + esc(a.title) + '</div>' : '') +
+      '<div class="small dim">' + fmtDate(c.at) + '</div>' +
+      '<div style="display:flex; gap:.5rem; margin-top:.5rem; flex-wrap:wrap">' +
+      (a && !c.seen ? '<button class="btn primary small" data-cheer-give="' + c.id + '">Dar ponto por esta ação</button>' : '') +
+      (!c.seen ? '<button class="btn small" data-cheer-seen="' + c.id + '">Marcar como visto</button>' : '<span class="badge">visto</span>') +
+      '</div></div>';
+  }).join("");
+}
+function momAcoesHTML(){
+  var r = state.rules;
+  var html = '<div class="card"><h3>Regras dos créditos</h3>' +
+    '<label class="lbl" for="rulePoint">Créditos para trocar por 1 ponto válido</label><input id="rulePoint" type="number" min="1" max="999" value="' + r.creditsForPoint + '">' +
+    '<label class="lbl" for="ruleHelp">Créditos para ajudar a irmã</label><input id="ruleHelp" type="number" min="1" max="999" value="' + r.creditsToHelpSister + '">' +
+    '<div style="margin-top:.7rem"><button class="btn primary" id="rulesSave">Salvar regras</button></div></div>';
+  html += '<div class="card"><h3>Nova ação / nova rodada</h3>' +
+    '<label class="lbl" for="naTitle">Título da ação</label><input id="naTitle" type="text" maxlength="90">' +
+    '<label class="lbl" for="naWorld">Mundo</label><select id="naWorld">' + state.worlds.map(function(w){ return '<option value="' + w.id + '">' + esc(w.name) + '</option>'; }).join("") + '</select>' +
+    '<label class="lbl" for="naRound">Rodada (álbum)</label><select id="naRound">' +
+    (function(){ var o=""; for(var i=1;i<=maxRound()+1;i++) o += '<option value="' + i + '"' + (i===maxRound()+1?' selected':'') + '>Álbum nº ' + i + (i===maxRound()+1 ? ' (nova rodada)' : '') + '</option>'; return o; })() + '</select>' +
+    '<label class="lbl" for="naPoints">Pontos</label><input id="naPoints" type="number" min="1" max="9" value="1">' +
+    '<label class="lbl" for="naKind">Tipo</label><select id="naKind"><option value="solo">Sozinha</option><option value="duo">Peça de irmãs (as duas juntas)</option></select>' +
+    '<label class="lbl" for="naIcon">Desenho</label><select id="naIcon">' + Object.keys(ICONS).map(function(k){ return '<option value="' + k + '">' + ICONS[k] + ' ' + k + '</option>'; }).join("") + '</select>' +
+    '<div style="margin-top:.7rem"><button class="btn primary" id="naAdd">Adicionar ação</button></div>' +
+    '<p class="dim small">Para uma rodada nova, cadastre 7 ações inéditas no álbum novo — nenhuma figurinha se repete entre álbuns.</p></div>';
+  for(var round=1; round<=maxRound(); round++){
+    var acts = state.actions.filter(function(a){ return a.round===round; });
+    if(!acts.length) continue;
+    html += '<h3>Álbum nº ' + round + '</h3>';
+    acts.forEach(function(a){
+      html += '<div class="card"><label class="lbl">Título</label><input type="text" maxlength="90" value="' + esc(a.title) + '" data-act-title="' + a.id + '">' +
+        '<div style="display:flex; gap:.5rem; flex-wrap:wrap"><span style="flex:1; min-width:7rem"><label class="lbl">Pontos</label><input type="number" min="1" max="9" value="' + a.points + '" data-act-points="' + a.id + '"></span>' +
+        '<span style="flex:1; min-width:9rem"><label class="lbl">Tipo</label><select data-act-kind="' + a.id + '"><option value="solo"' + (a.kind==="solo"?" selected":"") + '>Sozinha</option><option value="duo"' + (a.kind==="duo"?" selected":"") + '>Peça de irmãs</option></select></span></div>' +
+        '<label style="display:flex; gap:.5rem; align-items:center; margin:.6rem 0"><input type="checkbox" style="width:auto" data-act-active="' + a.id + '"' + (a.active?" checked":"") + '> Ação valendo neste álbum</label>' +
+        '<button class="btn small" data-act-save="' + a.id + '">Salvar ação</button></div>';
+    });
+  }
+  return html;
+}
+function momPremiosHTML(){
+  var html = '<p class="dim small">Cadastre aqui as surpresas, escondidas das meninas. Quando uma delas completar o álbum, ela raspa as raspadinhas, escolhe 1 — e as outras vão para o Cofre de Sonhos dela.</p>' +
+    '<div class="card"><h3>Novo prêmio</h3><label class="lbl" for="npTitle">Prêmio</label><input id="npTitle" type="text" maxlength="80">' +
+    '<label class="lbl" for="npDetail">Detalhe (opcional)</label><input id="npDetail" type="text" maxlength="120">' +
+    '<div style="margin-top:.7rem"><button class="btn primary" id="npAdd">Adicionar prêmio</button></div></div>';
+  if(!state.prizes.length) html += '<div class="card dim">Nenhum prêmio cadastrado ainda. Cadastre pelo menos um para a escolha aparecer quando o álbum fechar.</div>';
+  state.prizes.forEach(function(p){
+    html += '<div class="card"><label class="lbl">Prêmio</label><input type="text" maxlength="80" value="' + esc(p.title) + '" data-prize-title="' + p.id + '">' +
+      '<label class="lbl">Detalhe</label><input type="text" maxlength="120" value="' + esc(p.detail||"") + '" data-prize-detail="' + p.id + '">' +
+      '<div style="display:flex; gap:.5rem; margin-top:.6rem"><button class="btn small" data-prize-save="' + p.id + '">Salvar</button>' +
+      '<button class="btn danger small" data-prize-del="' + p.id + '">Apagar</button></div></div>';
+  });
+  return html;
+}
+function momCartasHTML(){
+  return '<p class="dim small">Escreva uma carta secreta para cada mundo. Ela abre quando a filha completar todas as ações daquele mundo no álbum atual.</p>' +
+    state.worlds.map(function(w){
+      return '<div class="card"><h3>' + esc(w.name) + '</h3><textarea rows="4" data-letter="' + w.id + '" placeholder="Sua carta para este mundo…">' + esc(state.letters[w.id]||"") + '</textarea></div>';
+    }).join("") + '<button class="btn primary" id="lettersSave">Salvar cartas</button>';
+}
+function momAjustesHTML(){
+  var html = '<div class="card"><h3>Trocar a senha da mamãe</h3>' +
+    pinField("pinCurrent","Senha atual") + pinField("pinNewA","Nova senha") + pinField("pinNewB","Repita a nova senha") +
+    '<div style="margin-top:.7rem"><button class="btn primary" id="pinChange">Trocar senha</button></div></div>';
+  html += '<div class="card"><h3>Nomes das meninas</h3>' + state.daughters.map(function(d){
+    return '<label class="lbl">Nome completo</label><input type="text" maxlength="40" value="' + esc(d.name) + '" data-dname="' + d.id + '">' +
+           '<label class="lbl">Nome curto</label><input type="text" maxlength="20" value="' + esc(d.short) + '" data-dshort="' + d.id + '">';
+  }).join("") + '<div style="margin-top:.7rem"><button class="btn" id="namesSave">Salvar nomes</button></div></div>';
+  html += '<div class="card"><h3>Cópia de segurança</h3><p class="dim small">Cada celular guarda o seu próprio jardim. Exporte a cópia deste aparelho e importe em outro para levar os dados junto.</p>' +
+    '<div style="display:flex; gap:.5rem; flex-wrap:wrap"><button class="btn" id="exportBtn">Exportar cópia</button>' +
+    '<label class="btn" for="importFile">Importar cópia</label><input id="importFile" type="file" accept="application/json" class="hidden"></div></div>';
+  return html;
+}
+function bindMomEvents(){
+  var v = $("#momView");
+  $("#momExit").addEventListener("click", exitMom);
+  v.querySelectorAll("[data-momtab]").forEach(function(b){ b.addEventListener("click", function(){ momTab = b.getAttribute("data-momtab"); renderMomHome(); }); });
+  v.querySelectorAll("[data-momdaughter]").forEach(function(b){ b.addEventListener("click", function(){ momDaughter = b.getAttribute("data-momdaughter"); renderMomHome(); }); });
+  v.querySelectorAll("[data-give]").forEach(function(b){ b.addEventListener("click", function(){
+    var a = actionById(b.getAttribute("data-give")); if(!a) return;
+    var phrase = ($("#momPhrase") ? $("#momPhrase").value : "").trim();
+    var res = applyAward(momDaughter, a, phrase);
+    var main = res[0];
+    toast(main.credit ? "Repetição virou 1 crédito no potinho! 🫙" : "Figurinha agora está em " + main.tier.label + "! 🌷");
+    renderMomHome();
+  });});
+  v.querySelectorAll("[data-cheer-seen]").forEach(function(b){ b.addEventListener("click", function(){
+    var c = state.cheers.find(function(x){ return x.id===b.getAttribute("data-cheer-seen"); });
+    if(c){ c.seen = true; save(); renderMomHome(); }
+  });});
+  v.querySelectorAll("[data-cheer-give]").forEach(function(b){ b.addEventListener("click", function(){
+    var c = state.cheers.find(function(x){ return x.id===b.getAttribute("data-cheer-give"); });
+    if(!c) return;
+    var a = actionById(c.actionId);
+    if(a){ applyAward(c.daughterId, a, ""); toast("Ponto dado para " + daughter(c.daughterId).nickname + "! ⭐"); }
+    c.seen = true; save(); renderMomHome();
+  });});
+  var rs = $("#rulesSave"); if(rs) rs.addEventListener("click", function(){
+    var p = parseInt($("#rulePoint").value,10), h = parseInt($("#ruleHelp").value,10);
+    if(p>0) state.rules.creditsForPoint = p;
+    if(h>0) state.rules.creditsToHelpSister = h;
+    save(); toast("Regras salvas! 🌱");
+  });
+  var na = $("#naAdd"); if(na) na.addEventListener("click", function(){
+    var title = $("#naTitle").value.trim(); if(!title){ toast("Escreva o título da ação."); return; }
+    state.actions.push({ id:"x"+Date.now(), worldId: $("#naWorld").value, title:title, detail:"",
+      points: Math.max(1, parseInt($("#naPoints").value,10)||1), kind: $("#naKind").value,
+      icon: $("#naIcon").value, round: parseInt($("#naRound").value,10)||1, active:true });
+    save(); renderMomHome(); toast("Ação adicionada! 🌷");
+  });
+  v.querySelectorAll("[data-act-save]").forEach(function(b){ b.addEventListener("click", function(){
+    var id = b.getAttribute("data-act-save"), a = actionById(id); if(!a) return;
+    a.title = v.querySelector('[data-act-title="' + id + '"]').value.trim() || a.title;
+    a.points = Math.max(1, parseInt(v.querySelector('[data-act-points="' + id + '"]').value,10)||1);
+    a.kind = v.querySelector('[data-act-kind="' + id + '"]').value;
+    a.active = v.querySelector('[data-act-active="' + id + '"]').checked;
+    save(); toast("Ação salva! 🌱");
+  });});
+  var np = $("#npAdd"); if(np) np.addEventListener("click", function(){
+    var title = $("#npTitle").value.trim(); if(!title){ toast("Escreva o prêmio."); return; }
+    state.prizes.push({ id:"p"+Date.now(), title:title, detail: $("#npDetail").value.trim() });
+    save(); renderMomHome(); toast("Prêmio cadastrado, escondidinho! 🎁");
+  });
+  v.querySelectorAll("[data-prize-save]").forEach(function(b){ b.addEventListener("click", function(){
+    var id = b.getAttribute("data-prize-save"), p = state.prizes.find(function(x){ return x.id===id; }); if(!p) return;
+    p.title = v.querySelector('[data-prize-title="' + id + '"]').value.trim() || p.title;
+    p.detail = v.querySelector('[data-prize-detail="' + id + '"]').value.trim();
+    save(); toast("Prêmio salvo! 🎁");
+  });});
+  v.querySelectorAll("[data-prize-del]").forEach(function(b){ b.addEventListener("click", function(){
+    var id = b.getAttribute("data-prize-del");
+    state.prizes = state.prizes.filter(function(x){ return x.id!==id; });
+    save(); renderMomHome(); toast("Prêmio apagado.");
+  });});
+  var ls = $("#lettersSave"); if(ls) ls.addEventListener("click", function(){
+    v.querySelectorAll("[data-letter]").forEach(function(t){ state.letters[t.getAttribute("data-letter")] = t.value; });
+    save(); toast("Cartas salvas! 💌");
+  });
+  bindEyes(v);
+  var pc = $("#pinChange"); if(pc) pc.addEventListener("click", function(){
+    if($("#pinCurrent").value.trim() !== state.pin){ toast("A senha atual não confere."); return; }
+    var a = $("#pinNewA").value.trim(), b = $("#pinNewB").value.trim();
+    if(!validPin(a)){ toast("A nova senha precisa ter de 4 a 8 números."); return; }
+    if(a !== b){ toast("As senhas novas não são iguais."); return; }
+    state.pin = a; save(); toast("Senha trocada! 🔒"); renderMomHome();
+  });
+  var ns = $("#namesSave"); if(ns) ns.addEventListener("click", function(){
+    state.daughters.forEach(function(d){
+      var n = v.querySelector('[data-dname="' + d.id + '"]'), s = v.querySelector('[data-dshort="' + d.id + '"]');
+      if(n && n.value.trim()) d.name = n.value.trim();
+      if(s && s.value.trim()){ d.short = s.value.trim(); if(d.nickname === d.short) d.nickname = d.short; }
+    });
+    save(); toast("Nomes salvos! 🌷");
+  });
+  var ex = $("#exportBtn"); if(ex) ex.addEventListener("click", function(){
+    var blob = new Blob([JSON.stringify(state)], {type:"application/json"});
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = "pontosamadurecimento-copia.json"; a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  });
+  var imp = $("#importFile"); if(imp) imp.addEventListener("change", function(){
+    var f = imp.files && imp.files[0]; if(!f) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var parsed = migrateState(JSON.parse(String(reader.result)));
+        if(!parsed.daughters || !parsed.actions) throw new Error("formato");
+        state = parsed; window.PAM && (window.PAM.state = state);
+        save(); renderMomHome(); toast("Cópia importada! 🌷");
+      }catch(e){ toast("Não consegui ler essa cópia."); }
+    };
+    reader.readAsText(f);
+  });
+}
+</script>
+
+<script>
+/* ============================ SAIR / INSTALAR / NAVEGAÇÃO ============================ */
+document.getElementById("sairBtn").addEventListener("click", function(){
+  if($("#albumView").classList.contains("open")){ closeAlbum(); return; }
+  if($("#momView").classList.contains("open")){ exitMom(); return; }
+  try{ window.close(); }catch(e){}
+  $("#byeOverlay").classList.add("open");
+});
+document.getElementById("byeBack").addEventListener("click", function(){
+  $("#byeOverlay").classList.remove("open");
+});
+var deferredInstall = null;
+window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferredInstall = e; });
+function installApp(){
+  if(deferredInstall){
+    deferredInstall.prompt();
+    deferredInstall.userChoice.then(function(){ deferredInstall = null; });
+  } else {
+    toast("No Chrome: toque no menu ⋮ e depois em “Instalar app”.");
+  }
+}
+function downloadApp(){
+  fetch(window.location.href).then(function(r){ return r.blob(); }).then(function(blob){
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "pontos-de-amadurecimento.html";
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  }).catch(function(){ toast("Não consegui baixar agora. Tente pelo menu do Chrome."); });
+}
+var deckEl = document.getElementById("deck");
+deckEl.addEventListener("scroll", function(){
+  var idx = Math.round(deckEl.scrollLeft / Math.max(1, deckEl.clientWidth));
+  if(idx !== ui.slide){ ui.slide = idx; paintDots(); }
+}, {passive:true});
+document.getElementById("deckPrev").addEventListener("click", function(){ goToSlide(ui.slide - 1); });
+document.getElementById("deckNext").addEventListener("click", function(){ goToSlide(ui.slide + 1); });
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){ /* sem SW, o app segue online */ });
+  });
+}
+renderDeck();
+</script>
+</body>
+</html>
