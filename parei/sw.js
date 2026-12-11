@@ -1,5 +1,5 @@
-const CACHE = 'parei-v1';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icone-192.png', './icone-512.png', './icone-maskable.png', './previa.png'];
+const CACHE = 'parei-v2';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './Ícone 192 do PAREI.png', './Ícone 512 do PAREI.png', './Ícone maskable do PAREI.png', './Prévia do WhatsApp do PAREI.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(ASSETS.map(a => c.add(a)))).then(() => self.skipWaiting()));
 });

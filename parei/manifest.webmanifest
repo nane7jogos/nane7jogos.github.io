@@ -11,17 +11,17 @@
   "description": "Sorteie a letra, responda os temas em 30 segundos contra o robô e grite PAREI! Toque para jogar grátis.",
   "icons": [
     {
-      "src": "icone-192.png",
+      "src": "Ícone 192 do PAREI.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "icone-512.png",
+      "src": "Ícone 512 do PAREI.png",
       "sizes": "512x512",
       "type": "image/png"
     },
     {
-      "src": "icone-maskable.png",
+      "src": "Ícone maskable do PAREI.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
