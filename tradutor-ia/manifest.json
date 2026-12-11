@@ -10,8 +10,8 @@
   "theme_color": "#1b2145",
   "description": "Tradutor de português para a linguagem das IAs: texto, cor, foto, vídeo e pedidos em números — e como a IA entende.",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "Ícone 192 (3).png", "sizes": "192x192", "type": "image/png" },
+    { "src": "Ícone 512 (2).png", "sizes": "512x512", "type": "image/png" },
+    { "src": "Ícone maskable (3).png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

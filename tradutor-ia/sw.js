@@ -1,5 +1,5 @@
-const CACHE = 'tradutor-ia-v1';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const CACHE = 'tradutor-ia-v2';
+const ASSETS = ['./', './index.html', './manifest.json', './Ícone 192 (3).png', './Ícone 512 (2).png', './Ícone maskable (3).png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(ASSETS.map(a => c.add(a)))).then(() => self.skipWaiting()));
 });
