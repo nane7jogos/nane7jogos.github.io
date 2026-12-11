@@ -77,14 +77,22 @@ h1,h2,h3{margin:.2em 0;}
   padding:1rem; margin:.7rem 0;}
 .action-card{display:flex; gap:.8rem; align-items:center; background:var(--surface);
   border:1.5px solid var(--border); border-radius:var(--radius); padding:.75rem .85rem; margin:.55rem 0;}
-.sticker{flex:0 0 auto; width:3.6rem; height:3.6rem; border-radius:50%; display:flex; flex-direction:column;
-  align-items:center; justify-content:center; font-size:1.45rem; border:3px solid #b9c6ae; background:#e7eddd; position:relative;}
-.sticker .tier{font-size:.52rem; font-weight:800; letter-spacing:.02em; color:#33402a; text-transform:uppercase;}
+.sticker{flex:0 0 auto; width:3.7rem; height:3.7rem; border-radius:16px; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; font-size:1.45rem; border:3px solid #b9c6ae; background:#e7eddd; position:relative;
+  box-shadow:0 3px 8px rgba(0,0,0,.35);}
+.sticker .art-deco{position:absolute; inset:0; border-radius:12px; overflow:hidden; pointer-events:none;}
+.sticker .art-deco svg{width:100%; height:100%; display:block;}
+.sticker .sticker-emoji{font-size:1.7rem; line-height:1; z-index:2; filter:drop-shadow(0 2px 3px rgba(0,0,0,.45)); margin-bottom:.5rem;}
+.sticker .tier{position:absolute; bottom:.2rem; left:50%; transform:translateX(-50%); z-index:2; font-size:.5rem; font-weight:800;
+  letter-spacing:.03em; color:#fff; text-transform:uppercase; background:rgba(0,0,0,.45); padding:.08rem .4rem; border-radius:999px; white-space:nowrap;}
 .sticker.bronze{border-color:#b0793f; background:#f3e3d3;}
 .sticker.prata{border-color:#9aa5ad; background:#e8ecee;}
 .sticker.ouro{border-color:#d9a514; background:#f7ecc8;}
 .sticker.diamante{border-color:#5ec8d8; background:#d8f2f7; box-shadow:0 0 10px rgba(94,200,216,.55);}
 .sticker.none{opacity:.75;}
+.sticker-medal{position:absolute; top:-.5rem; right:-.5rem; width:1.55rem; height:1.55rem; border-radius:50%; z-index:3;
+  display:flex; align-items:center; justify-content:center; font-size:.85rem; border:2px solid #fff; box-shadow:0 2px 5px rgba(0,0,0,.45);}
+.medal-bronze{background:#b0793f;} .medal-prata{background:#9aa5ad;} .medal-ouro{background:#d9a514;} .medal-diamante{background:#5ec8d8;}
 .grow{flex:1 1 auto; min-width:0;}
 .badge{display:inline-block; font-size:.72rem; font-weight:800; border-radius:999px; padding:.12rem .55rem;
   background:var(--surface2); border:1px solid var(--border); color:var(--dim);}
@@ -120,9 +128,21 @@ h1,h2,h3{margin:.2em 0;}
 .spot{position:absolute; display:flex; flex-direction:column; align-items:center; justify-content:center;
   border-radius:16px; text-align:center; padding:.25rem;}
 .spot.sticker-spot{border:2.5px dashed rgba(255,255,255,.4); background:rgba(255,255,255,.06); color:var(--dim);}
-.spot.sticker-spot.filled{border-style:solid; color:var(--text);}
-.spot .spot-emoji{font-size:1.9rem; line-height:1;}
+.spot.sticker-spot.filled{border:3px solid rgba(255,255,255,.95); color:#fff; padding:0; overflow:hidden;
+  box-shadow:0 5px 14px rgba(0,0,0,.5);}
+.spot .art-deco{position:absolute; inset:0; pointer-events:none;}
+.spot .art-deco svg{width:100%; height:100%; display:block;}
+.spot .spot-emoji{font-size:2.7rem; line-height:1; z-index:2; filter:drop-shadow(0 3px 5px rgba(0,0,0,.4));}
 .spot .spot-name{font-size:.6rem; font-weight:700; margin-top:.15rem; line-height:1.15;}
+.spot-medal{position:absolute; top:.3rem; right:.3rem; width:1.6rem; height:1.6rem; border-radius:50%; z-index:3;
+  display:flex; align-items:center; justify-content:center; font-size:.9rem; border:2px solid #fff; box-shadow:0 2px 5px rgba(0,0,0,.45);}
+.spot-caption{position:absolute; left:0; right:0; bottom:0; z-index:2; padding:.75rem .3rem .25rem;
+  background:linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.6)); text-align:center;}
+.spot-caption .spot-name{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  margin-top:0; font-size:.58rem; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.65);}
+.spot-tier{display:inline-block; margin-top:.14rem; font-size:.5rem; font-weight:800; letter-spacing:.04em;
+  text-transform:uppercase; color:#fff; padding:.07rem .4rem; border-radius:999px;}
+.tier-bg-bronze{background:#b0793f;} .tier-bg-prata{background:#7d8891;} .tier-bg-ouro{background:#b8860b;} .tier-bg-diamante{background:#2a9db5;} .tier-bg-none{background:#5c7052;}
 .spot .spot-num{font-size:1.3rem; font-weight:900; color:rgba(255,255,255,.5);}
 .spot.scratch-spot{border:2.5px solid var(--gold); background:#4a3a08; overflow:hidden;}
 .spot canvas{position:absolute; inset:0; width:100%; height:100%; border-radius:14px; touch-action:none;}
@@ -744,10 +764,95 @@ if(personLock.memberId) ui.daughterId = personLock.memberId;
 var SLIDE_NAMES = ["inicio","w1","w2","w3","w4","w5","potinho","premios","perfil","memorias"];
 
 function styleEmoji(key){ var s = PROFILE_STYLES.find(function(x){ return x.key===key; }); return s ? s.emoji : "🌷"; }
+/* ==================== ARTE CHEIA DAS FIGURINHAS ====================
+   Figurinha florescida não é mais um desenhinho no meio de um quadrado
+   vazio: ela PREENCHE o quadradinho inteiro — fundo em gradiente colorido
+   do tema, enfeites espalhados (flores, bolhas, estrelas, corações…),
+   o símbolo da ação GRANDE no centro, borda de adesivo e o medalhão do
+   nível (Bronze/Prata/Ouro/Diamante) no canto. O tema vem, nesta ordem:
+   tipo "casal" → palavras do título → tipo (irmãos/família) → desenho
+   da ação → mundo da ação → jardim florido (reserva). */
+var ART_THEMES = {
+  higiene:    { g:["#4fc3e8","#1565c0"], deco:["💧","💦","✨"] },
+  estudo:     { g:["#9575cd","#4527a0"], deco:["⭐","📖","✨"] },
+  casa:       { g:["#9ccc65","#558b2f"], deco:["🌿","🍃","🌼"] },
+  fe:         { g:["#ffd54f","#ff8f00"], deco:["✨","☀️","💛"] },
+  carinho:    { g:["#f48fb1","#d81b60"], deco:["💗","🌸","💕"] },
+  casal:      { g:["#ff6b81","#ad1457"], deco:["💕","💖","❤️"] },
+  brincar:    { g:["#4dd0e1","#00838f"], deco:["🎉","⭐","🎈"] },
+  arte:       { g:["#e879c6","#8e24aa"], deco:["🎨","✨","🌈"] },
+  corpo:      { g:["#ffd54f","#7cb342"], deco:["☀️","💪","⭐"] },
+  natureza:   { g:["#66bb6a","#1b5e20"], deco:["🌸","🌺","🦋"] },
+  sono:       { g:["#5c6bc0","#1a237e"], deco:["🌙","⭐","💤"] },
+  organizacao:{ g:["#ba68c8","#6a1b9a"], deco:["👗","⭐","✨"] },
+  digital:    { g:["#4fc3f7","#01579b"], deco:["💬","⭐","✨"] },
+  comida:     { g:["#ffb74d","#e65100"], deco:["🍓","🍊","⭐"] },
+  jardim:     { g:["#81c784","#2e7d32"], deco:["🌷","🌼","🍃"] }
+};
+var ART_ICON_THEME = { droplets:"natureza", shirt:"organizacao", utensils:"comida", sandwich:"comida",
+  sofa:"casa", home:"casa", pencil:"estudo", book:"estudo", palette:"arte", music:"arte",
+  heart:"carinho", hands:"carinho", clock:"organizacao", lock:"digital", message:"digital",
+  moon:"sono", sun:"fe", star:"brincar", sparkles:"corpo", flower:"natureza", bed:"sono" };
+var ART_WORLD_THEME = { w1:"higiene", w2:"casa", w3:"estudo", w4:"carinho", w5:"digital" };
+var TIER_MEDALS = { bronze:"🥉", prata:"🥈", ouro:"🥇", diamante:"💎" };
+function themeForAction(a){
+  if(!a) return "jardim";
+  if(a.kind === "casal") return "casal";
+  var t = " " + String(a.title || "").toLowerCase() + " ";
+  function has(){ for(var i=0;i<arguments.length;i++){ if(t.indexOf(arguments[i]) >= 0) return true; } return false; }
+  if(has(" orar"," oração"," oracao","bíblia","biblia","igreja","louvor"," deus")) return "fe";
+  if(has("sono","dormir","descansar","descanso")) return "sono";
+  if(has("escovar","dente","banho","pentear","cabelo","higiene","sabonete")) return "higiene";
+  if(has("plantinha","planta","regar","jardim","flor")) return "natureza";
+  if(has("celular"," tela","senha","mensage","internet","redes sociais")) return "digital";
+  if(has("café da manhã","cafe da manha","refeição","refeicao","lanchinho","lanche","cozinhar","receita nova")) return "comida";
+  if(has("casa","sala","quarto","louça","louca","varrer","consertar","cantinho","mesa","tarefa pesada")) return "casa";
+  if(has("roupa","mochila","cama","vestir","dobrar","organizad","dinheir")) return "organizacao";
+  if(has("saúde","saude","correr","exercício","exercicio","dançar","dancar","alongar","se cuidar","cuidar de si")) return "corpo";
+  if(has("desculp","perdo","consolar","elogiar","abraç","abrac","carinho","coração","coracao","ouvir antes")) return "carinho";
+  if(has("música","musica","desenh","invent","cartinha","criar")) return "arte";
+  if(has("brincar","brincadeira","jogos","jogar")) return "brincar";
+  if(has("estud","prova","livro","leitura","lição","licao","tarefa","escola","escrever","aprender","ensinar","curso","história","historia"," ler ")) return "estudo";
+  if(a.kind === "duo") return "brincar";
+  if(a.kind === "familia") return "carinho";
+  if(ART_ICON_THEME[a.icon]) return ART_ICON_THEME[a.icon];
+  if(ART_WORLD_THEME[a.worldId]) return ART_WORLD_THEME[a.worldId];
+  return "jardim";
+}
+/* Enfeites do tema espalhados pelo fundo (posições sorteadas a partir do
+   id da ação: a mesma figurinha sempre tem o mesmo desenho). */
+function artDecoSVG(themeKey, seedStr, count){
+  var th = ART_THEMES[themeKey] || ART_THEMES.jardim;
+  var s = 7, str = String(seedStr || themeKey), i;
+  for(i=0;i<str.length;i++){ s = (s * 31 + str.charCodeAt(i)) >>> 0; }
+  function rnd(){ s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }
+  var parts = "", n = count || 7;
+  for(var k=0;k<n;k++){
+    var x = Math.round(6 + rnd() * 88), y = Math.round(12 + rnd() * 82);
+    var size = Math.round(10 + rnd() * 13), rot = Math.round(rnd() * 44 - 22);
+    var op = (0.32 + rnd() * 0.3).toFixed(2);
+    parts += '<text x="' + x + '" y="' + y + '" font-size="' + size + '" opacity="' + op + '" transform="rotate(' + rot + ' ' + x + ' ' + y + ')">' + th.deco[k % th.deco.length] + '</text>';
+  }
+  return '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + parts + '</svg>';
+}
+/* O quadradinho da figurinha nos cartões (jardim e Modo Administrador):
+   sementinha continua apagadinha; florescida vira a arte cheia do tema. */
+function stickerBadgeHTML(a, st){
+  var tier = tierOf(st.count);
+  if(tier.cls === "none"){
+    return '<div class="sticker none"><span>' + (ICONS[a.icon]||"🌷") + '</span><span class="tier">' + tier.label + '</span></div>';
+  }
+  var th = themeForAction(a), T = ART_THEMES[th];
+  return '<div class="sticker ' + tier.cls + '" style="background:linear-gradient(135deg,' + T.g[0] + ',' + T.g[1] + ')">' +
+    '<div class="art-deco">' + artDecoSVG(th, a.id, 5) + '</div>' +
+    '<span class="sticker-emoji">' + (ICONS[a.icon]||"🌷") + '</span>' +
+    '<span class="sticker-medal medal-' + tier.cls + '">' + TIER_MEDALS[tier.cls] + '</span>' +
+    '<span class="tier">' + tier.label + '</span></div>';
+}
 function stickerHTML(d, a, cheerBtn){
   var st = stickerOf(d, a.id), tier = tierOf(st.count);
   var html = '<div class="action-card">' +
-    '<div class="sticker ' + tier.cls + '"><span>' + (ICONS[a.icon]||"🌷") + '</span><span class="tier">' + tier.label + '</span></div>' +
+    stickerBadgeHTML(a, st) +
     '<div class="grow"><strong>' + esc(a.title) + '</strong>' +
     (a.detail ? '<div class="dim small">' + esc(a.detail) + '</div>' : '') +
     '<div class="small dim">' + (st.count ? ('Floresceu ' + st.count + 'x · ' + tier.label) : 'Ainda é uma sementinha') +
@@ -1159,9 +1264,13 @@ function renderAlbum(){
         var a = actionId ? actionById(actionId) : null;
         if(a){
           var tier = tierOf(stickerOf(d, a.id).count);
-          return '<div class="spot sticker-spot filled sticker-' + tier.cls + '" style="' + st + ' border-color:' +
-            ({none:"#b9c6ae",bronze:"#b0793f",prata:"#9aa5ad",ouro:"#d9a514",diamante:"#5ec8d8"})[tier.cls] +
-            ';background:rgba(255,255,255,.12)"><span class="spot-emoji">' + (ICONS[a.icon]||"🌷") + '</span><span class="spot-name">' + esc(a.title) + '</span><span class="spot-name">' + tier.label + '</span></div>';
+          var th = themeForAction(a), T = ART_THEMES[th];
+          return '<div class="spot sticker-spot filled" style="' + st + 'background:linear-gradient(135deg,' + T.g[0] + ',' + T.g[1] + ')">' +
+            '<div class="art-deco">' + artDecoSVG(th, a.id, 7) + '</div>' +
+            '<span class="spot-emoji">' + (ICONS[a.icon]||"🌷") + '</span>' +
+            (tier.cls !== "none" ? '<span class="spot-medal medal-' + tier.cls + '">' + TIER_MEDALS[tier.cls] + '</span>' : '') +
+            '<div class="spot-caption"><span class="spot-name">' + esc(a.title) + '</span>' +
+            '<span class="spot-tier tier-bg-' + tier.cls + '">' + tier.label + '</span></div></div>';
         }
         return '<div class="spot sticker-spot" style="' + st + '"><span class="spot-num">' + (spotIdx+1) + '</span></div>';
       }).join("") + '</div>';
@@ -1355,7 +1464,7 @@ function momPontosHTML(){
     html += '<h3 style="margin-top:1rem">' + esc(w.name) + '</h3>';
     acts.forEach(function(a){
       var st = stickerOf(d, a.id), tier = tierOf(st.count);
-      html += '<div class="action-card"><div class="sticker ' + tier.cls + '"><span>' + (ICONS[a.icon]||"🌷") + '</span><span class="tier">' + tier.label + '</span></div>' +
+      html += '<div class="action-card">' + stickerBadgeHTML(a, st) +
         '<div class="grow"><strong>' + esc(a.title) + '</strong><div class="small dim">' + (st.count ? st.count + 'x · ' + tier.label : 'Semente') + (kindLabel(a) ? ' · ' + kindLabel(a) : '') + '</div></div>' +
         '<button class="btn primary small" data-give="' + a.id + '">Dar ponto</button></div>';
     });
