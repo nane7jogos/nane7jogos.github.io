@@ -111,9 +111,11 @@ Para ninguém precisar preencher um monte de coisas antes de começar, o aplicat
 ## 9. Modo Acompanhar (da família)
 
 - É o modo normal do aplicativo: um **deck de slides** para maratonar passando para o lado, bem compacto, com setas e bolinhas: Início, um slide por mundo, Potinho, Prêmios, Meu perfil e Memórias.
-- **Botões seguros** que elas podem tocar e que **não mudam nenhum ponto**:
-  - **"Fiz sozinha!"**, **"Consegui!"** e **"Quero ajudar!"** — viram **avisinhos** para a mamãe aprovar no Modo Mamãe.
-  - **"Consegui!"** também aparece em cada ação dos mundos.
+- **Botões seguros** que elas podem tocar e que **não mudam nenhum ponto sozinhos**:
+  - **"Fiz sozinha!"** e **"Consegui!"** — abrem uma listinha com as ações **dela** para ela escolher o que fez; isso cria um **avisinho pendente** (ver seção 9B).
+  - **"Quero ajudar!"** — vira um avisinho de oferta de ajuda, sem ação.
+  - **"Consegui!"** também aparece em cada ação dos mundos — aí o avisinho já nasce com aquela ação escolhida.
+  - Ela acompanha os próprios avisinhos no cartão **"Meus avisinhos"** do slide Início: ⏳ esperando, ⭐ aprovado (ponto dado) ou 🌷 visto.
 - **Perfil individual**: no slide "Meu perfil", cada um muda **só o dele** — nome de carinho, **cor do jardim (8 cores)**, **estilo (6 estilos: Flores, Estrelas, Corações, Lua e noite, Sol, Brilhos)** e o **próprio alvo** — **sem senha** e sem tocar no perfil dos outros nem nas regras do administrador.
 
 ## 9A. Links pessoais e visão travada
@@ -130,6 +132,26 @@ Para ninguém precisar preencher um monte de coisas antes de começar, o aplicat
   - Sem a senha, **não existe caminho** da visão travada para os dados dos outros.
 - **O link da mãe** (`?pessoa=mae`) mostra **só a parte de mãe** (jardim, álbum, alvo e perfil da Mamãe) — sem a visão geral e sem as partes dos outros. O acesso ao geral dela é pelo **link geral** (sem parâmetro) ou pela porta do administrador com a senha.
 - **Visão geral** (sem parâmetro): continua exatamente como sempre — família inteira, seletor de pessoas e Modo Administrador com senha. **Aparelho que já estava em uso sem vínculo continua na visão geral**: o vínculo só nasce quando um link pessoal é aberto naquele aparelho, e a migração de saves **nunca** cria nem apaga vínculo por engano.
+
+## 9B. Nuvem da família (sincronização entre os celulares)
+
+- O app é ligado a uma **nuvem da família** (Firebase Realtime Database, projeto "Jardim da Vida", na conta da Marilane): os celulares **sincronizam entre si** — o que um faz aparece nos outros.
+- **O que sincroniza**: o catálogo (ações, prêmios, regras dos créditos, Cartas e mundos — quem escreve é o administrador), o **perfil** de cada pessoa (nome de carinho, cor, estilo, papel e alvo — escreve a própria pessoa ou o administrador), o **progresso** de cada pessoa (pontos, créditos, figurinhas e evolução, álbum, raspadinhas, Cofre de Sonhos e prêmios escolhidos — quem escreve é o administrador, ao dar pontos/aprovar avisinhos, e o sistema ao evoluir/trocar créditos) e os **avisinhos** (pedidos de cada pessoa).
+- **Como sincroniza**: login anônimo automático ao abrir com internet; **escuta em tempo real** das seções (as novidades chegam em segundos, com o app aberto), **botão "🔄 Atualizar"** no slide Início (força a releitura e confirma "Atualizado agora ✓" com a hora), releitura ao **abrir o app**, ao **voltar para a aba** e uma **releitura de segurança a cada 5 minutos**. No slide Início, um indicador discreto mostra **☁️ "Nuvem ligada"** ou **"Sem internet — guardando no aparelho"**.
+- **Sem internet, o app funciona 100% local**, como sempre funcionou — nada se perde: as mudanças ficam guardadas no aparelho e sobem para a nuvem quando a internet voltar (a fila é do próprio SDK do Firebase).
+- **Semeadura e mesclagem** (nunca apaga dados, nem locais nem da nuvem):
+  - Nuvem vazia + aparelho com dados → o aparelho **semeia** a nuvem com os seus dados (uma transação garante que dois aparelhos não semeiem ao mesmo tempo).
+  - Nuvem com dados + aparelho vazio/novo → o aparelho **adota** a nuvem.
+  - Os dois com dados → mescla **por seção**, com carimbo `updatedAt` por seção (catálogo inteiro; perfil e progresso **por pessoa**): o mais novo vence. Na primeira ligação de um aparelho que nunca sincronizou, vale a seção "mais rica" (mais ações/prêmios no catálogo; mais pontos/figurinhas no progresso) — empate, vence a nuvem. **Avisinhos são sempre união por id** (o status mais resolvido vence: aprovado/recusado acima de pendente).
+- **O fluxo dos avisinhos** (o coração da nuvem):
+  1. A pessoa toca em **"Fiz sozinha!"** ou **"Consegui!"**, escolhe **o que fez** na listinha das ações dela (ou toca no "Consegui!" de uma ação) → nasce um **avisinho pendente**, guardado no aparelho dela e na nuvem. **"Quero ajudar!"** vira um avisinho de oferta de ajuda, sem ação.
+  2. No **Modo Administrador** (em qualquer aparelho sincronizado), a aba **Avisinhos** mostra a seção **"Avisinhos esperando"**, com selo de contagem nas abas: **quem, o quê e quando** — com os botões **Aprovar** e **Recusar**.
+  3. **Aprovar** dá o ponto naquela ação para aquela pessoa, com a evolução normal da figurinha (Bronze → Prata → Ouro → Diamante → créditos), e marca o avisinho como aprovado. **Recusar** só marca como visto: **sem ponto e sem punição**.
+  4. Ao aprovar, o progresso sincroniza e, no aparelho dela, a figurinha **floresce na próxima atualização** — com o app aberto e internet, pelo tempo real, **em segundos**. Ela também vê o avisinho como **⭐ aprovado** em "Meus avisinhos".
+  5. Na **visão travada** (link pessoal), o avisinho é sempre **da pessoa travada** — ela só avisa por si.
+- **A senha do administrador NÃO sincroniza**: continua **local em cada aparelho** (cada celular guarda a sua cópia da senha no próprio save). A trava por pessoa e a porta do administrador continuam exatamente como na seção 9A.
+- **Segredo da família**: os dados vivem sob uma raiz com um **código de família** embutido no app (`/familias/<código>/…`). Só quem tem o app conhece o código; o banco só aceita leitura/escrita de quem entrou com login (anônimo) no projeto.
+- Os scripts do Firebase vêm de CDN (gstatic): **sem internet no primeiro carregamento, a nuvem não liga — mas o app abre e funciona local normalmente**.
 
 ## 10. Música
 
@@ -151,7 +173,7 @@ Para ninguém precisar preencher um monte de coisas antes de começar, o aplicat
 - É um **aplicativo independente**: abre em tela cheia, com ícone próprio (jardim com flores, fundo verde-jardim até as bordas), e **funciona sem internet** depois de instalado. Não é um aplicativo da Play Store.
 - Na primeira página há a seção **"Tenha o app no seu celular"**, com **"Instalar o app"** e **"Baixar o jogo"**.
 - Para instalar no Android: abrir o endereço no **Chrome** → menu **⋮** → **"Instalar app"**. No iPhone: **Safari** → Compartilhar → "Adicionar à Tela de Início".
-- **Cada celular guarda o seu próprio jardim**: os dados ficam salvos só naquele aparelho e **não sincronizam sozinhos** entre os celulares. Para levar os dados de um aparelho para outro, o administrador usa **Exportar/Importar cópia** no Modo Administrador → Ajustes.
+- **Cada celular guarda a sua cópia do jardim** e, com internet, **sincroniza com a nuvem da família** (ver seção 9B): pontos, figurinhas, perfis e avisinhos aparecem nos outros celulares. Sem internet, cada aparelho segue com os seus dados locais e sincroniza quando a internet voltar. A cópia manual (**Exportar/Importar cópia** no Modo Administrador → Ajustes) continua existindo como segurança extra.
 
 ## 13. Regras técnicas (nunca quebrar)
 
@@ -161,7 +183,8 @@ Para ninguém precisar preencher um monte de coisas antes de começar, o aplicat
   - Música: `pontosamadurecimento-music` (localStorage)
   - Sessão do administrador: `pontosamadurecimento-momsession` (sessionStorage)
   - Vínculo do link pessoal: `pontosamadurecimento-personlock` (localStorage) — ver seção 9A
-  - Cache do service worker: `pontosamadurecimento-v4`
+  - Metadados da nuvem (carimbos e últimas versões sincronizadas por seção): `pontosamadurecimento-syncmeta` (localStorage) — ver seção 9B. A **senha do administrador nunca entra** nesse arquivo nem vai para a nuvem.
+  - Cache do service worker: `pontosamadurecimento-v5`
   - Prefixo conferido contra todos os jogos existentes (qgd-, setecraft, pulapula3d/parkourstar-, vidaCidadeRP/vidacidaderp-, rachanitro-, fabrica-, bichinhos3d/corrida-dos-bichinhos-, ilhafusao-): **não colide com nenhum**.
 - **Nunca** usar `localStorage.clear()` e **nunca** apagar chaves ou caches de outro jogo/app. O service worker, ao ativar, apaga **só** os caches com o prefixo `pontosamadurecimento-`.
 - **Manifesto** (`manifest.webmanifest`) na raiz do app:
@@ -172,4 +195,4 @@ Para ninguém precisar preencher um monte de coisas antes de começar, o aplicat
 - **Service worker** (`sw.js`) na **raiz** do app (nunca dentro de subpasta): rede primeiro para os arquivos do próprio app, cache como reserva para funcionar offline.
 - **Atualizar nunca exige desinstalar**: saves antigos são **convertidos** para o formato novo pela função de migração (`migrateState`, campo `version`), **nunca apagados**. Ao trocar a versão do cache, só os caches antigos **deste** prefixo são removidos.
 - Problemas de instalação devem ser testados numa **cópia** do app, nunca no app real.
-- O app é um **único HTML** (`index.html`) sem dependências externas (sem CDN): abre e joga mesmo se a rede falhar.
+- O app é um **único HTML** (`index.html`): a única dependência externa é o **SDK do Firebase (CDN do Google)**, usado só pela nuvem da família (seção 9B). Se a rede falhar ou o SDK não carregar, **o app abre e funciona 100% local** — a nuvem é um acréscimo, nunca um requisito.

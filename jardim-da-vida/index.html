@@ -155,6 +155,11 @@ h1,h2,h3{margin:.2em 0;}
   align-items:center; justify-content:center; flex-direction:column; gap:1rem; text-align:center; padding:2rem;}
 #byeOverlay.open{display:flex;}
 label.lbl{display:block; font-size:.85rem; font-weight:700; color:var(--dim); margin:.55rem 0 .3rem;}
+
+/* ---------- Seletor de avisinhos (o que você fez?) ---------- */
+#claimPicker{position:fixed; inset:0; z-index:125; background:rgba(8,20,9,.93); display:none; overflow-y:auto; padding:1rem;}
+#claimPicker.open{display:block;}
+#claimPicker .claim-box{max-width:480px; margin:6vh auto;}
 </style>
 </head>
 <body>
@@ -184,7 +189,22 @@ label.lbl{display:block; font-size:.85rem; font-weight:700; color:var(--dim); ma
   <button class="btn primary" id="byeBack" type="button">Voltar ao jardim</button>
 </div>
 
+<div id="claimPicker" role="dialog" aria-label="Escolher o que você fez">
+  <div class="card claim-box">
+    <h3 id="claimPickerTitle">O que você fez? 🌷</h3>
+    <p class="dim small">Toque no que você fez — o administrador vai ver o avisinho e confirmar o seu ponto.</p>
+    <div id="claimPickerList"></div>
+    <div style="margin-top:.8rem"><button class="btn" id="claimPickerCancel" type="button">Agora não</button></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
+
+<script>
+/* Captura os parâmetros da URL bem cedo (o vínculo de pessoa apaga o
+   "?pessoa=" da barra de endereços; a nuvem usa "?familia=" nos testes). */
+window.__JDV_PARAMS = new URLSearchParams(window.location.search);
+</script>
 
 <script>
 "use strict";
@@ -443,6 +463,14 @@ function migrateState(raw){
     applyFamilyUpgrade(s);
     s.version = 2;
   }
+  /* Avisinhos viram "pedidos" com status: pendente → aprovado/recusado.
+     Avisinhos antigos (sem status) entram como pendente ou visto. */
+  if(!Array.isArray(s.cheers)) s.cheers = [];
+  s.cheers.forEach(function(c){
+    if(!c.status) c.status = c.seen ? "visto" : "pendente";
+    c.seen = !!c.seen;
+    if(c.actionId === undefined) c.actionId = null;
+  });
   return s;
 }
 function loadState(){
@@ -455,6 +483,9 @@ function loadState(){
 var state = loadState();
 function save(){
   try{ localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }catch(e){}
+  /* A nuvem da família (script no fim do arquivo) se liga aqui: a cada
+     salvamento, ela confere o que mudou e manda para a nuvem. */
+  if(window.__jdvAfterSave) window.__jdvAfterSave();
 }
 save();
 
@@ -759,13 +790,18 @@ function slideInicio(d){
         '<button class="btn primary" id="openAlbumBtn">📖 Meu álbum</button>' +
         '<button class="btn gold" id="goScratchBtn">✦ Raspadinhas de prêmio</button>' +
       '</div></div>' +
+    '<div class="card"><h3>☁️ Nuvem da família</h3>' +
+      '<p class="small" data-cloud-status>' + (window.cloudStatusText ? cloudStatusText() : "☁️ Sem internet — guardando no aparelho") + '</p>' +
+      '<button class="btn primary" id="syncNowBtn">🔄 Atualizar</button>' +
+      '<p class="dim small" style="margin-top:.5rem">Com internet, os pontos, as figurinhas e os avisinhos aparecem nos outros celulares da família — e as novidades deles aparecem aqui.</p></div>' +
     '<div class="card"><h3>Avisinhos para o administrador 💌</h3>' +
-      '<p class="dim small">Estes botões só avisam o administrador — eles não mudam nenhum ponto.</p>' +
+      '<p class="dim small">Conte o que você fez! O administrador vê o avisinho, confirma — e aí o ponto e a figurinha aparecem aqui. 💌</p>' +
       '<div style="display:flex; gap:.5rem; flex-wrap:wrap">' +
         '<button class="btn" data-cheer="fiz_sozinha">Fiz sozinha!</button>' +
         '<button class="btn" data-cheer="consegui">Consegui!</button>' +
         '<button class="btn" data-cheer="quero_ajudar">Quero ajudar!</button>' +
       '</div></div>' +
+    myClaimsHTML(d) +
     '<div class="card"><h3>Tenha o app no seu celular 📱</h3>' +
       '<p class="dim small">Instale para abrir em tela cheia, com ícone próprio, mesmo sem internet.</p>' +
       '<button class="btn primary" id="installBtn">Instalar o app</button> ' +
@@ -775,6 +811,22 @@ function slideInicio(d){
        cadeado discreto no slide Meu perfil, com a senha. */
     (locked ? '' : '<button class="btn" id="momEntryBtn" style="margin:.4rem 0 1rem">🔒 Modo Administrador</button>') +
   '</div>';
+}
+function claimStatusLabel(c){
+  var st = c.status || "pendente";
+  if(st === "aprovado") return "⭐ Aprovado — ponto dado!";
+  if(st === "recusado") return "🌷 O administrador viu";
+  if(st === "visto") return "👀 O administrador viu";
+  return "⏳ Esperando o administrador ver";
+}
+function myClaimsHTML(d){
+  var mine = state.cheers.filter(function(c){ return c.daughterId === d.id; });
+  if(!mine.length) return "";
+  return '<div class="card"><h3>Meus avisinhos 💌</h3>' + mine.slice(-6).reverse().map(function(c){
+    var a = c.actionId ? actionById(c.actionId) : null;
+    return '<div class="list-row"><span>' + esc(CHEERS[c.kind] || "Avisinho") + (a ? ' — <strong>' + esc(a.title) + '</strong>' : '') +
+      '<div class="dim small">' + claimStatusLabel(c) + '</div></span><span class="dim small">' + fmtDate(c.at) + '</span></div>';
+  }).join("") + '</div>';
 }
 function slideWorld(d, w){
   var acts = memberRoundActions(d).filter(function(a){ return a.worldId===w.id; });
@@ -909,10 +961,19 @@ function bindDeckEvents(){
   deck.querySelectorAll("[data-cheer]").forEach(function(b){
     b.addEventListener("click", function(){
       var kind = b.getAttribute("data-cheer");
-      state.cheers.push({ id:"c"+Date.now()+Math.floor(Math.random()*999), daughterId: ui.daughterId,
-        kind: kind, actionId: b.getAttribute("data-action") || null, at: new Date().toISOString(), seen:false });
-      save(); toast(isLockedView() ? "Avisinho enviado! 💌" : "Avisinho enviado para a mamãe 💌");
+      var actionId = b.getAttribute("data-action") || null;
+      /* Botão de uma ação específica ("Consegui!" no cartão da ação):
+         o avisinho já nasce sabendo qual foi a ação. */
+      if(actionId){ createClaim(kind, actionId); return; }
+      /* "Quero ajudar!" é uma oferta de ajuda — não tem ação. */
+      if(kind === "quero_ajudar"){ createClaim(kind, null); return; }
+      /* "Fiz sozinha!" / "Consegui!" do início: ela escolhe o que fez. */
+      openClaimPicker(kind);
     });
+  });
+  var sn = $("#syncNowBtn"); if(sn) sn.addEventListener("click", function(){
+    if(window.PAMCloud) PAMCloud.refresh(true);
+    else toast("Sem internet agora — está tudo guardado no aparelho 🌷");
   });
   var door = $("#adminDoorBtn"); if(door) door.addEventListener("click", openAdminDoor);
   var oa = $("#openAlbumBtn"); if(oa) oa.addEventListener("click", openAlbum);
@@ -952,6 +1013,38 @@ function bindDeckEvents(){
     b.addEventListener("click", function(){ choosePrize(daughter(ui.daughterId), b.getAttribute("data-choose-prize")); });
   });
 }
+/* ---------------- Avisinhos (pedidos para o administrador) ----------------
+   A pessoa conta o que fez; o avisinho fica PENDENTE neste aparelho e na
+   nuvem. O administrador aprova (o ponto entra, a figurinha floresce) ou
+   recusa (sem ponto, sem punição). Ela acompanha em "Meus avisinhos". */
+function createClaim(kind, actionId){
+  state.cheers.push({ id:"c"+Date.now()+Math.floor(Math.random()*9999), daughterId: ui.daughterId,
+    kind: kind, actionId: actionId || null, at: new Date().toISOString(), seen:false, status:"pendente" });
+  save(); renderDeck();
+  toast("Avisinho enviado! 💌 O administrador vai ver e confirmar.");
+}
+var pendingClaimKind = null;
+function openClaimPicker(kind){
+  var d = daughter(ui.daughterId);
+  var acts = memberRoundActions(d);
+  if(!acts.length){ toast("Nenhuma ação neste álbum ainda."); return; }
+  pendingClaimKind = kind;
+  $("#claimPickerTitle").textContent = (kind === "fiz_sozinha" ? "Fiz sozinha! " : "Consegui! ") + "O que foi? 🌷";
+  $("#claimPickerList").innerHTML = acts.map(function(a){
+    return '<button class="btn" data-claim-action="' + a.id + '" style="width:100%; justify-content:flex-start; margin:.3rem 0">' +
+      (ICONS[a.icon] || "🌷") + ' ' + esc(a.title) + '</button>';
+  }).join("");
+  $("#claimPickerList").querySelectorAll("[data-claim-action]").forEach(function(b){
+    b.addEventListener("click", function(){
+      closeClaimPicker();
+      createClaim(pendingClaimKind, b.getAttribute("data-claim-action"));
+    });
+  });
+  $("#claimPicker").classList.add("open");
+}
+function closeClaimPicker(){ $("#claimPicker").classList.remove("open"); }
+document.getElementById("claimPickerCancel").addEventListener("click", closeClaimPicker);
+
 function choosePrize(d, prizeId){
   var round = String(d.currentRound);
   if(d.prizeDone[round]) return;
@@ -1225,7 +1318,7 @@ function renderPinGate(){
   }
 }
 function momTabsHTML(){
-  var unseen = state.cheers.filter(function(c){ return !c.seen; }).length;
+  var unseen = state.cheers.filter(function(c){ return (c.status || "pendente") === "pendente"; }).length;
   var tabs = [["pontos","⭐ Dar pontos"],["avisinhos","🔔 Avisinhos" + (unseen ? " (" + unseen + ")" : "")],
     ["familia","👨‍👩‍👧 Família"],["acoes","🌱 Ações e regras"],["premios","🎁 Prêmios"],["cartas","💌 Cartas"],["ajustes","⚙️ Ajustes"]];
   return '<div class="mom-tabs">' + tabs.map(function(t){
@@ -1269,18 +1362,38 @@ function momPontosHTML(){
   });
   return html;
 }
+function claimWhen(c){
+  try{ return new Intl.DateTimeFormat("pt-BR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(c.at)); }
+  catch(e){ return fmtDate(c.at); }
+}
 function momAvisinhosHTML(){
-  if(!state.cheers.length) return '<div class="card dim">Nenhum avisinho por enquanto. Quando elas tocarem em “Fiz sozinha!”, “Consegui!” ou “Quero ajudar!”, aparece aqui.</div>';
-  return state.cheers.slice().reverse().map(function(c){
+  var pend = state.cheers.filter(function(c){ return (c.status || "pendente") === "pendente"; }).slice().reverse();
+  var done = state.cheers.filter(function(c){ return (c.status || "pendente") !== "pendente"; }).slice().reverse();
+  var html = '<p class="dim small">Aqui chegam os avisinhos de todos os celulares da família (pela nuvem ☁️). <strong>Aprovar</strong> dá o ponto naquela ação para aquela pessoa — a figurinha floresce no aparelho dela na próxima atualização. <strong>Recusar</strong> só marca como visto: sem ponto e sem punição.</p>';
+  html += '<h3 style="margin-top:.6rem">Avisinhos esperando ⏳</h3>';
+  if(!pend.length) html += '<div class="card dim">Nenhum avisinho esperando. Quando alguém tocar em “Fiz sozinha!”, “Consegui!” ou “Quero ajudar!”, o avisinho aparece aqui.</div>';
+  pend.forEach(function(c){
     var d = daughter(c.daughterId), a = c.actionId ? actionById(c.actionId) : null;
-    return '<div class="card" style="' + (c.seen ? 'opacity:.65' : '') + '"><strong>' + esc(d.nickname) + '</strong>: ' + esc(CHEERS[c.kind]||c.kind) +
-      (a ? '<div class="small dim">' + esc(a.title) + '</div>' : '') +
-      '<div class="small dim">' + fmtDate(c.at) + '</div>' +
+    html += '<div class="card"><strong>' + esc(d.nickname) + '</strong>: ' + esc(CHEERS[c.kind] || c.kind) +
+      (a ? '<div class="small dim">' + esc(a.title) + '</div>' : '<div class="small dim">Um avisinho sem ação específica (oferta de ajuda 💌).</div>') +
+      '<div class="small dim">' + claimWhen(c) + '</div>' +
       '<div style="display:flex; gap:.5rem; margin-top:.5rem; flex-wrap:wrap">' +
-      (a && !c.seen ? '<button class="btn primary small" data-cheer-give="' + c.id + '">Dar ponto por esta ação</button>' : '') +
-      (!c.seen ? '<button class="btn small" data-cheer-seen="' + c.id + '">Marcar como visto</button>' : '<span class="badge">visto</span>') +
+      (a
+        ? '<button class="btn primary small" data-claim-approve="' + c.id + '">⭐ Aprovar e dar o ponto</button>' +
+          '<button class="btn small" data-claim-reject="' + c.id + '">Recusar</button>'
+        : '<button class="btn small" data-cheer-seen="' + c.id + '">Marcar como visto</button>') +
       '</div></div>';
-  }).join("");
+  });
+  if(done.length){
+    html += '<h3 style="margin-top:1rem">Já resolvidos</h3>' + done.slice(0, 20).map(function(c){
+      var d = daughter(c.daughterId), a = c.actionId ? actionById(c.actionId) : null;
+      var badge = c.status === "aprovado" ? '<span class="badge gold">⭐ aprovado — ponto dado</span>' : '<span class="badge">visto pelo administrador</span>';
+      return '<div class="card" style="opacity:.7"><strong>' + esc(d.nickname) + '</strong>: ' + esc(CHEERS[c.kind] || c.kind) +
+        (a ? '<div class="small dim">' + esc(a.title) + '</div>' : '') +
+        '<div class="small dim">' + claimWhen(c) + '</div><div style="margin-top:.35rem">' + badge + '</div></div>';
+    }).join("");
+  }
+  return html;
 }
 function momFamiliaHTML(){
   var html = '<div class="card"><h3>Adicionar pessoa da família</h3>' +
@@ -1379,14 +1492,24 @@ function bindMomEvents(){
   });});
   v.querySelectorAll("[data-cheer-seen]").forEach(function(b){ b.addEventListener("click", function(){
     var c = state.cheers.find(function(x){ return x.id===b.getAttribute("data-cheer-seen"); });
-    if(c){ c.seen = true; save(); renderMomHome(); }
+    if(c){
+      c.seen = true;
+      if((c.status || "pendente") === "pendente" && !c.actionId) c.status = "visto";
+      save(); renderMomHome();
+    }
   });});
-  v.querySelectorAll("[data-cheer-give]").forEach(function(b){ b.addEventListener("click", function(){
-    var c = state.cheers.find(function(x){ return x.id===b.getAttribute("data-cheer-give"); });
+  v.querySelectorAll("[data-claim-approve]").forEach(function(b){ b.addEventListener("click", function(){
+    var c = state.cheers.find(function(x){ return x.id===b.getAttribute("data-claim-approve"); });
     if(!c) return;
     var a = actionById(c.actionId);
     if(a){ applyAward(c.daughterId, a, ""); toast("Ponto dado para " + daughter(c.daughterId).nickname + "! ⭐"); }
-    c.seen = true; save(); renderMomHome();
+    c.status = "aprovado"; c.seen = true; save(); renderMomHome();
+  });});
+  v.querySelectorAll("[data-claim-reject]").forEach(function(b){ b.addEventListener("click", function(){
+    var c = state.cheers.find(function(x){ return x.id===b.getAttribute("data-claim-reject"); });
+    if(!c) return;
+    c.status = "recusado"; c.seen = true; save(); renderMomHome();
+    toast("Avisinho recusado — sem ponto e sem punição. 🌷");
   });});
   var rs = $("#rulesSave"); if(rs) rs.addEventListener("click", function(){
     var p = parseInt($("#rulePoint").value,10), h = parseInt($("#ruleHelp").value,10);
@@ -1536,6 +1659,378 @@ if("serviceWorker" in navigator){
     navigator.serviceWorker.register("sw.js").catch(function(){ /* sem SW, o app segue online */ });
   });
 }
+renderDeck();
+</script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+/* =====================================================================
+   NUVEM DA FAMÍLIA (Firebase Realtime Database)
+   Os celulares da família passam a enxergar o mesmo jardim: pontos,
+   figurinhas, perfis, catálogo e avisinhos sincronizam pela nuvem.
+   - Sem internet (ou sem o SDK), o app funciona 100% local, como sempre,
+     e sincroniza quando a internet voltar (a fila é do próprio SDK).
+   - A SENHA do administrador NÃO vai para a nuvem: continua só local,
+     guardada em cada aparelho.
+   - Os dados vivem em /familias/<código da família>/ — o código é o
+     segredo da família e só quem tem o app tem o código.
+   - Seções: catalog (ações, prêmios, regras, cartas, mundos),
+     members/<id> (perfil), progress/<id> (pontos, créditos, figurinhas),
+     claims/<id> (avisinhos). Mesclagem por seção com carimbo updatedAt:
+     o mais novo vence; avisinhos são sempre união por id; nada é apagado.
+   ===================================================================== */
+var FAMILY_CODE_PROD = "fam-b5S6KurUgaMT2wWeJs5YAZmXIu0RS3";
+var FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA7Bsg0VDu7X23b7vcRP5J0oiACgN2c91s",
+  authDomain: "jardim-da-vida.firebaseapp.com",
+  databaseURL: "https://jardim-da-vida-default-rtdb.firebaseio.com",
+  projectId: "jardim-da-vida",
+  storageBucket: "jardim-da-vida.firebasestorage.app",
+  messagingSenderId: "500129820280",
+  appId: "1:500129820280:web:8af52d96c93ef28474478d"
+};
+var cloudOnline = false, cloudReady = false;
+function cloudStatusText(){
+  if(!window.firebase) return "☁️ Sem internet — guardando no aparelho";
+  if(cloudOnline && cloudReady) return "☁️ Nuvem ligada";
+  if(cloudOnline) return "☁️ Ligando a nuvem da família…";
+  return "☁️ Sem internet — guardando no aparelho";
+}
+function paintCloudStatus(){
+  document.querySelectorAll("[data-cloud-status]").forEach(function(el){ el.textContent = cloudStatusText(); });
+}
+
+var CloudSync = (function(){
+  var familyCode = FAMILY_CODE_PROD;
+  try{ var fp = window.__JDV_PARAMS && window.__JDV_PARAMS.get("familia"); if(fp) familyCode = fp; }catch(e){}
+  var META_KEY = PREFIX + "syncmeta";
+  var PROFILE_FIELDS = ["name","short","nickname","color","style","role","target"];
+  var PROGRESS_FIELDS = ["points","credits","currentRound","stickers","awards","albumSpots","scratchedPages","prizeDone","vault","chosen"];
+  var db = null, rootRef = null, uid = null, listenersAttached = false, bootstrapping = false;
+  var dirty = { catalog:false, members:{}, progress:{}, claims:{} };
+  var pushTimer = null, lastRefreshAt = 0;
+
+  function loadMeta(){
+    try{
+      var m = JSON.parse(localStorage.getItem(META_KEY) || "null");
+      if(m && m.ts && m.last) return m;
+    }catch(e){}
+    return { bootstrapped:false, ts:{ catalog:0, members:{}, progress:{} },
+             last:{ catalog:null, members:{}, progress:{}, claims:{} } };
+  }
+  var meta = loadMeta();
+  function persistMeta(){ try{ localStorage.setItem(META_KEY, JSON.stringify(meta)); }catch(e){} }
+  function findMember(id){ return state.daughters.find(function(d){ return d.id === id; }) || null; }
+  function pickOf(obj, fields){ var o = {}; fields.forEach(function(f){ o[f] = obj[f]; }); return o; }
+  function catalogData(){ return { actions: state.actions, prizes: state.prizes, rules: state.rules, letters: state.letters, worlds: state.worlds }; }
+  function catalogJSON(){ return JSON.stringify(catalogData()); }
+  function memberJSON(d){ return JSON.stringify(pickOf(d, PROFILE_FIELDS)); }
+  function progressJSON(d){ return JSON.stringify(pickOf(d, PROGRESS_FIELDS)); }
+  function claimSig(c){
+    return [c.status || "pendente", c.seen ? 1 : 0, c.daughterId || c.memberId || "",
+            c.actionId || "", c.kind || "", c.at || ""].join("|");
+  }
+  function claimObj(c){
+    return { memberId: c.daughterId, actionId: c.actionId || null, kind: c.kind,
+             text: CHEERS[c.kind] || "", at: c.at, status: c.status || "pendente", seen: !!c.seen };
+  }
+  function catalogRichnessOf(data){
+    if(!data) return 0;
+    return (data.actions ? data.actions.length : 0) + (data.prizes ? data.prizes.length : 0);
+  }
+  function progressRichnessOf(p){
+    if(!p) return 0;
+    var stickers = 0;
+    if(p.stickers) Object.keys(p.stickers).forEach(function(k){ stickers += (p.stickers[k].count || 0); });
+    return (p.points || 0) + stickers + (p.awards ? p.awards.length : 0);
+  }
+  function progressRichness(d){ return progressRichnessOf(pickOf(d, PROGRESS_FIELDS)); }
+
+  /* ---------- detecção de mudanças locais ---------- */
+  function detectChanges(){
+    if(catalogJSON() !== meta.last.catalog) dirty.catalog = true;
+    state.daughters.forEach(function(d){
+      if(memberJSON(d) !== meta.last.members[d.id]) dirty.members[d.id] = true;
+      if(progressJSON(d) !== meta.last.progress[d.id]) dirty.progress[d.id] = true;
+    });
+    state.cheers.forEach(function(c){ if(claimSig(c) !== meta.last.claims[c.id]) dirty.claims[c.id] = true; });
+  }
+  function schedulePush(){
+    if(pushTimer) return;
+    pushTimer = setTimeout(function(){ pushTimer = null; pushDirty(); }, 700);
+  }
+  function pushDirty(){
+    if(!db || !uid || !meta.bootstrapped) return;
+    detectChanges();
+    var now = Date.now();
+    if(dirty.catalog){
+      var cTs = now, cJson = catalogJSON(), cData = catalogData();
+      meta.ts.catalog = cTs; persistMeta();
+      rootRef.child("catalog").set({ updatedAt: cTs, data: cData }).then(function(){
+        meta.last.catalog = cJson; dirty.catalog = false; persistMeta();
+      }, function(){ /* sem conexão: tenta de novo na próxima */ });
+    }
+    Object.keys(dirty.members).forEach(function(id){
+      var d = findMember(id);
+      if(!d){ delete dirty.members[id]; return; }
+      var mTs = now, mJson = memberJSON(d), mProfile = pickOf(d, PROFILE_FIELDS);
+      meta.ts.members[id] = mTs; persistMeta();
+      rootRef.child("members/" + id).set({ updatedAt: mTs, profile: mProfile }).then(function(){
+        meta.last.members[id] = mJson; delete dirty.members[id]; persistMeta();
+      }, function(){});
+    });
+    Object.keys(dirty.progress).forEach(function(id){
+      var d = findMember(id);
+      if(!d){ delete dirty.progress[id]; return; }
+      var pTs = now, pJson = progressJSON(d), pProg = pickOf(d, PROGRESS_FIELDS);
+      meta.ts.progress[id] = pTs; persistMeta();
+      rootRef.child("progress/" + id).set({ updatedAt: pTs, progress: pProg }).then(function(){
+        meta.last.progress[id] = pJson; delete dirty.progress[id]; persistMeta();
+      }, function(){});
+    });
+    Object.keys(dirty.claims).forEach(function(id){
+      var c = state.cheers.find(function(x){ return x.id === id; });
+      if(!c){ delete dirty.claims[id]; return; }
+      var obj = claimObj(c), sig = claimSig(c);
+      rootRef.child("claims/" + id).set(obj).then(function(){
+        meta.last.claims[id] = sig; delete dirty.claims[id]; persistMeta();
+      }, function(){});
+    });
+  }
+
+  /* ---------- adoção / mesclagem do que vem da nuvem ---------- */
+  function adoptCatalog(data, ts){
+    if(!data) return;
+    if(data.actions) state.actions = data.actions;
+    if(data.prizes) state.prizes = data.prizes;
+    if(data.rules) state.rules = data.rules;
+    if(data.letters) state.letters = data.letters;
+    if(data.worlds) state.worlds = data.worlds;
+    meta.ts.catalog = ts; meta.last.catalog = catalogJSON();
+  }
+  function adoptMember(id, profile, ts){
+    var d = findMember(id);
+    if(!d){
+      d = makeMember(id, (profile && profile.name) || "Família", (profile && profile.color) || "#e77fa2",
+                     (profile && profile.style) || "flores", (profile && profile.role) || "familia");
+      state.daughters.push(d);
+      /* O progresso vazio local não deve subir por cima do da nuvem. */
+      meta.last.progress[id] = progressJSON(d);
+    }
+    if(profile) PROFILE_FIELDS.forEach(function(f){ if(profile[f] !== undefined) d[f] = profile[f]; });
+    meta.ts.members[id] = ts; meta.last.members[id] = memberJSON(d);
+  }
+  function adoptProgress(id, prog, ts){
+    var d = findMember(id);
+    if(!d){
+      d = makeMember(id, "Família", "#e77fa2", "flores", "familia");
+      state.daughters.push(d);
+      /* O perfil provisório não deve subir por cima do perfil da nuvem. */
+      meta.last.members[id] = memberJSON(d);
+    }
+    if(prog) PROGRESS_FIELDS.forEach(function(f){ if(prog[f] !== undefined) d[f] = prog[f]; });
+    meta.ts.progress[id] = ts; meta.last.progress[id] = progressJSON(d);
+  }
+  function mergeClaims(cloudClaims){
+    var changed = false;
+    var PR = { pendente:1, visto:2, aprovado:3, recusado:3 };
+    Object.keys(cloudClaims || {}).forEach(function(id){
+      var cc = cloudClaims[id]; if(!cc) return;
+      var incoming = { id:id, daughterId: cc.memberId, kind: cc.kind, actionId: cc.actionId || null,
+                       at: cc.at, seen: !!cc.seen, status: cc.status || "pendente" };
+      var local = state.cheers.find(function(x){ return x.id === id; });
+      if(!local){ state.cheers.push(incoming); changed = true; }
+      else {
+        var mergedStatus = (PR[incoming.status] || 1) >= (PR[local.status || "pendente"] || 1)
+          ? incoming.status : (local.status || "pendente");
+        var mergedSeen = !!local.seen || incoming.seen;
+        if(mergedStatus !== (local.status || "pendente") || mergedSeen !== !!local.seen){
+          local.status = mergedStatus; local.seen = mergedSeen; changed = true;
+        }
+      }
+      meta.last.claims[id] = claimSig(incoming);
+    });
+    return changed;
+  }
+  function mergeClaimsWithCelebration(cloudClaims){
+    var meId = personLock.memberId || ui.daughterId;
+    var before = {};
+    state.cheers.forEach(function(c){ if(c.daughterId === meId) before[c.id] = c.status || "pendente"; });
+    var changed = mergeClaims(cloudClaims);
+    if(changed){
+      var celeb = state.cheers.some(function(c){
+        return c.daughterId === meId && before[c.id] === "pendente" && c.status === "aprovado";
+      });
+      if(celeb) setTimeout(function(){ toast("⭐ O administrador aprovou um avisinho seu — figurinha nova florescendo!"); }, 500);
+    }
+    return changed;
+  }
+  function mergeRoot(root){
+    if(!root) return false;
+    var changed = false;
+    if(root.catalog && root.catalog.data){
+      var cts = root.catalog.updatedAt || 0;
+      if(!meta.ts.catalog){
+        if(catalogRichnessOf(catalogData()) > catalogRichnessOf(root.catalog.data)) dirty.catalog = true;
+        else { adoptCatalog(root.catalog.data, cts); changed = true; }
+      } else if(cts > meta.ts.catalog){ adoptCatalog(root.catalog.data, cts); changed = true; }
+    }
+    var cm = root.members || {}, cp = root.progress || {};
+    Object.keys(cm).forEach(function(id){
+      var entry = cm[id]; if(!entry) return;
+      var ts = entry.updatedAt || 0, local = findMember(id);
+      if(!local){ adoptMember(id, entry.profile || {}, ts); changed = true; }
+      else if(!meta.ts.members[id]){
+        var localRich = progressRichness(local);
+        var cloudRich = cp[id] ? progressRichnessOf(cp[id].progress) : 0;
+        if(memberJSON(local) !== JSON.stringify(entry.profile || {}) && localRich > cloudRich) dirty.members[id] = true;
+        else { adoptMember(id, entry.profile || {}, ts); changed = true; }
+      }
+      else if(ts > meta.ts.members[id]){ adoptMember(id, entry.profile || {}, ts); changed = true; }
+    });
+    Object.keys(cp).forEach(function(id){
+      var entry = cp[id]; if(!entry) return;
+      var ts = entry.updatedAt || 0, local = findMember(id);
+      if(!local){ adoptProgress(id, entry.progress || {}, ts); changed = true; }
+      else if(!meta.ts.progress[id]){
+        if(progressRichness(local) > progressRichnessOf(entry.progress)) dirty.progress[id] = true;
+        else { adoptProgress(id, entry.progress || {}, ts); changed = true; }
+      }
+      else if(ts > meta.ts.progress[id]){ adoptProgress(id, entry.progress || {}, ts); changed = true; }
+    });
+    if(root.claims && mergeClaimsWithCelebration(root.claims)) changed = true;
+    if(changed) persistMeta();
+    return changed;
+  }
+  function afterRemoteChange(){
+    save(); persistMeta();
+    var ae = document.activeElement;
+    var typing = ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA") && $("#deck").contains(ae);
+    if(!typing) renderDeck();
+    if($("#albumView").classList.contains("open")) renderAlbum();
+    if($("#momView").classList.contains("open") && momLogged() && momTab === "avisinhos") renderMomHome();
+  }
+
+  /* ---------- semeadura e primeira ligação ---------- */
+  function forcePushAll(){
+    meta.last = { catalog:null, members:{}, progress:{}, claims:{} };
+    detectChanges(); pushDirty();
+  }
+  function bootstrap(){
+    return rootRef.once("value").then(function(snap){
+      var root = snap.val();
+      if(root && root.meta){
+        var changed0 = mergeRoot(root);
+        meta.bootstrapped = true; persistMeta(); pushDirty();
+        if(changed0) afterRemoteChange();
+        return null;
+      }
+      return rootRef.child("meta").transaction(function(cur){
+        if(cur === null || cur === undefined) return { seededAt: Date.now(), by: uid || "" };
+        return undefined;
+      }).then(function(res){
+        meta.bootstrapped = true; persistMeta();
+        if(res && res.committed){ forcePushAll(); return null; }
+        return rootRef.once("value").then(function(s2){
+          var changed1 = mergeRoot(s2.val()); pushDirty();
+          if(changed1) afterRemoteChange();
+          return null;
+        });
+      });
+    });
+  }
+  function attachListeners(){
+    if(listenersAttached || !rootRef) return;
+    listenersAttached = true;
+    rootRef.child("catalog").on("value", function(snap){
+      var v = snap.val();
+      if(v && (v.updatedAt || 0) > (meta.ts.catalog || 0)){ adoptCatalog(v.data || {}, v.updatedAt || 0); afterRemoteChange(); }
+    });
+    rootRef.child("members").on("value", function(snap){
+      var v = snap.val() || {}, changed = false;
+      Object.keys(v).forEach(function(id){
+        if(v[id] && (v[id].updatedAt || 0) > (meta.ts.members[id] || 0)){ adoptMember(id, v[id].profile || {}, v[id].updatedAt || 0); changed = true; }
+      });
+      if(changed) afterRemoteChange();
+    });
+    rootRef.child("progress").on("value", function(snap){
+      var v = snap.val() || {}, changed = false;
+      Object.keys(v).forEach(function(id){
+        if(v[id] && (v[id].updatedAt || 0) > (meta.ts.progress[id] || 0)){ adoptProgress(id, v[id].progress || {}, v[id].updatedAt || 0); changed = true; }
+      });
+      if(changed) afterRemoteChange();
+    });
+    rootRef.child("claims").on("value", function(snap){
+      if(mergeClaimsWithCelebration(snap.val() || {})) afterRemoteChange();
+    });
+  }
+  function maybeBootstrap(){
+    if(!uid) return;
+    if(meta.bootstrapped){ cloudReady = true; attachListeners(); paintCloudStatus(); pushDirty(); return; }
+    if(bootstrapping) return;
+    bootstrapping = true;
+    bootstrap().then(function(){
+      bootstrapping = false; cloudReady = true; attachListeners(); paintCloudStatus();
+    }, function(){ bootstrapping = false; paintCloudStatus(); });
+  }
+
+  /* ---------- atualizar (botão, volta à aba, a cada 5 min) ---------- */
+  function timeNow(){
+    try{ return new Intl.DateTimeFormat("pt-BR",{hour:"2-digit",minute:"2-digit"}).format(new Date()); }
+    catch(e){ return ""; }
+  }
+  function refresh(manual){
+    if(!db || !uid || !meta.bootstrapped){
+      if(manual) toast(cloudOnline ? "☁️ A nuvem ainda está ligando — tente de novo em instantes." : "Sem internet agora — está tudo guardado no aparelho 🌷");
+      return Promise.resolve(false);
+    }
+    lastRefreshAt = Date.now();
+    return rootRef.once("value").then(function(snap){
+      if(mergeRoot(snap.val())) afterRemoteChange();
+      if(manual) toast("Atualizado agora ✓ " + timeNow());
+      return true;
+    }).catch(function(){
+      if(manual) toast("Não consegui atualizar agora — a nuvem tenta de novo sozinha ☁️");
+      return false;
+    });
+  }
+
+  /* ---------- partida ---------- */
+  window.__jdvAfterSave = function(){ detectChanges(); schedulePush(); };
+  function start(){
+    paintCloudStatus();
+    if(!window.firebase || !window.firebase.database) return;
+    try{
+      if(!(firebase.apps && firebase.apps.length)) firebase.initializeApp(FIREBASE_CONFIG);
+      db = firebase.database();
+      rootRef = db.ref("familias/" + familyCode);
+      db.ref(".info/connected").on("value", function(s){
+        cloudOnline = s.val() === true;
+        paintCloudStatus();
+        if(cloudOnline){ maybeBootstrap(); pushDirty(); }
+      });
+      firebase.auth().onAuthStateChanged(function(user){
+        if(user){ uid = user.uid; maybeBootstrap(); }
+        else { uid = null; firebase.auth().signInAnonymously().catch(function(){}); }
+      });
+    }catch(e){ /* sem nuvem, o app segue 100% local */ }
+  }
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "visible" && Date.now() - lastRefreshAt > 30000) refresh(false);
+  });
+  setInterval(function(){ refresh(false); }, 5 * 60 * 1000);
+  start();
+
+  return { refresh: refresh, status: cloudStatusText, familyCode: familyCode,
+           isReady: function(){ return cloudReady; }, isOnline: function(){ return cloudOnline; },
+           pushNow: pushDirty, meta: function(){ return meta; } };
+})();
+window.PAMCloud = CloudSync;
+</script>
+
+<script>
 renderDeck();
 </script>
 </body>
