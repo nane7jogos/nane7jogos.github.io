@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Quatro Torres</title>
+    <meta name="theme-color" content="#171233" />
+    <meta name="description" content="Monte as quatro torres do Ás ao Rei, feche mais torres que o robô e vença! Toque para jogar grátis." />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icone-192.png" />
+    <meta property="og:title" content="Quatro Torres" />
+    <meta property="og:description" content="Monte as quatro torres do Ás ao Rei, feche mais torres que o robô e vença! Toque para jogar grátis." />
+    <meta property="og:image" content="https://nane7jogos.github.io/quatro-torres/previa.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:url" content="https://nane7jogos.github.io/quatro-torres/" />
+    <meta property="og:type" content="website" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], summary { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      :root{
+        --bg:#171233; --bg2:#221a4d; --panel:#241c52; --panel2:#2d2364;
+        --gold:#f2c14e; --gold2:#d99a1f; --ink:#f5f1e6; --muted:#b9b0d9;
+        --red:#e5484d; --dark:#23203a; --green:#3fb97f; --line:#463a86;
+      }
+      html,body{ margin:0; padding:0; }
+      body{
+        font-family:"Nunito", system-ui, sans-serif; color:var(--ink);
+        background:
+          radial-gradient(120px 60px at 12% 4%, rgba(242,193,78,.14), transparent 70%),
+          radial-gradient(200px 100px at 88% 0%, rgba(122,90,248,.20), transparent 70%),
+          linear-gradient(180deg, var(--bg2), var(--bg) 340px);
+        min-height:100vh;
+      }
+      .wrap{ max-width:720px; margin:0 auto; padding:14px 12px 28px; }
+
+      /* ---------- cabeçalho da partida ---------- */
+      .scoreboard{
+        display:grid; grid-template-columns:1fr auto 1fr; gap:8px; align-items:stretch;
+      }
+      .side{
+        background:var(--panel); border:1px solid var(--line); border-radius:16px;
+        padding:10px 12px;
+      }
+      .side.turn{ border-color:var(--gold); box-shadow:0 0 0 2px rgba(242,193,78,.35); }
+      .side h2{ margin:0; font-size:1rem; display:flex; align-items:center; gap:7px; }
+      .avatar{
+        width:30px; height:30px; border-radius:50%; display:inline-grid; place-items:center;
+        background:var(--gold); color:#3a2a00; font-weight:900; font-size:.95rem; flex:none;
+      }
+      .avatar.cpu{ background:#7a5af8; color:#fff; }
+      .stats{ margin-top:5px; font-size:.82rem; color:var(--muted); line-height:1.5; }
+      .stats b{ color:var(--ink); }
+      .towers-won{ font-size:1.05rem; letter-spacing:2px; }
+      .vs{
+        display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+        font-family:"Playfair Display", serif; font-weight:900; color:var(--gold);
+      }
+      .vs .castle{ font-size:1.7rem; line-height:1; }
+      .vs small{ font-family:"Nunito",sans-serif; font-weight:800; font-size:.62rem; letter-spacing:.14em; color:var(--muted); }
+
+      .turn-banner{
+        margin:12px 0 4px; text-align:center; font-weight:900; font-size:1.02rem;
+        background:rgba(242,193,78,.12); border:1px dashed rgba(242,193,78,.55);
+        color:var(--gold); border-radius:999px; padding:8px 12px;
+      }
+      .turn-banner.cpu{ color:var(--muted); border-color:var(--line); background:rgba(255,255,255,.04); }
+
+      /* ---------- torres ---------- */
+      .towers{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px; }
+      .tower{
+        background:linear-gradient(180deg, var(--panel2), var(--panel));
+        border:2px solid var(--line); border-radius:16px; padding:8px 6px 10px;
+        text-align:center; cursor:pointer; position:relative; user-select:none;
+        transition:transform .12s, border-color .12s, box-shadow .12s;
+      }
+      .tower.target{ border-color:var(--gold); box-shadow:0 0 0 2px rgba(242,193,78,.4), 0 6px 18px rgba(0,0,0,.35); }
+      .tower.closed{ cursor:default; opacity:.96; }
+      .tower .suit-name{ font-size:.68rem; font-weight:900; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+      .tower-card{
+        margin:7px auto 6px; width:58px; height:80px; border-radius:9px; background:#fdfaf2; color:var(--dark);
+        display:flex; flex-direction:column; align-items:center; justify-content:center;
+        box-shadow:0 4px 0 rgba(0,0,0,.28); position:relative;
+      }
+      .tower-card .r{ font-family:"Playfair Display",serif; font-weight:900; font-size:1.55rem; line-height:1; }
+      .tower-card .s{ font-size:1.3rem; line-height:1.1; }
+      .tower-card.red{ color:var(--red); }
+      .tower.closed .tower-card{ outline:3px solid var(--gold); }
+      .progress{ height:7px; border-radius:99px; background:#171233; margin:0 2px 6px; overflow:hidden; }
+      .progress i{ display:block; height:100%; border-radius:99px; background:linear-gradient(90deg, var(--gold2), var(--gold)); }
+      .next{ font-size:.74rem; font-weight:800; color:var(--muted); }
+      .next b{ color:var(--ink); }
+      .owner-badge{
+        margin-top:6px; display:inline-block; font-size:.68rem; font-weight:900; border-radius:999px;
+        padding:3px 8px; background:var(--gold); color:#3a2a00;
+      }
+      .owner-badge.cpu{ background:#7a5af8; color:#fff; }
+      .guard-badge{
+        margin-top:6px; display:inline-block; font-size:.66rem; font-weight:900; border-radius:999px;
+        padding:3px 8px; background:#4a3f8f; color:#e6e0ff; border:1px solid #8f83c9;
+      }
+      .shake{ animation:shake .3s; }
+      @keyframes shake{ 0%,100%{transform:translateX(0);} 25%{transform:translateX(-4px);} 75%{transform:translateX(4px);} }
+
+      /* ---------- mesa: monte e ações ---------- */
+      .table-row{ display:flex; gap:10px; align-items:stretch; margin-top:14px; }
+      .deck-box{
+        flex:none; width:104px; background:var(--panel); border:1px solid var(--line); border-radius:16px;
+        padding:10px; text-align:center;
+      }
+      .deck-visual{
+        width:52px; height:72px; margin:0 auto 6px; border-radius:8px;
+        background:repeating-linear-gradient(45deg,#3a2f7a 0 6px,#4a3f9e 6px 12px);
+        border:2px solid #cfc6ff; box-shadow:3px 3px 0 rgba(0,0,0,.3);
+        display:grid; place-items:center; font-size:1.3rem; color:var(--gold);
+      }
+      .deck-box .n{ font-weight:900; font-size:.85rem; }
+      .deck-box .lbl{ font-size:.7rem; color:var(--muted); font-weight:800; }
+      .actions{ flex:1; display:flex; flex-direction:column; gap:8px; }
+      .btn{
+        border:none; border-radius:14px; padding:12px 14px; font-family:inherit; font-weight:900;
+        font-size:.98rem; cursor:pointer; min-height:48px;
+      }
+      .btn:disabled{ opacity:.45; cursor:not-allowed; }
+      .btn-draw{ background:var(--gold); color:#3a2a00; box-shadow:0 4px 0 var(--gold2); }
+      .btn-draw:active:not(:disabled){ transform:translateY(2px); box-shadow:0 2px 0 var(--gold2); }
+      .btn-ghost{ background:transparent; color:var(--muted); border:1px solid var(--line); font-size:.85rem; min-height:40px; padding:8px; }
+      .hint{ font-size:.82rem; color:var(--muted); line-height:1.45; }
+      .hint b{ color:var(--gold); }
+
+      /* ---------- mão ---------- */
+      .hand-title{ margin:18px 2px 8px; font-weight:900; font-size:.95rem; display:flex; justify-content:space-between; align-items:baseline; }
+      .hand-title span{ font-size:.78rem; color:var(--muted); font-weight:800; }
+      .hand{ display:flex; flex-wrap:wrap; gap:10px 8px; margin-top:12px; }
+      .card{
+        width:62px; height:88px; border-radius:10px; border:none; background:#fdfaf2; color:var(--dark);
+        font-family:inherit; cursor:pointer; position:relative; padding:6px;
+        display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between;
+        box-shadow:0 4px 0 rgba(0,0,0,.3); transition:transform .12s, box-shadow .12s;
+      }
+      .card .r{ font-family:"Playfair Display",serif; font-weight:900; font-size:1.3rem; line-height:1; }
+      .card .s{ font-size:1.15rem; line-height:1; }
+      .card .big{ align-self:center; font-size:1.7rem; line-height:1; }
+      .card.red{ color:var(--red); }
+      .card.playable{ box-shadow:0 4px 0 rgba(0,0,0,.3), 0 0 0 2px var(--green); }
+      .card.playable::after{
+        content:""; position:absolute; top:-5px; right:-5px; width:13px; height:13px; border-radius:50%;
+        background:var(--green); border:2px solid #123324;
+      }
+      .card.selected{ transform:translateY(-12px) scale(1.05); box-shadow:0 10px 16px rgba(0,0,0,.45), 0 0 0 3px var(--gold); }
+      .card:disabled{ cursor:default; opacity:.75; }
+      .card .golden-tag{
+        position:absolute; bottom:-8px; left:50%; transform:translateX(-50%); white-space:nowrap;
+        background:var(--gold); color:#3a2a00; font-size:.56rem; font-weight:900; border-radius:999px; padding:2px 6px;
+        box-shadow:0 2px 5px rgba(0,0,0,.35);
+      }
+      .card.special-tag{
+        position:absolute; top:-8px; left:50%; transform:translateX(-50%); white-space:nowrap;
+        background:#7a5af8; color:#fff; font-size:.56rem; font-weight:900; border-radius:999px; padding:2px 6px;
+      }
+      .empty-hand{ color:var(--muted); font-weight:800; font-size:.9rem; padding:14px 4px; }
+
+      /* ---------- registro ---------- */
+      .log{
+        margin-top:16px; background:rgba(255,255,255,.04); border:1px solid var(--line);
+        border-radius:14px; padding:10px 12px; font-size:.85rem; line-height:1.55; color:var(--muted);
+      }
+      .log b{ color:var(--ink); }
+      .log .last{ color:var(--ink); font-weight:800; }
+
+      /* ---------- fim de jogo ---------- */
+      .gameover{
+        display:none; margin-top:16px; text-align:center; border-radius:18px; padding:20px 14px;
+        background:linear-gradient(180deg, rgba(242,193,78,.18), rgba(242,193,78,.06));
+        border:2px solid var(--gold);
+      }
+      .gameover.show{ display:block; }
+      .gameover .big{ font-family:"Playfair Display",serif; font-weight:900; font-size:1.7rem; margin:0 0 6px; color:var(--gold); }
+      .gameover p{ margin:4px 0 14px; color:var(--ink); font-weight:700; line-height:1.5; }
+      .btn-again{ background:var(--gold); color:#3a2a00; box-shadow:0 4px 0 var(--gold2); }
+
+      /* ---------- regras ---------- */
+      details.rules{ margin-top:18px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:4px 14px 10px; }
+      details.rules summary{ cursor:pointer; font-weight:900; padding:10px 0 4px; font-size:.95rem; }
+      details.rules li{ margin:6px 0; line-height:1.5; font-size:.9rem; color:#e8e3f5; }
+      details.rules ul{ padding-left:20px; margin:6px 0; }
+
+      .topbar{ display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+      .topbar .title{ font-family:"Playfair Display",serif; font-weight:900; font-size:1.45rem; color:var(--ink); }
+      .topbar .title span{ color:var(--gold); }
+      .sound-btn{ background:var(--panel); color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:7px 12px; font-family:inherit; font-weight:800; font-size:.78rem; cursor:pointer; }
+
+      @media (max-width:400px){
+        .tower-card{ width:50px; height:70px; }
+        .card{ width:56px; height:80px; }
+        .deck-box{ width:92px; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        *{ transition:none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="topbar">
+        <div class="title">Quatro <span>Torres</span></div>
+        <button class="sound-btn" id="soundBtn" type="button">Som: ligado</button>
+      </div>
+
+      <section class="scoreboard" aria-label="Placar">
+        <div class="side" id="sidePlayer">
+          <h2><span class="avatar">M</span> Você</h2>
+          <div class="stats">
+            Torres: <span class="towers-won" id="playerTowersWon">○○○○</span><br />
+            Pontos: <b id="playerPoints">0</b> · Pedrinhas: <b id="playerStones">0</b><br />
+            Cartas na mão: <b id="playerHandCount">7</b>
+          </div>
+        </div>
+        <div class="vs"><span class="castle">♜</span><small>CONTRA</small></div>
+        <div class="side" id="sideCpu">
+          <h2><span class="avatar cpu">R</span> Robô</h2>
+          <div class="stats">
+            Torres: <span class="towers-won" id="cpuTowersWon">○○○○</span><br />
+            Pontos: <b id="cpuPoints">0</b> · Pedrinhas: <b id="cpuStones">0</b><br />
+            Cartas na mão: <b id="cpuHandCount">7</b>
+          </div>
+        </div>
+      </section>
+
+      <div class="turn-banner" id="turnBanner">Sua vez! Toque numa carta e depois na torre.</div>
+
+      <section class="towers" id="towers" aria-label="As quatro torres"></section>
+
+      <div class="table-row">
+        <div class="deck-box">
+          <div class="deck-visual">♜</div>
+          <div class="n" id="deckCount">34</div>
+          <div class="lbl">cartas no monte</div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-draw" id="drawBtn" type="button">Comprar 1 carta do monte</button>
+          <div class="hint" id="hint">Sem carta que encaixe? Compre do monte — mas cada compra vale <b>1 pedrinha</b> de castigo. No desempate, ganha quem tiver <b>menos</b> pedrinhas.</div>
+          <button class="btn btn-ghost" id="restartBtn" type="button">↻ Começar uma partida nova</button>
+        </div>
+      </div>
+
+      <div class="gameover" id="gameOverBox">
+        <p class="big" id="gameOverTitle">Fim de jogo!</p>
+        <p id="gameOverText"></p>
+        <button class="btn btn-again" id="againBtn" type="button">Jogar de novo</button>
+      </div>
+
+      <div class="hand-title">Suas cartas <span>bolinha verde = encaixa em alguma torre</span></div>
+      <section class="hand" id="hand" aria-label="Suas cartas"></section>
+
+      <div class="log" id="log" aria-live="polite"></div>
+
+      <details class="rules">
+        <summary>Como joga — regras rapidinhas</summary>
+        <ul>
+          <li>Cada torre começa no <b>Ás</b> do seu naipe e sobe em ordem: 2, 3, 4… até o <b>Rei</b>.</li>
+          <li>Na sua vez, toque numa carta da sua mão e depois na torre onde ela encaixa (mesmo naipe, número seguinte).</li>
+          <li>Quem coloca o <b>Rei</b> no topo <b>fecha a torre</b> e fica com ela.</li>
+          <li><b>Valete (J)</b> é coringa: entra no lugar de qualquer carta que falta, em qualquer torre.</li>
+          <li><b>Dama (Q)</b> atrapalha: jogada fora da ordem, ela <b>trava uma torre</b> — o robô não pode jogar nela na próxima vez dele. Se for a vez dela na torre (depois do J), ela entra normal.</li>
+          <li><b>Rei da mão inicial vale dobro:</b> se você fechar uma torre com um Rei que veio na sua primeira mão (ele fica marcado de dourado), a torre vale <b>2 pontos</b>.</li>
+          <li>Sem carta que encaixe? <b>Compre 1 do monte</b> e ganhe <b>1 pedrinha</b> de castigo.</li>
+          <li>O jogo acaba quando as 4 torres fecharem ou o monte e as jogadas acabarem. Ganha quem tiver mais pontos; no empate, quem tiver menos pedrinhas.</li>
+        </ul>
+      </details>
+    </main>
+
+    <script>
+      "use strict";
+      var SUITS = [
+        { id: "copas",   sym: "♥", name: "Copas",   red: true  },
+        { id: "ouros",   sym: "♦", name: "Ouros",   red: true  },
+        { id: "espadas", sym: "♠", name: "Espadas", red: false },
+        { id: "paus",    sym: "♣", name: "Paus",    red: false }
+      ];
+      var RANK_LABEL = { 1:"A", 11:"J", 12:"Q", 13:"K" };
+      function rankLabel(r){ return RANK_LABEL[r] || String(r); }
+
+      var state = null;
+      var soundOn = true;
+      var audioCtx = null;
+
+      function beep(freq, dur, delay, type){
+        if(!soundOn) return;
+        try{
+          if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if(audioCtx.state === "suspended") audioCtx.resume();
+          var t = audioCtx.currentTime + (delay || 0);
+          var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = type || "sine"; o.frequency.value = freq;
+          g.gain.setValueAtTime(0.12, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(t); o.stop(t + dur);
+        }catch(e){ /* sem som, sem problema */ }
+      }
+      function sndPlay(){ beep(520, .12, 0); beep(780, .14, .08); }
+      function sndDraw(){ beep(300, .12, 0, "triangle"); }
+      function sndClose(){ beep(523,.14,0); beep(659,.14,.12); beep(784,.14,.24); beep(1046,.3,.36); }
+      function sndBad(){ beep(160, .18, 0, "square"); }
+
+      function shuffle(a){
+        for(var i = a.length - 1; i > 0; i--){
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+
+      function newGame(){
+        var deck = [];
+        SUITS.forEach(function(s, si){
+          for(var r = 2; r <= 13; r++) deck.push({ suit: si, rank: r, golden: false });
+        });
+        shuffle(deck);
+        var playerHand = deck.splice(0, 7);
+        var cpuHand = deck.splice(0, 7);
+        playerHand.forEach(function(c){ if(c.rank === 13) c.golden = true; });
+        cpuHand.forEach(function(c){ if(c.rank === 13) c.golden = true; });
+        sortHand(playerHand);
+        state = {
+          towers: SUITS.map(function(s, si){
+            return { suit: si, top: 1, closed: false, owner: null, double: false, blockedFor: null, guardBy: null };
+          }),
+          deck: deck, playerHand: playerHand, cpuHand: cpuHand,
+          playerStones: 0, cpuStones: 0, playerPoints: 0, cpuPoints: 0,
+          turn: "player", selected: -1, over: false,
+          passesInRow: 0, log: []
+        };
+        logMsg("Partida nova! Os 4 Ases já estão na mesa. <b>Você começa.</b>");
+        if(playerHand.some(function(c){ return c.golden; }))
+          logMsg("Você tem um <b>Rei dourado</b> na mão inicial: fechar uma torre com ele vale <b>dobro</b>!");
+        document.getElementById("gameOverBox").className = "gameover";
+        render();
+      }
+
+      function sortHand(h){
+        h.sort(function(a, b){ return a.suit - b.suit || a.rank - b.rank; });
+      }
+
+      function logMsg(html){
+        state.log.unshift(html);
+        if(state.log.length > 4) state.log.pop();
+      }
+
+      /* ---------- regras de encaixe ---------- */
+      function isBlockedFor(tower, who){ return tower.blockedFor === who; }
+
+      function normalPlay(card, tower){
+        return !tower.closed && !isBlockedFor(tower, state.turnOwner) &&
+               card.suit === tower.suit && card.rank === tower.top + 1;
+      }
+      // state.turnOwner indica de quem é a vez ao avaliar (player/cpu)
+      function canNormal(card, tower, who){
+        return !tower.closed && tower.blockedFor !== who &&
+               card.suit === tower.suit && card.rank === tower.top + 1;
+      }
+      function canJack(card, tower, who){
+        return card.rank === 11 && !tower.closed && tower.blockedFor !== who;
+      }
+      function canQueenTrap(card, tower, who){
+        // Dama fora da ordem trava a torre; se for a vez normal dela, entra como carta comum
+        return card.rank === 12 && !tower.closed && tower.blockedFor !== who && !canNormal(card, tower, who);
+      }
+      function cardHasAnyPlay(card, who){
+        return state.towers.some(function(t){
+          return canNormal(card, t, who) || canJack(card, t, who) || canQueenTrap(card, t, who);
+        });
+      }
+      function handHasPlay(hand, who){
+        return hand.some(function(c){ return cardHasAnyPlay(c, who); });
+      }
+
+      /* ---------- aplicar jogadas ---------- */
+      function applyCardToTower(hand, idx, tower, who){
+        var card = hand[idx];
+        var isNormal = canNormal(card, tower, who);
+        var isJack = !isNormal && canJack(card, tower, who);
+        var isTrap = !isNormal && !isJack && canQueenTrap(card, tower, who);
+        if(!isNormal && !isJack && !isTrap) return false;
+
+        hand.splice(idx, 1);
+        var whoName = who === "player" ? "Você" : "O robô";
+
+        if(isTrap){
+          tower.blockedFor = who === "player" ? "cpu" : "player";
+          tower.guardBy = who;
+          logMsg(whoName + " jogou a <b>Dama " + SUITS[card.suit].sym + "</b> e <b>travou a torre de " +
+                 SUITS[tower.suit].name + "</b>: " + (who === "player" ? "o robô" : "você") +
+                 " não joga nela na próxima vez.");
+          sndPlay();
+          return true;
+        }
+
+        tower.top += 1;
+        var usedAs = rankLabel(tower.top);
+        if(isJack){
+          logMsg(whoName + " usou o <b>Valete " + SUITS[card.suit].sym + "</b> como coringa na torre de " +
+                 SUITS[tower.suit].name + " (valeu como <b>" + usedAs + "</b>).");
+        } else {
+          logMsg(whoName + " colocou o <b>" + rankLabel(card.rank) + SUITS[card.suit].sym + "</b> na torre de " +
+                 SUITS[tower.suit].name + ".");
+        }
+
+        if(tower.top >= 13){
+          tower.closed = true; tower.owner = who;
+          var pts = (isNormal && card.rank === 13 && card.golden) ? 2 : 1;
+          tower.double = pts === 2;
+          if(who === "player") state.playerPoints += pts; else state.cpuPoints += pts;
+          logMsg("🏰 <b>" + whoName + " fechou a torre de " + SUITS[tower.suit].name + "!</b>" +
+                 (pts === 2 ? " Rei dourado: vale <b>2 pontos</b>!" : " Vale 1 ponto."));
+          sndClose();
+        } else {
+          sndPlay();
+        }
+        return true;
+      }
+
+      function clearBlocksFor(who){
+        state.towers.forEach(function(t){
+          if(t.blockedFor === who){ t.blockedFor = null; t.guardBy = null; }
+        });
+      }
+
+      function checkEnd(){
+        if(state.over) return true;
+        var allClosed = state.towers.every(function(t){ return t.closed; });
+        var noMovesLeft = state.deck.length === 0 &&
+          !handHasPlay(state.playerHand, "player") && !handHasPlay(state.cpuHand, "cpu");
+        if(allClosed || noMovesLeft || state.passesInRow >= 2){
+          state.over = true;
+          showGameOver();
+          return true;
+        }
+        return false;
+      }
+
+      function showGameOver(){
+        var p = state.playerPoints, c = state.cpuPoints;
+        var title, text;
+        if(p > c || (p === c && state.playerStones < state.cpuStones)){
+          title = "Você venceu! 🎉";
+          text = "Você fez <b>" + p + " ponto(s)</b> contra " + c + " do robô, com " +
+                 state.playerStones + " pedrinha(s) de castigo. Parabéns, construtora de torres!";
+          sndClose();
+        } else if(c > p || (p === c && state.cpuStones < state.playerStones)){
+          title = "O robô venceu desta vez";
+          text = "O robô fez <b>" + c + " ponto(s)</b> contra " + p + " seu(s), com " +
+                 state.cpuStones + " pedrinha(s). Toque em <b>Jogar de novo</b> e peça a revanche!";
+        } else {
+          title = "Empate!";
+          text = "Mesmos pontos (" + p + ") e mesmas pedrinhas (" + state.playerStones + "). " +
+                 "Partida equilibrada do começo ao fim!";
+        }
+        document.getElementById("gameOverTitle").textContent = title;
+        document.getElementById("gameOverText").innerHTML = text;
+        document.getElementById("gameOverBox").className = "gameover show";
+        document.getElementById("turnBanner").textContent = "Partida encerrada — veja o resultado abaixo das torres.";
+        document.getElementById("turnBanner").className = "turn-banner cpu";
+      }
+
+      /* ---------- vez do jogador ---------- */
+      function playerPlayOnTower(ti){
+        if(state.over || state.turn !== "player") return;
+        var tower = state.towers[ti];
+        if(state.selected < 0){
+          flashHint("Primeiro toque numa <b>carta da sua mão</b>, depois na torre.");
+          return;
+        }
+        var card = state.playerHand[state.selected];
+        var ok = applyCardToTower(state.playerHand, state.selected, tower, "player");
+        if(!ok){
+          sndBad();
+          var el = document.querySelectorAll(".tower")[ti];
+          if(el){ el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
+          if(tower.closed) flashHint("Essa torre já fechou. Escolha outra!");
+          else if(tower.blockedFor === "player") flashHint("A Dama do robô <b>travou essa torre</b> pra você nesta rodada. Escolha outra!");
+          else if(card.rank === 11) flashHint("O Valete entra em qualquer torre aberta — essa não deu. Tente outra.");
+          else flashHint("O <b>" + rankLabel(card.rank) + SUITS[card.suit].sym + "</b> não encaixa aí. A torre de " +
+                         SUITS[tower.suit].name + " precisa do <b>" + rankLabel(tower.top + 1) + SUITS[tower.suit].sym + "</b>.");
+          return;
+        }
+        state.selected = -1;
+        state.passesInRow = 0;
+        sortHand(state.playerHand);
+        if(checkEnd()){ render(); return; }
+        endPlayerTurn();
+      }
+
+      function playerDraw(){
+        if(state.over || state.turn !== "player") return;
+        if(state.deck.length > 0){
+          var c = state.deck.pop();
+          state.playerHand.push(c);
+          state.playerStones += 1;
+          logMsg("Você comprou 1 carta do monte e ganhou <b>1 pedrinha</b> de castigo.");
+          sndDraw();
+          state.passesInRow = 0;
+        } else {
+          logMsg("O monte acabou: você <b>passou a vez</b>.");
+          state.passesInRow += 1;
+        }
+        state.selected = -1;
+        sortHand(state.playerHand);
+        if(checkEnd()){ render(); return; }
+        endPlayerTurn();
+      }
+
+      function endPlayerTurn(){
+        clearBlocksFor("player"); // travas contra você duram só a sua vez
+        state.turn = "cpu";
+        render();
+        setTimeout(cpuTurn, 950);
+      }
+
+      /* ---------- vez do robô ---------- */
+      function cpuTurn(){
+        if(state.over) return;
+        var hand = state.cpuHand;
+        var best = null;
+        hand.forEach(function(card, ci){
+          state.towers.forEach(function(tower, ti){
+            if(canNormal(card, tower, "cpu")){
+              var pr = tower.top + 1 === 13 ? 100 : 50 + tower.top;
+              if(card.rank === 13 && card.golden && tower.top + 1 === 13) pr = 110;
+              if(!best || pr > best.pr) best = { ci: ci, ti: ti, pr: pr };
+            } else if(canJack(card, tower, "cpu")){
+              var prj = tower.top + 1 === 13 ? 85 : 5 + tower.top;
+              if(!best || prj > best.pr && best.pr < 50) { if(!best || best.pr < 50) best = { ci: ci, ti: ti, pr: prj }; }
+            }
+          });
+        });
+
+        if(best){
+          applyCardToTower(hand, best.ci, state.towers[best.ti], "cpu");
+          state.passesInRow = 0;
+        } else {
+          // sem encaixe: às vezes usa a Dama pra travar a torre mais alta
+          var queenIdx = -1, trapTi = -1, highest = -1;
+          hand.forEach(function(card, ci){ if(card.rank === 12 && queenIdx < 0) queenIdx = ci; });
+          state.towers.forEach(function(tower, ti){
+            if(!tower.closed && tower.blockedFor !== "cpu" && tower.top > highest){ highest = tower.top; trapTi = ti; }
+          });
+          if(queenIdx >= 0 && trapTi >= 0 && highest >= 6 && Math.random() < 0.65){
+            applyCardToTower(hand, queenIdx, state.towers[trapTi], "cpu");
+            state.passesInRow = 0;
+          } else if(state.deck.length > 0){
+            var c = state.deck.pop();
+            hand.push(c);
+            state.cpuStones += 1;
+            logMsg("O robô comprou 1 carta do monte e ganhou <b>1 pedrinha</b>.");
+            sndDraw();
+            state.passesInRow = 0;
+          } else {
+            logMsg("O robô <b>passou a vez</b> (monte vazio e sem encaixe).");
+            state.passesInRow += 1;
+          }
+        }
+
+        clearBlocksFor("cpu");
+        sortHand(hand);
+        if(checkEnd()){ render(); return; }
+        state.turn = "player";
+        render();
+      }
+
+      /* ---------- interface ---------- */
+      var hintTimer = null;
+      function flashHint(html){
+        var h = document.getElementById("hint");
+        h.innerHTML = html;
+        if(hintTimer) clearTimeout(hintTimer);
+        hintTimer = setTimeout(function(){
+          h.innerHTML = "Sem carta que encaixe? Compre do monte — mas cada compra vale <b>1 pedrinha</b> de castigo. No desempate, ganha quem tiver <b>menos</b> pedrinhas.";
+        }, 4200);
+      }
+
+      function towersWonIcons(owner){
+        var s = "";
+        state.towers.forEach(function(t){
+          s += t.closed && t.owner === owner ? "●" : "○";
+        });
+        return s;
+      }
+
+      function render(){
+        var isPlayerTurn = state.turn === "player" && !state.over;
+
+        document.getElementById("playerTowersWon").textContent = towersWonIcons("player");
+        document.getElementById("cpuTowersWon").textContent = towersWonIcons("cpu");
+        document.getElementById("playerPoints").textContent = state.playerPoints;
+        document.getElementById("cpuPoints").textContent = state.cpuPoints;
+        document.getElementById("playerStones").textContent = state.playerStones;
+        document.getElementById("cpuStones").textContent = state.cpuStones;
+        document.getElementById("playerHandCount").textContent = state.playerHand.length;
+        document.getElementById("cpuHandCount").textContent = state.cpuHand.length;
+        document.getElementById("deckCount").textContent = state.deck.length;
+        document.getElementById("sidePlayer").className = "side" + (isPlayerTurn ? " turn" : "");
+        document.getElementById("sideCpu").className = "side" + (!isPlayerTurn && !state.over ? " turn" : "");
+
+        var banner = document.getElementById("turnBanner");
+        if(!state.over){
+          if(isPlayerTurn){
+            banner.className = "turn-banner";
+            banner.textContent = state.selected >= 0
+              ? "Agora toque na torre onde a carta encaixa."
+              : "Sua vez! Toque numa carta e depois na torre.";
+          } else {
+            banner.className = "turn-banner cpu";
+            banner.textContent = "Vez do robô… ele está pensando.";
+          }
+        }
+
+        // torres
+        var selectedCard = state.selected >= 0 ? state.playerHand[state.selected] : null;
+        var tw = document.getElementById("towers");
+        tw.innerHTML = "";
+        state.towers.forEach(function(tower, ti){
+          var suit = SUITS[tower.suit];
+          var el = document.createElement("div");
+          el.className = "tower" + (tower.closed ? " closed" : "");
+          var isTarget = isPlayerTurn && selectedCard && !tower.closed &&
+            (canNormal(selectedCard, tower, "player") || canJack(selectedCard, tower, "player") || canQueenTrap(selectedCard, tower, "player"));
+          if(isTarget) el.className += " target";
+          el.setAttribute("role", "button");
+          el.setAttribute("aria-label", "Torre de " + suit.name);
+
+          var pct = Math.round(tower.top / 13 * 100);
+
+          var html = "<div class=\"suit-name\">" + suit.name + "</div>" +
+            "<div class=\"progress\"><i style=\"width:" + pct + "%\"></i></div>" +
+            "<div class=\"tower-card" + (suit.red ? " red" : "") + "\">" +
+              "<span class=\"r\">" + rankLabel(tower.top) + "</span><span class=\"s\">" + suit.sym + "</span>" +
+            "</div>";
+          if(tower.closed){
+            html += "<div class=\"next\">Torre fechada!</div>";
+            html += "<span class=\"owner-badge" + (tower.owner === "cpu" ? " cpu" : "") + "\">" +
+                    (tower.owner === "player" ? "Sua!" : "Do robô") + (tower.double ? " · vale 2" : "") + "</span>";
+          } else {
+            html += "<div class=\"next\">Próxima: <b>" + rankLabel(tower.top + 1) + suit.sym + "</b></div>";
+            if(tower.blockedFor){
+              html += "<span class=\"guard-badge\">♛ Travada pela Dama</span>";
+            }
+          }
+          el.innerHTML = html;
+          el.addEventListener("click", function(){ playerPlayOnTower(ti); });
+          tw.appendChild(el);
+        });
+
+        // mão
+        var handEl = document.getElementById("hand");
+        handEl.innerHTML = "";
+        if(state.playerHand.length === 0){
+          handEl.innerHTML = "<div class=\"empty-hand\">Sua mão está vazia.</div>";
+        }
+        state.playerHand.forEach(function(card, ci){
+          var suit = SUITS[card.suit];
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "card" + (suit.red ? " red" : "") +
+                        (state.selected === ci ? " selected" : "") +
+                        (isPlayerTurn && cardHasAnyPlay(card, "player") ? " playable" : "");
+          b.disabled = !isPlayerTurn;
+          var tag = "";
+          if(card.golden) tag = "<span class=\"golden-tag\">★ Rei dourado: vale dobro</span>";
+          else if(card.rank === 11) tag = "<span class=\"special-tag\">coringa</span>";
+          else if(card.rank === 12) tag = "<span class=\"special-tag\">trava torre</span>";
+          b.innerHTML = "<span><span class=\"r\">" + rankLabel(card.rank) + "</span> <span class=\"s\">" + suit.sym + "</span></span>" +
+                        "<span class=\"big\">" + suit.sym + "</span>" + tag;
+          b.setAttribute("aria-label", rankLabel(card.rank) + " de " + suit.name);
+          b.addEventListener("click", function(){
+            if(state.turn !== "player" || state.over) return;
+            state.selected = state.selected === ci ? -1 : ci;
+            beep(440, .06, 0);
+            render();
+          });
+          handEl.appendChild(b);
+        });
+
+        document.getElementById("drawBtn").disabled = !isPlayerTurn;
+        document.getElementById("drawBtn").textContent =
+          state.deck.length > 0 ? "Comprar 1 carta do monte" : "Passar a vez (monte vazio)";
+
+        document.getElementById("log").innerHTML =
+          state.log.map(function(m, i){
+            return "<div class=\"" + (i === 0 ? "last" : "") + "\">" + (i === 0 ? "▸ " : "· ") + m + "</div>";
+          }).join("");
+      }
+
+      document.getElementById("drawBtn").addEventListener("click", playerDraw);
+      document.getElementById("restartBtn").addEventListener("click", newGame);
+      document.getElementById("againBtn").addEventListener("click", newGame);
+      document.getElementById("soundBtn").addEventListener("click", function(){
+        soundOn = !soundOn;
+        this.textContent = soundOn ? "Som: ligado" : "Som: desligado";
+        if(soundOn) beep(660, .1, 0);
+      });
+
+      newGame();
+    </script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("sw.js").catch(function(){});
+      }
+    </script>
+  </body>
+</html>
