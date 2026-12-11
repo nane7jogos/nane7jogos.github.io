@@ -516,11 +516,75 @@ function applyAward(daughterId, action, phrase){
   save();
   return results;
 }
+/* ===================== LINKS PESSOAIS / VISÃO TRAVADA =====================
+   Cada pessoa tem um link só dela: o endereço do app + "?pessoa=<slug>".
+   Ao abrir um link pessoal num aparelho, o app grava o vínculo
+   (pontosamadurecimento-personlock, no mesmo prefixo de sempre) e aquele
+   aparelho passa a mostrar SÓ a parte daquela pessoa — mesmo depois, sem o
+   parâmetro na URL (é assim que o app instalado abre direto na parte dela).
+   A ÚNICA saída da visão travada é a porta do administrador (senha): sem a
+   senha, não existe caminho da visão travada para os dados de outra pessoa.
+   Aparelho sem vínculo continua na visão geral, como sempre foi. */
+var LOCK_KEY = PREFIX + "personlock";
+var APP_BASE_URL = "https://nane7jogos.github.io/jardim-da-vida/";
+function slugOf(d){
+  if(!d) return "";
+  if(d.id === "papai") return "pai";
+  if(d.id === "mamae") return "mae";
+  return d.id;
+}
+function memberBySlug(slug){
+  if(!slug) return null;
+  return state.daughters.find(function(d){ return slugOf(d) === slug || d.id === slug; }) || null;
+}
+function personalLinkOf(d){ return APP_BASE_URL + "?pessoa=" + slugOf(d); }
+function storedLockSlug(){
+  try{ return localStorage.getItem(LOCK_KEY) || ""; }catch(e){ return ""; }
+}
+function writeLockSlug(slug){
+  try{
+    if(slug) localStorage.setItem(LOCK_KEY, slug);
+    else localStorage.removeItem(LOCK_KEY);
+  }catch(e){}
+}
+var personLock = { slug:"", memberId:null };
+(function initPersonLock(){
+  var stored = storedLockSlug();
+  var param = null;
+  try{ param = new URLSearchParams(window.location.search).get("pessoa"); }catch(e){}
+  var chosen = stored;
+  if(param){
+    var m = memberBySlug(param);
+    if(m){
+      /* Aparelho já travado com OUTRA pessoa: o parâmetro é ignorado.
+         Trocar de pessoa (ou sair para a visão geral) só com a senha. */
+      if(!stored || stored === slugOf(m)) chosen = slugOf(m);
+    }
+  }
+  var member = chosen ? memberBySlug(chosen) : null;
+  if(chosen && !member){ chosen = ""; }
+  writeLockSlug(chosen);
+  personLock.slug = chosen;
+  personLock.memberId = member ? member.id : null;
+  /* Tira o parâmetro da URL: quem manda daqui em diante é o vínculo gravado. */
+  if(param && window.history && window.history.replaceState){
+    try{ history.replaceState(null, "", window.location.pathname + window.location.hash); }catch(e){}
+  }
+})();
+function isLockedView(){ return !!(personLock.memberId && memberBySlug(personLock.slug)); }
+function lockedMember(){ return isLockedView() ? memberBySlug(personLock.slug) : null; }
+function clearPersonLock(){
+  personLock.slug = ""; personLock.memberId = null;
+  writeLockSlug("");
+}
+
 /* Expõe a lógica para os testes automatizados. */
 window.PAM = { get state(){ return state; }, applyAward:applyAward, albumComplete:albumComplete,
   tierOf:tierOf, roundActions:roundActions, memberRoundActions:memberRoundActions,
   actionAppliesTo:actionAppliesTo, awardTargets:awardTargets, applyFamilyUpgrade:applyFamilyUpgrade,
-  migrateState:migrateState, PREFIX:PREFIX, SAVE_KEY:SAVE_KEY };
+  migrateState:migrateState, PREFIX:PREFIX, SAVE_KEY:SAVE_KEY,
+  LOCK_KEY:LOCK_KEY, personLock:personLock, slugOf:slugOf, memberBySlug:memberBySlug,
+  isLockedView:isLockedView, lockedMember:lockedMember, personalLinkOf:personalLinkOf };
 </script>
 
 <script>
@@ -644,6 +708,8 @@ window.PAMMusic = Music;
 <script>
 /* ============================ DECK DE SLIDES ============================ */
 var ui = { daughterId: "maria", slide: 0 };
+/* Visão travada: o slide sempre mostra a pessoa do vínculo, e só ela. */
+if(personLock.memberId) ui.daughterId = personLock.memberId;
 var SLIDE_NAMES = ["inicio","w1","w2","w3","w4","w5","potinho","premios","perfil","memorias"];
 
 function styleEmoji(key){ var s = PROFILE_STYLES.find(function(x){ return x.key===key; }); return s ? s.emoji : "🌷"; }
@@ -659,6 +725,8 @@ function stickerHTML(d, a, cheerBtn){
   return html + '</div>';
 }
 function daughterChips(){
+  /* Na visão travada não existe seletor de pessoas: só a parte dela. */
+  if(isLockedView()) return "";
   return state.daughters.map(function(d){
     return '<button class="chip' + (ui.daughterId===d.id?' sel':'') + '" data-daughter="' + d.id + '">' +
       '<span class="dot" style="background:' + d.color + '"></span>' + esc(d.nickname) + '</button>';
@@ -672,9 +740,12 @@ function albumProgressHTML(d){
     '<div class="progress"><div style="width:' + pct + '%"></div></div>';
 }
 function slideInicio(d){
+  var locked = isLockedView();
   return '<div class="slide-inner">' +
     '<h1 style="margin-top:1.6rem">🌷 Jardim da Vida</h1>' +
-    '<p class="dim">O jardim-álbum da <strong>família inteira</strong> 🌳<br>Cada um com o seu jardim; o administrador comanda e todos acompanham e comemoram.</p>' +
+    (locked
+      ? '<p class="dim">O <strong>seu</strong> jardim-álbum 🌷<br>Neste celular, só a sua parte — o seu jardim, o seu álbum e as suas figurinhas.</p>'
+      : '<p class="dim">O jardim-álbum da <strong>família inteira</strong> 🌳<br>Cada um com o seu jardim; o administrador comanda e todos acompanham e comemoram.</p>') +
     '<div style="display:flex; gap:.5rem; flex-wrap:wrap; margin:.8rem 0">' + daughterChips() + '</div>' +
     '<div class="card" style="border-color:' + d.color + '">' +
       '<div style="font-size:1.6rem">' + styleEmoji(d.style) + ' <strong>' + esc(d.nickname) + '</strong> <span class="badge">' + esc(ROLE_LABELS[d.role] || '') + '</span></div>' +
@@ -700,7 +771,9 @@ function slideInicio(d){
       '<button class="btn primary" id="installBtn">Instalar o app</button> ' +
       '<button class="btn" id="downloadBtn">Baixar o jogo</button>' +
       '<p class="dim small">No Chrome: menu ⋮ → “Instalar app”. Cada celular guarda o seu próprio jardim.</p></div>' +
-    '<button class="btn" id="momEntryBtn" style="margin:.4rem 0 1rem">🔒 Modo Administrador</button>' +
+    /* Na visão travada NÃO há botão de administrador: a única porta é o
+       cadeado discreto no slide Meu perfil, com a senha. */
+    (locked ? '' : '<button class="btn" id="momEntryBtn" style="margin:.4rem 0 1rem">🔒 Modo Administrador</button>') +
   '</div>';
 }
 function slideWorld(d, w){
@@ -723,10 +796,13 @@ function slidePotinho(d){
     '<div class="card"><h3>Trocar créditos (regras da mamãe)</h3>' +
     '<button class="btn primary" id="exchPointBtn" ' + (d.credits>=r.creditsForPoint?'':'disabled') + '>Trocar ' + r.creditsForPoint + ' créditos por 1 ponto válido</button>' +
     '<p class="dim small">Faltam ' + Math.max(0, r.creditsForPoint - d.credits) + ' créditos para essa troca.</p>' +
+    /* Na visão travada não aparece ninguém mais: some a troca de "ajudar
+       outra pessoa" (que mostraria os nomes dos outros). */
+    (isLockedView() ? '' :
     '<label class="lbl" for="helpWho">Ajudar quem?</label><select id="helpWho">' +
     state.daughters.filter(function(x){ return x.id!==d.id; }).map(function(x){ return '<option value="' + x.id + '">' + esc(x.nickname) + '</option>'; }).join("") + '</select>' +
     '<div style="margin-top:.6rem"><button class="btn" id="exchHelpBtn" ' + (d.credits>=r.creditsToHelpSister?'':'disabled') + '>Usar ' + r.creditsToHelpSister + ' créditos para ajudar</button></div>' +
-    '<p class="dim small">Ajudar outra pessoa da família coloca 1 crédito de presente no potinho dela.</p></div></div>';
+    '<p class="dim small">Ajudar outra pessoa da família coloca 1 crédito de presente no potinho dela.</p>') + '</div></div>';
 }
 function slidePremios(d){
   var round = d.currentRound, done = d.prizeDone[String(round)];
@@ -774,15 +850,24 @@ function slidePerfil(d){
     PROFILE_COLORS.map(function(c){ return '<button class="swatch' + (d.color===c?' sel':'') + '" data-color="' + c + '" style="background:' + c + '" aria-label="Cor ' + c + '"></button>'; }).join("") +
     '</div><label class="lbl">Meu estilo</label><div class="styles">' +
     PROFILE_STYLES.map(function(s){ return '<button class="style-opt' + (d.style===s.key?' sel':'') + '" data-style="' + s.key + '">' + s.emoji + ' ' + s.label + '</button>'; }).join("") +
-    '</div><div style="margin-top:1rem"><button class="btn primary" id="pfSave">Salvar o meu perfil</button></div></div></div>';
+    '</div><div style="margin-top:1rem"><button class="btn primary" id="pfSave">Salvar o meu perfil</button></div></div>' +
+    /* Porta discreta do administrador — só existe na visão travada.
+       Pede a senha: certa, destrava para a visão geral neste aparelho;
+       errada, nada acontece. */
+    (isLockedView()
+      ? '<div style="text-align:center; margin-top:1.8rem"><button class="btn small" id="adminDoorBtn" type="button" style="opacity:.5; font-size:.78rem; padding:.35rem .7rem">🔒 Acesso do administrador</button>' +
+        '<div class="dim" style="font-size:.7rem; margin-top:.3rem">Só para o administrador, com a senha.</div></div>'
+      : '') +
+    '</div>';
   return html;
 }
 function slideMemorias(d){
-  var html = '<div class="slide-inner"><h2 style="margin-top:1.6rem">💌 Memórias e Cartas da Mamãe</h2>' +
+  var locked = isLockedView();
+  var html = '<div class="slide-inner"><h2 style="margin-top:1.6rem">💌 ' + (locked ? 'Minhas memórias e cartas' : 'Memórias e Cartas da Mamãe') + '</h2>' +
     '<div style="display:flex; gap:.5rem; flex-wrap:wrap">' + daughterChips() + '</div>';
-  html += '<div class="card"><h3>Cartas da Mamãe</h3>' + state.worlds.map(function(w){
+  html += '<div class="card"><h3>' + (locked ? 'Cartas para mim' : 'Cartas da Mamãe') + '</h3>' + state.worlds.map(function(w){
     var open = worldComplete(d, w.id), body = state.letters[w.id] || "";
-    if(open) return '<div style="margin:.5rem 0"><strong>' + esc(w.name) + '</strong><div class="dim" style="white-space:pre-wrap">' + (body ? esc(body) : 'A mamãe ainda vai escrever esta carta…') + '</div></div>';
+    if(open) return '<div style="margin:.5rem 0"><strong>' + esc(w.name) + '</strong><div class="dim" style="white-space:pre-wrap">' + (body ? esc(body) : (locked ? 'Ainda vai chegar uma carta aqui…' : 'A mamãe ainda vai escrever esta carta…')) + '</div></div>';
     return '<div style="margin:.5rem 0" class="dim">🔒 Complete o mundo <strong>' + esc(w.name) + '</strong> para abrir a carta.</div>';
   }).join("") + '</div>';
   html += '<div class="card"><h3>Flores que já floresceram</h3>' +
@@ -826,9 +911,10 @@ function bindDeckEvents(){
       var kind = b.getAttribute("data-cheer");
       state.cheers.push({ id:"c"+Date.now()+Math.floor(Math.random()*999), daughterId: ui.daughterId,
         kind: kind, actionId: b.getAttribute("data-action") || null, at: new Date().toISOString(), seen:false });
-      save(); toast("Avisinho enviado para a mamãe 💌");
+      save(); toast(isLockedView() ? "Avisinho enviado! 💌" : "Avisinho enviado para a mamãe 💌");
     });
   });
+  var door = $("#adminDoorBtn"); if(door) door.addEventListener("click", openAdminDoor);
   var oa = $("#openAlbumBtn"); if(oa) oa.addEventListener("click", openAlbum);
   var gs = $("#goScratchBtn"); if(gs) gs.addEventListener("click", function(){ goToSlide(7); });
   var me = $("#momEntryBtn"); if(me) me.addEventListener("click", openMom);
@@ -1055,14 +1141,29 @@ function momLogged(){ try{ return sessionStorage.getItem(MOM_SESSION_KEY) === "1
 function setMomSession(on){
   try{ if(on) sessionStorage.setItem(MOM_SESSION_KEY, "1"); else sessionStorage.removeItem(MOM_SESSION_KEY); }catch(e){}
 }
+var viaDoor = false; /* true quando a entrada foi pela porta discreta da visão travada */
 function openMom(){
+  viaDoor = false;
   $("#deck").style.display = "none";
   $("#deckNav").style.display = "none";
   $("#momView").classList.add("open");
   if(momLogged()) renderMomHome(); else renderPinGate();
   $("#momView").scrollTop = 0;
 }
+/* Porta discreta do administrador, na visão travada (cadeado no Meu perfil).
+   SEMPRE pede a senha — sessão antiga não vale aqui. Senha certa: destrava
+   o aparelho para a visão geral e entra no Modo Administrador. Senha
+   errada: nada acontece, a visão continua travada. */
+function openAdminDoor(){
+  viaDoor = true;
+  $("#deck").style.display = "none";
+  $("#deckNav").style.display = "none";
+  $("#momView").classList.add("open");
+  renderPinGate();
+  $("#momView").scrollTop = 0;
+}
 function exitMom(){
+  viaDoor = false;
   setMomSession(false);
   $("#momView").classList.remove("open");
   $("#deck").style.display = "";
@@ -1100,7 +1201,9 @@ function renderPinGate(){
       var a = $("#pinNew1").value.trim(), b = $("#pinNew2").value.trim();
       if(!validPin(a)){ toast("A senha precisa ter de 4 a 8 números."); return; }
       if(a !== b){ toast("As senhas não são iguais. Confira e tente de novo."); return; }
-      state.pin = a; save(); setMomSession(true); renderMomHome(); toast("Senha criada. Bem-vindo(a) ao Modo Administrador! 🌷");
+      state.pin = a; save(); setMomSession(true);
+      if(viaDoor){ clearPersonLock(); viaDoor = false; }
+      renderMomHome(); toast("Senha criada. Bem-vindo(a) ao Modo Administrador! 🌷");
     });
   } else {
     v.innerHTML = '<div class="pin-wrap"><div style="font-size:2.6rem">🔒</div>' +
@@ -1112,7 +1215,11 @@ function renderPinGate(){
     bindEyes(v);
     $("#pinBack").addEventListener("click", exitMom);
     $("#pinEnter").addEventListener("click", function(){
-      if($("#pinLogin").value.trim() === state.pin){ setMomSession(true); renderMomHome(); }
+      if($("#pinLogin").value.trim() === state.pin){
+        setMomSession(true);
+        if(viaDoor){ clearPersonLock(); viaDoor = false; }
+        renderMomHome();
+      }
       else toast("Senha incorreta. Tente de novo.");
     });
   }
@@ -1183,9 +1290,13 @@ function momFamiliaHTML(){
     '<p class="dim small">A pessoa entra com jardim, álbum, pontos, créditos e alvo próprios — tudo conectado, mas separado.</p></div>';
   html += '<div class="card"><h3>Pessoas da família</h3>' + state.daughters.map(function(d){
     return '<div style="margin:.7rem 0"><label class="lbl">' + esc(d.name) + ' — papel</label>' +
-      '<select data-member-role="' + d.id + '">' + roleOptions(d.role) + '</select></div>';
+      '<select data-member-role="' + d.id + '">' + roleOptions(d.role) + '</select>' +
+      '<label class="lbl">Link pessoal de ' + esc(d.nickname) + '</label>' +
+      '<div class="eye-row"><input type="text" readonly value="' + personalLinkOf(d) + '" data-person-link="' + d.id + '">' +
+      '<button class="eye-btn" type="button" data-copy-link="' + d.id + '" aria-label="Copiar o link pessoal de ' + esc(d.nickname) + '">📋</button></div></div>';
   }).join("") + '<button class="btn" id="fmSaveRoles">Salvar papéis</button>' +
-    '<p class="dim small">Trocar o papel muda quais ações valem para a pessoa (o público de cada faixa tem as suas figurinhas).</p></div>';
+    '<p class="dim small">Trocar o papel muda quais ações valem para a pessoa (o público de cada faixa tem as suas figurinhas).</p>' +
+    '<p class="dim small">🔗 <strong>Link pessoal:</strong> mande o link de cada pessoa para ela. Quem abrir esse link num celular vê <strong>só a parte dela</strong> — sem a parte da mãe, do pai, dos irmãos ou de qualquer outra pessoa — e o celular fica travado na parte dela. Para destravar naquele aparelho, só com a <strong>senha do administrador</strong> (cadeado discreto no slide Meu perfil).</p></div>';
   return html;
 }
 function momAcoesHTML(){
@@ -1328,6 +1439,16 @@ function bindMomEvents(){
     state.daughters.push(m);
     save(); renderMomHome(); toast(name + " entrou para a família! 🌳");
   });
+  v.querySelectorAll("[data-copy-link]").forEach(function(b){ b.addEventListener("click", function(){
+    var inp = v.querySelector('[data-person-link="' + b.getAttribute("data-copy-link") + '"]');
+    if(!inp) return;
+    function done(){ toast("Link pessoal copiado! 🔗"); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(inp.value).then(done, function(){
+        inp.select(); if(document.execCommand) document.execCommand("copy"); done();
+      });
+    } else { inp.select(); if(document.execCommand) document.execCommand("copy"); done(); }
+  });});
   var fmRoles = $("#fmSaveRoles"); if(fmRoles) fmRoles.addEventListener("click", function(){
     v.querySelectorAll("[data-member-role]").forEach(function(sel){
       var d = daughter(sel.getAttribute("data-member-role")); if(d) d.role = sel.value;

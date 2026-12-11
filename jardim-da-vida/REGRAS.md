@@ -101,7 +101,7 @@ Para ninguém precisar preencher um monte de coisas antes de começar, o aplicat
 - No Modo Administrador ela:
   - **Dá pontos** (com frase de parabéns opcional, que fica na memória da flor)
   - Vê e responde os **avisinhos** (pode dar o ponto a partir do avisinho)
-  - Na aba **Família**: **adiciona pessoas** e escolhe/troca o **papel** de cada uma
+  - Na aba **Família**: **adiciona pessoas**, escolhe/troca o **papel** de cada uma e vê o **link pessoal** de cada membro, pronto para copiar e mandar (ver seção 9A)
   - Cria, edita e desativa **ações** (com **público** e **tipo**: individual, entre irmãos, em família, do casal), ajusta as **regras dos créditos** e cria **rodadas novas**
   - Cadastra e edita os **prêmios** escondidos
   - Escreve as **Cartas da Mamãe** de cada mundo
@@ -115,6 +115,21 @@ Para ninguém precisar preencher um monte de coisas antes de começar, o aplicat
   - **"Fiz sozinha!"**, **"Consegui!"** e **"Quero ajudar!"** — viram **avisinhos** para a mamãe aprovar no Modo Mamãe.
   - **"Consegui!"** também aparece em cada ação dos mundos.
 - **Perfil individual**: no slide "Meu perfil", cada um muda **só o dele** — nome de carinho, **cor do jardim (8 cores)**, **estilo (6 estilos: Flores, Estrelas, Corações, Lua e noite, Sol, Brilhos)** e o **próprio alvo** — **sem senha** e sem tocar no perfil dos outros nem nas regras do administrador.
+
+## 9A. Links pessoais e visão travada
+
+- **Cada pessoa tem um link só dela**: o endereço do aplicativo com `?pessoa=<slug>` no fim. Slugs das pessoas que já existem: `maria` (Maria Fernanda), `giovanna` (Giovanna), `pai` (Papai) e `mae` (Mamãe). Para quem o administrador adicionar depois, o slug é o **id da própria pessoa**.
+- **Onde achar os links**: a aba **Família** do Modo Administrador mostra, para **cada membro**, o **link pessoal completo, pronto para copiar** (com botão de copiar 📋) — é só a administradora mandar o link de cada um para a pessoa certa.
+- **Visão travada**: ao abrir um link pessoal num aparelho, o vínculo fica **gravado naquele aparelho** (chave `pontosamadurecimento-personlock`, no prefixo de sempre). Daí em diante, aquele aparelho abre **só na parte daquela pessoa** — mesmo sem o parâmetro na URL, inclusive no aplicativo instalado:
+  - Aparece **só o que é dela**: o jardim dela, os pontos e créditos dela, o álbum dela, as figurinhas dela (incluindo as peças entre irmãos, em família e do casal que valem **para ela**), o perfil dela (editável por ela, como sempre), os avisinhos e a música.
+  - **Não aparece**: seletor de pessoas, jardim/álbum/pontos/cartas da mãe, do pai, dos irmãos ou de qualquer outra pessoa, e **nenhum botão visível de Modo Administrador**. Nem a troca de "ajudar outra pessoa" no Potinho aparece (mostraria os outros).
+  - Se o aparelho já está travado com uma pessoa, abrir o link pessoal de **outra** pessoa **não troca** o vínculo — o parâmetro é ignorado.
+- **A porta do administrador**: na visão travada, a **única** saída para a visão geral naquele aparelho é um **cadeado discreto no slide Meu perfil**, que pede a **senha do administrador**:
+  - **Senha certa**: destrava o aparelho para a visão geral e entra no Modo Administrador (é a Marilane trocando para administrador).
+  - **Senha errada**: nada acontece — a visão continua travada.
+  - Sem a senha, **não existe caminho** da visão travada para os dados dos outros.
+- **O link da mãe** (`?pessoa=mae`) mostra **só a parte de mãe** (jardim, álbum, alvo e perfil da Mamãe) — sem a visão geral e sem as partes dos outros. O acesso ao geral dela é pelo **link geral** (sem parâmetro) ou pela porta do administrador com a senha.
+- **Visão geral** (sem parâmetro): continua exatamente como sempre — família inteira, seletor de pessoas e Modo Administrador com senha. **Aparelho que já estava em uso sem vínculo continua na visão geral**: o vínculo só nasce quando um link pessoal é aberto naquele aparelho, e a migração de saves **nunca** cria nem apaga vínculo por engano.
 
 ## 10. Música
 
@@ -145,7 +160,8 @@ Para ninguém precisar preencher um monte de coisas antes de começar, o aplicat
   - Save: `pontosamadurecimento-save` (localStorage)
   - Música: `pontosamadurecimento-music` (localStorage)
   - Sessão do administrador: `pontosamadurecimento-momsession` (sessionStorage)
-  - Cache do service worker: `pontosamadurecimento-v3`
+  - Vínculo do link pessoal: `pontosamadurecimento-personlock` (localStorage) — ver seção 9A
+  - Cache do service worker: `pontosamadurecimento-v4`
   - Prefixo conferido contra todos os jogos existentes (qgd-, setecraft, pulapula3d/parkourstar-, vidaCidadeRP/vidacidaderp-, rachanitro-, fabrica-, bichinhos3d/corrida-dos-bichinhos-, ilhafusao-): **não colide com nenhum**.
 - **Nunca** usar `localStorage.clear()` e **nunca** apagar chaves ou caches de outro jogo/app. O service worker, ao ativar, apaga **só** os caches com o prefixo `pontosamadurecimento-`.
 - **Manifesto** (`manifest.webmanifest`) na raiz do app:
