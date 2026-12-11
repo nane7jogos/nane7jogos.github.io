@@ -1,0 +1,1264 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="icone-192.png">
+    <link rel="apple-touch-icon" href="icone-192.png">
+    <title>🛑 PAREI 🛑</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#d90429">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="PAREI">
+    <meta name="description" content="Sorteie a letra, responda os temas em 30 segundos contra o robô e grite PAREI! Toque para jogar grátis.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="🛑 PAREI 🛑">
+    <meta property="og:description" content="Sorteie a letra, responda os temas em 30 segundos contra o robô e grite PAREI! Toque para jogar grátis.">
+    <meta property="og:image" content="https://nane7jogos.github.io/parei/previa.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="🛑 PAREI 🛑">
+    <meta property="og:url" content="https://nane7jogos.github.io/parei/">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #e8f1ff;
+        --bg-2: #dfe9ff;
+        --surface: #ffffff;
+        --surface-2: #f3f0ff;
+        --ink: #262040;
+        --muted: #655f85;
+        --line: #cfc8f2;
+        --primary: #6c3ce9;
+        --primary-dark: #5328c4;
+        --primary-ink: #ffffff;
+        --accent: #ffb703;
+        --accent-ink: #3d2c00;
+        --coral: #ef476f;
+        --coral-dark: #c92a52;
+        --teal: #06d6a0;
+        --good: #07875c;
+        --good-bg: #d9f7ec;
+        --bad: #c92a52;
+        --bad-bg: #ffe0e9;
+        --tie-bg: #fff3cf;
+        --tie: #8a6100;
+        --shadow: 0 6px 0 rgba(38, 32, 64, 0.14);
+        --radius: 18px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #131024;
+          --bg-2: #1a1533;
+          --surface: #241d47;
+          --surface-2: #2c2456;
+          --ink: #f3f0ff;
+          --muted: #b6aede;
+          --line: #453a80;
+          --primary: #8b5cf6;
+          --primary-dark: #7443e0;
+          --accent: #ffb703;
+          --coral: #f4537f;
+          --coral-dark: #d63a66;
+          --good: #3ddc97;
+          --good-bg: #123f30;
+          --bad: #ff7d9c;
+          --bad-bg: #4a1f31;
+          --tie-bg: #4a3a10;
+          --tie: #ffd166;
+          --shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Nunito", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        min-height: 100vh;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        -webkit-tap-highlight-color: transparent;
+      }
+      h1, h2, h3, .display { font-family: "Baloo 2", "Nunito", system-ui, sans-serif; }
+      button { font-family: inherit; cursor: pointer; }
+      button, input { min-height: 44px; }
+
+      .wrap { max-width: 560px; margin: 0 auto; padding: 10px 14px 24px; }
+
+      /* ---------- Botão Sair fixo ---------- */
+      #btn-sair {
+        position: fixed;
+        top: max(10px, env(safe-area-inset-top, 0px));
+        right: 12px;
+        z-index: 50;
+        min-width: 76px;
+        min-height: 44px;
+        padding: 8px 16px;
+        border: none;
+        border-radius: 999px;
+        background: var(--surface);
+        color: var(--ink);
+        font-weight: 800;
+        font-size: 1rem;
+        box-shadow: 0 3px 0 rgba(38, 32, 64, 0.18);
+        border: 2px solid var(--line);
+      }
+      #btn-sair:active { transform: translateY(2px); box-shadow: none; }
+
+      /* ---------- Telas ---------- */
+      .screen { display: none; }
+      .screen.active { display: block; animation: fadeIn 0.25s ease; }
+      @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) {
+        .screen.active { animation: none; }
+      }
+
+      /* ---------- Botão de som fixo ---------- */
+      #btn-som {
+        position: fixed;
+        top: max(10px, env(safe-area-inset-top, 0px));
+        left: 12px;
+        z-index: 50;
+        width: 48px;
+        min-height: 44px;
+        padding: 6px 0;
+        border-radius: 999px;
+        background: var(--surface);
+        font-size: 1.25rem;
+        line-height: 1;
+        box-shadow: 0 3px 0 rgba(38, 32, 64, 0.18);
+        border: 2px solid var(--line);
+      }
+      #btn-som:active { transform: translateY(2px); box-shadow: none; }
+
+      /* ---------- Tela inicial ---------- */
+      .home-hero { text-align: center; padding-top: 34px; }
+      .game-title {
+        font-size: clamp(2.3rem, 10.5vw, 3.2rem);
+        line-height: 1.05;
+        margin: 6px 0 4px;
+        color: var(--primary);
+        letter-spacing: 0.5px;
+      }
+      .tagline { color: var(--muted); font-weight: 700; font-size: 1.05rem; margin: 0 0 8px; }
+      .robot-stage { display: flex; justify-content: center; margin: 8px 0 2px; }
+      .versus-line { font-weight: 800; color: var(--muted); margin: 4px 0 0; }
+      .versus-line strong { color: var(--ink); }
+
+      /* ---------- Como jogar: janela com slides ---------- */
+      .modal {
+        position: fixed; inset: 0; z-index: 60;
+        background: rgba(24, 18, 52, 0.6);
+        display: flex; align-items: center; justify-content: center;
+        padding: 16px;
+      }
+      .modal[hidden] { display: none; }
+      .modal-box {
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: 22px;
+        width: 100%; max-width: 430px;
+        padding: 16px 14px 14px;
+        box-shadow: var(--shadow);
+        position: relative;
+      }
+      .modal-box h2 { margin: 0 44px 6px 4px; font-size: 1.4rem; }
+      #howto-close {
+        position: absolute; top: 10px; right: 10px;
+        width: 44px; min-height: 44px;
+        border: 2px solid var(--line);
+        border-radius: 50%;
+        background: var(--surface-2);
+        color: var(--ink);
+        font-size: 1.15rem; font-weight: 800;
+      }
+      .slides {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      .slides::-webkit-scrollbar { display: none; }
+      .slide {
+        flex: 0 0 100%;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+        text-align: center;
+        padding: 14px 10px 6px;
+        min-height: 218px;
+        display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+      }
+      .slide .num {
+        width: 52px; height: 52px;
+        border-radius: 50%;
+        background: var(--primary);
+        color: #fff;
+        font-family: "Baloo 2", sans-serif;
+        font-weight: 800;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.6rem;
+        margin-bottom: 12px;
+      }
+      .slide:nth-child(2) .num { background: var(--coral); }
+      .slide:nth-child(3) .num { background: #f08c00; }
+      .slide:nth-child(4) .num { background: #06a37c; }
+      .slide:nth-child(5) .num { background: #3a86ff; }
+      .slide h3 { margin: 0 0 6px; font-size: 1.3rem; }
+      .slide p { margin: 0; font-weight: 600; line-height: 1.45; color: var(--muted); }
+      .slide p strong { color: var(--ink); }
+      .slides-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+      .slide-arrow {
+        width: 52px; min-height: 48px;
+        border: 2px solid var(--line);
+        border-radius: 999px;
+        background: var(--surface-2);
+        color: var(--ink);
+        font-size: 1.7rem; font-weight: 800; line-height: 1;
+      }
+      .slide-arrow:active { transform: translateY(2px); }
+      .dots { display: flex; gap: 8px; }
+      .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--line); border: none; padding: 0; min-height: 11px; }
+      .dot.on { background: var(--primary); transform: scale(1.25); }
+
+      .btn-big {
+        display: block;
+        width: 100%;
+        border: none;
+        border-radius: 999px;
+        padding: 18px 24px;
+        font-family: "Baloo 2", sans-serif;
+        font-size: 1.6rem;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        margin-top: 14px;
+        min-height: 62px;
+      }
+      .btn-play { background: var(--primary); color: var(--primary-ink); box-shadow: 0 6px 0 var(--primary-dark); }
+      .btn-play:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--primary-dark); }
+      .btn-secondary {
+        background: var(--surface);
+        color: var(--ink);
+        border: 2px solid var(--line);
+        box-shadow: 0 4px 0 rgba(38, 32, 64, 0.15);
+        font-size: 1.25rem;
+        min-height: 58px;
+      }
+      .btn-secondary:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(38,32,64,.15); }
+
+      /* ---------- Roleta ---------- */
+      .roulette-stage { text-align: center; padding-top: 15vh; }
+      .roulette-label { font-size: 1.3rem; font-weight: 800; color: var(--muted); margin: 0 0 18px; }
+      .letter-orb {
+        width: 190px; height: 190px;
+        margin: 0 auto;
+        border-radius: 50%;
+        background: var(--primary);
+        color: #fff;
+        display: flex; align-items: center; justify-content: center;
+        font-family: "Baloo 2", sans-serif;
+        font-size: 7rem;
+        font-weight: 800;
+        box-shadow: 0 10px 0 var(--primary-dark), 0 18px 34px rgba(38, 32, 64, 0.25);
+        border: 8px solid var(--surface);
+      }
+      .letter-orb.spinning { background: var(--coral); box-shadow: 0 10px 0 var(--coral-dark), 0 18px 34px rgba(38,32,64,.25); }
+      .letter-orb.landed { animation: pop 0.45s ease; }
+      @keyframes pop { 0% { transform: scale(0.8); } 55% { transform: scale(1.12); } 100% { transform: scale(1); } }
+      @media (prefers-reduced-motion: reduce) { .letter-orb.landed { animation: none; } }
+
+      /* ---------- Tela da partida ---------- */
+      .hud {
+        display: flex; align-items: center; gap: 12px;
+        padding-top: 6px;
+      }
+      .hud-letter {
+        flex: 0 0 auto;
+        width: 62px; height: 62px;
+        border-radius: 50%;
+        background: var(--primary);
+        color: #fff;
+        display: flex; align-items: center; justify-content: center;
+        font-family: "Baloo 2", sans-serif;
+        font-size: 2.7rem; font-weight: 800;
+        border: 4px solid var(--surface);
+        box-shadow: 0 4px 0 var(--primary-dark);
+      }
+      .hud-mid { flex: 1 1 auto; min-width: 0; }
+      .hud-round { font-weight: 800; color: var(--muted); font-size: 0.95rem; margin: 0 0 4px; }
+      .timer-row { display: flex; align-items: baseline; gap: 8px; }
+      .timer-num { font-family: "Baloo 2", sans-serif; font-size: 2rem; font-weight: 800; line-height: 1; }
+      .timer-num.urgent { color: var(--coral); }
+      .timer-unit { color: var(--muted); font-weight: 700; font-size: 0.9rem; }
+      .timer-bar { height: 12px; border-radius: 999px; background: var(--surface-2); border: 2px solid var(--line); overflow: hidden; margin-top: 6px; }
+      .timer-fill { height: 100%; width: 100%; background: var(--teal); border-radius: 999px; transition: width 0.2s linear; }
+      .timer-fill.mid { background: var(--accent); }
+      .timer-fill.low { background: var(--coral); }
+
+      .fields { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+      .field {
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: 14px;
+        padding: 5px 12px 7px;
+      }
+      .field label {
+        display: block;
+        font-family: "Baloo 2", sans-serif;
+        font-weight: 700;
+        font-size: 1.02rem;
+        color: var(--primary);
+        margin-bottom: 2px;
+      }
+      .field input {
+        width: 100%;
+        border: none;
+        background: transparent;
+        color: var(--ink);
+        font-family: "Nunito", sans-serif;
+        font-size: 1.15rem;
+        font-weight: 700;
+        padding: 4px 0 2px;
+        outline: none;
+        border-bottom: 2px dashed var(--line);
+      }
+      .field input:focus { border-bottom-color: var(--primary); }
+      .field input::placeholder { color: var(--muted); font-weight: 600; opacity: 0.75; }
+      .field.filled { border-color: var(--teal); }
+
+      .stop-zone {
+        position: sticky;
+        bottom: 0;
+        padding: 14px 0 calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        background: linear-gradient(to top, var(--bg) 78%, transparent);
+        margin-top: 8px;
+      }
+      #btn-stop {
+        display: block; width: 100%;
+        border: none;
+        border-radius: 999px;
+        background: var(--coral);
+        color: #fff;
+        font-family: "Baloo 2", sans-serif;
+        font-size: 2rem;
+        font-weight: 800;
+        letter-spacing: 3px;
+        padding: 16px;
+        min-height: 76px;
+        box-shadow: 0 7px 0 var(--coral-dark);
+      }
+      #btn-stop:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--coral-dark); }
+
+      /* ---------- Resultado da rodada ---------- */
+      .result-head { text-align: center; padding-top: 14px; }
+      .result-head h2 { font-size: 2rem; margin: 6px 0 2px; }
+      .result-sub { color: var(--muted); font-weight: 700; margin: 0; }
+      .score-strip {
+        display: flex; gap: 10px; margin-top: 16px;
+      }
+      .score-box {
+        flex: 1;
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: var(--radius);
+        padding: 12px 8px;
+        text-align: center;
+      }
+      .score-box .who { font-weight: 800; color: var(--muted); font-size: 0.95rem; }
+      .score-box .pts { font-family: "Baloo 2", sans-serif; font-size: 2.1rem; font-weight: 800; line-height: 1.1; }
+      .score-box.you .pts { color: var(--primary); }
+      .score-box.bot .pts { color: var(--coral); }
+      .score-box .round-pts { font-size: 0.85rem; font-weight: 800; color: var(--muted); }
+
+      .compare { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+      .cmp-row {
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: 14px;
+        padding: 10px 12px;
+      }
+      .cmp-theme { font-family: "Baloo 2", sans-serif; font-weight: 700; color: var(--primary); font-size: 1rem; margin-bottom: 6px; }
+      .cmp-sides { display: flex; gap: 8px; }
+      .cmp-side {
+        flex: 1; min-width: 0;
+        border-radius: 10px;
+        padding: 7px 9px;
+        background: var(--surface-2);
+      }
+      .cmp-side .ans { font-weight: 800; font-size: 1.02rem; word-break: break-word; line-height: 1.25; }
+      .cmp-side .ans.empty { color: var(--muted); font-weight: 600; font-style: italic; }
+      .cmp-side .tag { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.3px; }
+      .cmp-side.good { background: var(--good-bg); }
+      .cmp-side.good .tag { color: var(--good); }
+      .cmp-side.bad { background: var(--bad-bg); }
+      .cmp-side.bad .tag { color: var(--bad); }
+      .cmp-side.tie { background: var(--tie-bg); }
+      .cmp-side.tie .tag { color: var(--tie); }
+      .cmp-side .tag.neutral { color: var(--muted); }
+
+      .round-winner {
+        text-align: center;
+        font-family: "Baloo 2", sans-serif;
+        font-size: 1.4rem;
+        font-weight: 800;
+        margin: 18px 0 0;
+      }
+
+      /* ---------- Tela final ---------- */
+      .final-stage { text-align: center; padding-top: 8vh; }
+      .final-stage h2 { font-size: clamp(2rem, 9vw, 2.8rem); margin: 12px 0 4px; line-height: 1.1; }
+      .final-score { font-family: "Baloo 2", sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--muted); margin: 6px 0 0; }
+      .final-score strong { color: var(--ink); font-size: 1.9rem; }
+      .rounds-list { margin-top: 18px; text-align: left; }
+      .rounds-list .rrow {
+        display: flex; justify-content: space-between; align-items: center;
+        background: var(--surface); border: 2px solid var(--line);
+        border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; font-weight: 800;
+      }
+      .rounds-list .rrow .rl { font-family: "Baloo 2", sans-serif; color: var(--primary); }
+      .rounds-list .rrow .rs { color: var(--muted); }
+      .rounds-list .rrow .rs b { color: var(--ink); }
+    </style>
+  </head>
+  <body>
+    <button id="btn-som" type="button" aria-label="Ligar ou desligar o som">🔊</button>
+    <button id="btn-sair" type="button">Sair</button>
+
+    <main class="wrap">
+
+      <!-- ============ TELA INICIAL ============ -->
+      <section id="screen-home" class="screen active">
+        <div class="home-hero">
+          <h1 class="game-title">🛑 PAREI 🛑</h1>
+          <p class="tagline">O jogo da adedonha, você contra o robô!</p>
+          <div class="robot-stage" aria-hidden="true">
+            <svg width="96" height="88" viewBox="0 0 120 110" role="img" aria-label="Robô adversário">
+              <line x1="60" y1="18" x2="60" y2="34" stroke="#6c3ce9" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="60" cy="12" r="7" fill="#ffb703"/>
+              <rect x="22" y="34" width="76" height="58" rx="16" fill="#6c3ce9"/>
+              <rect x="10" y="52" width="10" height="22" rx="5" fill="#5328c4"/>
+              <rect x="100" y="52" width="10" height="22" rx="5" fill="#5328c4"/>
+              <circle cx="45" cy="58" r="7" fill="#ffffff"/>
+              <circle cx="75" cy="58" r="7" fill="#ffffff"/>
+              <circle cx="45" cy="59" r="3.2" fill="#262040"/>
+              <circle cx="75" cy="59" r="3.2" fill="#262040"/>
+              <path d="M45 78 Q60 88 75 78" stroke="#ffffff" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+              <rect x="42" y="96" width="36" height="8" rx="4" fill="#ef476f"/>
+            </svg>
+          </div>
+          <p class="versus-line">Você joga <strong>sozinha contra o Robô</strong> — ele responde ao mesmo tempo que você! A cada rodada, <strong>8 categorias diferentes</strong>.</p>
+        </div>
+
+        <button id="btn-jogar" class="btn-big btn-play" type="button">▶ Jogar</button>
+        <button id="btn-howto" class="btn-big btn-secondary" type="button">Como jogar</button>
+      </section>
+
+      <!-- ============ ROLETA ============ -->
+      <section id="screen-roulette" class="screen">
+        <div class="roulette-stage">
+          <p class="roulette-label" id="roulette-label">Sorteando a letra…</p>
+          <div class="letter-orb spinning" id="roulette-letter">?</div>
+        </div>
+      </section>
+
+      <!-- ============ PARTIDA ============ -->
+      <section id="screen-game" class="screen">
+        <div class="hud">
+          <div class="hud-letter" id="hud-letter">M</div>
+          <div class="hud-mid">
+            <p class="hud-round" id="hud-round">Rodada 1 de 5</p>
+            <div class="timer-row">
+              <span class="timer-num" id="timer-num">30</span>
+              <span class="timer-unit">segundos</span>
+            </div>
+            <div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>
+          </div>
+        </div>
+
+        <form id="fields-form" class="fields" autocomplete="off"></form>
+
+        <div class="stop-zone">
+          <button id="btn-stop" type="button">STOP!</button>
+        </div>
+      </section>
+
+      <!-- ============ RESULTADO DA RODADA ============ -->
+      <section id="screen-round" class="screen">
+        <div class="result-head">
+          <h2 id="round-title">Fim da rodada!</h2>
+          <p class="result-sub" id="round-sub"></p>
+        </div>
+
+        <div class="score-strip">
+          <div class="score-box you">
+            <div class="who">VOCÊ</div>
+            <div class="pts" id="total-you">0</div>
+            <div class="round-pts" id="roundpts-you"></div>
+          </div>
+          <div class="score-box bot">
+            <div class="who">ROBÔ</div>
+            <div class="pts" id="total-bot">0</div>
+            <div class="round-pts" id="roundpts-bot"></div>
+          </div>
+        </div>
+
+        <div class="compare" id="compare-list"></div>
+
+        <p class="round-winner" id="round-winner"></p>
+
+        <button id="btn-next" class="btn-big btn-play" type="button">Próxima rodada</button>
+      </section>
+
+      <!-- ============ FINAL ============ -->
+      <section id="screen-final" class="screen">
+        <div class="final-stage">
+          <div class="robot-stage" aria-hidden="true">
+            <svg width="110" height="100" viewBox="0 0 120 110" role="img" aria-label="Robô">
+              <line x1="60" y1="18" x2="60" y2="34" stroke="#6c3ce9" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="60" cy="12" r="7" fill="#ffb703"/>
+              <rect x="22" y="34" width="76" height="58" rx="16" fill="#6c3ce9"/>
+              <rect x="10" y="52" width="10" height="22" rx="5" fill="#5328c4"/>
+              <rect x="100" y="52" width="10" height="22" rx="5" fill="#5328c4"/>
+              <circle cx="45" cy="58" r="7" fill="#ffffff"/>
+              <circle cx="75" cy="58" r="7" fill="#ffffff"/>
+              <circle cx="45" cy="59" r="3.2" fill="#262040"/>
+              <circle cx="75" cy="59" r="3.2" fill="#262040"/>
+              <path d="M45 78 Q60 88 75 78" stroke="#ffffff" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+              <rect x="42" y="96" width="36" height="8" rx="4" fill="#ef476f"/>
+            </svg>
+          </div>
+          <h2 id="final-title">Você venceu!</h2>
+          <p class="final-score" id="final-score"></p>
+        </div>
+
+        <div class="rounds-list" id="rounds-list"></div>
+
+        <button id="btn-again" class="btn-big btn-play" type="button">Jogar de novo</button>
+        <button id="btn-home" class="btn-big btn-secondary" type="button">Voltar ao início</button>
+      </section>
+
+    </main>
+
+    <!-- ============ COMO JOGAR (slides) ============ -->
+    <div id="howto-modal" class="modal" hidden>
+      <div class="modal-box" role="dialog" aria-modal="true" aria-label="Como jogar">
+        <button id="howto-close" type="button" aria-label="Fechar a explicação">✕</button>
+        <h2>Como jogar</h2>
+        <div class="slides" id="slides-track">
+          <div class="slide">
+            <span class="num">1</span>
+            <h3>A roleta sorteia a letra</h3>
+            <p>A cada rodada, a roleta gira e para em uma <strong>letra</strong>. Tudo o que você responder tem que começar com ela!</p>
+          </div>
+          <div class="slide">
+            <span class="num">2</span>
+            <h3>8 categorias diferentes</h3>
+            <p>Aparecem <strong>8 categorias</strong> — Nome, Animal, Bebida, Esporte e muitas outras. E atenção: <strong>a cada rodada as categorias mudam!</strong></p>
+          </div>
+          <div class="slide">
+            <span class="num">3</span>
+            <h3>Corra e aperte STOP!</h3>
+            <p>No nível fácil você tem <strong>30 segundos</strong> por rodada. Terminou tudo? Aperte o botão <strong>STOP!</strong> bem grande. E fique de olho: quando o tempo está acabando, <strong>a música acelera</strong>!</p>
+          </div>
+          <div class="slide">
+            <span class="num">4</span>
+            <h3>Como valem os pontos</h3>
+            <p>Resposta certa e diferente: <strong>10 pontos</strong>. Igual à do robô: <strong>5 pontos</strong> para cada um. Em branco, com a letra errada ou com palavra que <strong>não existe</strong> na categoria: <strong>0</strong> — palavra inventada não vale!</p>
+          </div>
+          <div class="slide">
+            <span class="num">5</span>
+            <h3>Cuidado com o robô!</h3>
+            <p>O robô responde <strong>ao mesmo tempo</strong> que você — e também pode apertar STOP antes! São <strong>5 rodadas</strong>: quem somar mais pontos no final, vence.</p>
+          </div>
+        </div>
+        <div class="slides-nav">
+          <button id="slide-prev" class="slide-arrow" type="button" aria-label="Slide anterior">‹</button>
+          <div class="dots" id="slides-dots"></div>
+          <button id="slide-next" class="slide-arrow" type="button" aria-label="Próximo slide">›</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      "use strict";
+
+      /* ================= Temas =================
+         Banco grande: a cada rodada sorteamos 8, sem repetir o conjunto. */
+      var THEME_POOL = [
+        { id: "nome",       label: "Nome" },
+        { id: "animal",     label: "Animal" },
+        { id: "cor",        label: "Cor" },
+        { id: "comida",     label: "Comida" },
+        { id: "lugar",      label: "Lugar / Cidade" },
+        { id: "objeto",     label: "Objeto" },
+        { id: "profissao",  label: "Profissão" },
+        { id: "fruta",      label: "Fruta" },
+        { id: "bebida",     label: "Bebida" },
+        { id: "roupa",      label: "Roupa" },
+        { id: "brinquedo",  label: "Brinquedo / Jogo" },
+        { id: "esporte",    label: "Esporte" },
+        { id: "instrumento", label: "Instrumento musical" },
+        { id: "corpo",      label: "Parte do corpo" },
+        { id: "planta",     label: "Flor / Planta" },
+        { id: "veiculo",    label: "Veículo" },
+        { id: "personagem", label: "Personagem famoso" },
+        { id: "materia",    label: "Matéria da escola" },
+        { id: "doce",       label: "Doce / Sobremesa" },
+        { id: "sobrenome",  label: "Sobrenome" }
+      ];
+      var THEMES_PER_ROUND = 8;
+
+      /* Letras sorteáveis (sem K, W, Y) */
+      var LETTERS = ["A","B","C","D","E","F","G","H","I","J","L","M","N","O","P","Q","R","S","T","U","V","X","Z"];
+
+      /* ================= Banco de respostas do robô ================= */
+      var BANK = {
+        A: { nome:["Ana","Alice","André","Amanda"], animal:["Arara","Anta","Abelha","Águia"], cor:["Azul","Amarelo","Anil"], comida:["Arroz","Abóbora","Alface","Aipim"], lugar:["Argentina","Amazonas","Alemanha","África"], objeto:["Anel","Armário","Abajur","Agulha"], profissao:["Advogado","Ator","Arquiteto","Agricultor"], fruta:["Abacaxi","Abacate","Ameixa","Amora"] },
+        B: { nome:["Beatriz","Bruno","Bianca","Bernardo"], animal:["Baleia","Borboleta","Boi","Beija-flor"], cor:["Branco","Bege","Bordô","Bronze"], comida:["Bolo","Bife","Bolacha","Batata frita"], lugar:["Brasil","Bahia","Bélgica","Bolívia"], objeto:["Bola","Boneca","Bicicleta","Banco"], profissao:["Bombeiro","Barbeiro","Biólogo","Bibliotecário"], fruta:["Banana","Bergamota","Buriti"] },
+        C: { nome:["Carlos","Camila","Clara","Caio"], animal:["Cachorro","Cavalo","Cobra","Coelho"], cor:["Cinza","Caramelo","Coral","Creme"], comida:["Carne","Chocolate","Canja","Cenoura"], lugar:["Canadá","Ceará","China","Curitiba"], objeto:["Cadeira","Caneta","Copo","Chave"], profissao:["Cantor","Cozinheiro","Carpinteiro","Costureira"], fruta:["Cereja","Caqui","Coco","Carambola"] },
+        D: { nome:["Daniel","Daniela","Davi","Débora"], animal:["Dromedário","Doninha","Dinossauro"], cor:["Dourado"], comida:["Doce de leite","Dobradinha","Damasco"], lugar:["Dinamarca","Dubai","Distrito Federal"], objeto:["Dado","Dedal","Dicionário","Dominó"], profissao:["Dentista","Desenhista","Detetive"], fruta:["Damasco","Dendê"] },
+        E: { nome:["Eduardo","Elisa","Enzo","Ester"], animal:["Elefante","Esquilo","Égua","Ema"], cor:["Esmeralda"], comida:["Empada","Espaguete","Esfiha","Estrogonofe"], lugar:["Espanha","Egito","Equador","Espírito Santo"], objeto:["Espelho","Escova","Envelope","Escada"], profissao:["Engenheiro","Enfermeira","Escritor","Eletricista"], fruta:["Embaúba"] },
+        F: { nome:["Felipe","Fernanda","Fábio","Flávia"], animal:["Formiga","Foca","Furão","Faisão"], cor:["Fúcsia","Ferrugem"], comida:["Feijão","Farofa","Frango","Feijoada"], lugar:["França","Fortaleza","Filipinas","Finlândia"], objeto:["Faca","Fogão","Ferro","Fone"], profissao:["Farmacêutico","Fotógrafo","Faxineira","Fisioterapeuta"], fruta:["Figo","Framboesa","Fruta-do-conde","Fruta-pão"] },
+        G: { nome:["Gabriel","Giovanna","Gustavo","Gabriela"], animal:["Gato","Girafa","Galinha","Golfinho"], cor:["Grafite","Grená"], comida:["Gelatina","Galinhada","Grão-de-bico"], lugar:["Goiânia","Goiás","Grécia","Guatemala"], objeto:["Garfo","Geladeira","Guarda-chuva","Guitarra"], profissao:["Garçom","Gari","Guarda","Ginecologista"], fruta:["Goiaba","Graviola","Groselha","Guaraná"] },
+        H: { nome:["Helena","Henrique","Hugo","Heitor"], animal:["Hipopótamo","Hiena","Hamster","Harpia"], cor:[], comida:["Hambúrguer"], lugar:["Holanda","Haiti","Honduras","Havaí"], objeto:["Hélice","Halteres","Hidrante"], profissao:["Historiador","Humorista"], fruta:[] },
+        I: { nome:["Igor","Isabela","Ivan","Iara"], animal:["Iguana","Impala","Irara"], cor:["Índigo"], comida:["Iogurte","Inhame"], lugar:["Itália","Índia","Irlanda","Israel"], objeto:["Ímã","Isqueiro"], profissao:["Instrutor","Intérprete","Investigador"], fruta:["Ingá","Imbu"] },
+        J: { nome:["João","Júlia","José","Juliana"], animal:["Jacaré","Javali","Jegue","Joaninha"], cor:["Jade"], comida:["Jiló","Jujuba"], lugar:["Japão","Jamaica","Joinville","Jordânia"], objeto:["Janela","Jarra","Jornal","Jogo"], profissao:["Juiz","Jornalista","Jardineiro","Jogador"], fruta:["Jaca","Jabuticaba","Jambo","Jenipapo"] },
+        L: { nome:["Lucas","Larissa","Leonardo","Luísa"], animal:["Leão","Lobo","Lagarto","Lebre"], cor:["Lilás","Laranja","Lavanda"], comida:["Lasanha","Lentilha","Linguiça"], lugar:["Londres","Lisboa","Líbano","Luanda"], objeto:["Lápis","Livro","Lâmpada","Luva"], profissao:["Lixeiro","Locutor","Lavrador","Livreiro"], fruta:["Laranja","Limão","Lichia","Lima"] },
+        M: { nome:["Maria","Marcos","Mariana","Miguel"], animal:["Macaco","Morcego","Minhoca","Marreco"], cor:["Marrom","Magenta","Mostarda"], comida:["Macarrão","Milho","Mandioca","Maionese"], lugar:["Minas Gerais","Maranhão","México","Madrid"], objeto:["Mesa","Mochila","Martelo","Microfone"], profissao:["Médico","Motorista","Mecânico","Músico"], fruta:["Maçã","Manga","Melancia","Morango"] },
+        N: { nome:["Natália","Nicolas","Nicole","Nathan"], animal:["Naja","Narval"], cor:["Nude"], comida:["Nhoque","Nachos","Nuggets"], lugar:["Natal","Noruega","Nigéria","Nepal"], objeto:["Navio","Novelo"], profissao:["Nutricionista","Nadador","Navegador"], fruta:["Nectarina","Nêspera"] },
+        O: { nome:["Otávio","Olívia","Oscar","Olga"], animal:["Onça","Ovelha","Ornitorrinco","Ouriço"], cor:["Ocre","Oliva"], comida:["Ovo","Omelete","Ostra"], lugar:["Ouro Preto","Orlando"], objeto:["Óculos","Ocarina"], profissao:["Ourives","Operador","Obstetra"], fruta:["Oiti"] },
+        P: { nome:["Pedro","Paula","Paulo","Patrícia"], animal:["Pato","Porco","Papagaio","Peixe"], cor:["Preto","Prata","Púrpura"], comida:["Pizza","Pipoca","Pão","Pastel"], lugar:["Paris","Portugal","Peru","Paraná"], objeto:["Panela","Prato","Porta","Pente"], profissao:["Professor","Pintor","Padeiro","Policial"], fruta:["Pera","Pêssego","Pitanga","Pinha"] },
+        Q: { nome:["Quézia","Quitéria","Quintino"], animal:["Quati","Quero-quero"], cor:[], comida:["Queijo","Quibe","Quindim","Quiabo"], lugar:["Quênia","Quito","Quebec"], objeto:["Quadro","Quebra-cabeça"], profissao:["Químico"], fruta:[] },
+        R: { nome:["Rafael","Renata","Rodrigo","Raquel"], animal:["Rato","Raposa","Rinoceronte","Rã"], cor:["Rosa","Roxo","Rubi"], comida:["Risoto","Rocambole","Ravioli","Rabada"], lugar:["Roma","Recife","Rússia","Rondônia"], objeto:["Relógio","Régua","Rádio","Roupa"], profissao:["Repórter","Recepcionista","Radialista"], fruta:["Romã","Rambutã"] },
+        S: { nome:["Sofia","Samuel","Sara","Santiago"], animal:["Sapo","Serpente","Sagui","Sardinha"], cor:["Salmão","Sépia"], comida:["Sopa","Salada","Sushi","Sanduíche"], lugar:["São Paulo","Salvador","Sergipe","Suíça"], objeto:["Sofá","Sapato","Sino","Saleiro"], profissao:["Secretária","Segurança","Sapateiro","Socorrista"], fruta:["Sapoti","Seriguela"] },
+        T: { nome:["Thiago","Tatiane","Tomás","Thaís"], animal:["Tigre","Tartaruga","Tatu","Tucano"], cor:["Turquesa","Terracota"], comida:["Tapioca","Tomate","Torta","Tutu"], lugar:["Tocantins","Tailândia","Turquia","Teresina"], objeto:["Telefone","Tesoura","Tapete","Travesseiro"], profissao:["Taxista","Técnico","Tradutor","Telefonista"], fruta:["Tangerina","Tamarindo","Tâmaras"] },
+        U: { nome:["Úrsula","Ulisses","Uelton"], animal:["Urso","Urubu"], cor:["Uva"], comida:["Udon","Uva-passa"], lugar:["Uruguai","Uberlândia","Ucrânia","Uganda"], objeto:["Urna"], profissao:["Urologista"], fruta:["Uva","Umbu"] },
+        V: { nome:["Vitória","Vinícius","Valentina","Vitor"], animal:["Vaca","Veado","Vespa","Víbora"], cor:["Verde","Vermelho","Vinho","Violeta"], comida:["Vatapá","Vinagrete","Vaca atolada"], lugar:["Venezuela","Vitória","Vietnã","Vaticano"], objeto:["Vela","Vassoura","Violão","Ventilador"], profissao:["Veterinário","Vendedor","Vigilante","Vidraceiro"], fruta:[] },
+        X: { nome:["Xuxa","Xavier","Ximena"], animal:["Xexéu","Xaréu"], cor:[], comida:["Xerém","X-salada"], lugar:["Xangai","Xingu","Xapuri"], objeto:["Xícara","Xale"], profissao:["Xerife"], fruta:["Xixá"] },
+        Z: { nome:["Zeca","Zilda","Zuleica","Zoe"], animal:["Zebra","Zangão"], cor:[], comida:["Zabaglione"], lugar:["Zâmbia","Zimbábue"], objeto:["Zíper"], profissao:["Zelador","Zoólogo"], fruta:["Zimbro"] }
+      };
+
+      /* Respostas do robô para os temas novos, por letra */
+      var BANK_EXTRA = {
+        A: { bebida:["Água","Água de coco"], roupa:["Agasalho","Avental"], brinquedo:["Amarelinha"], esporte:["Atletismo","Arco e flecha"], instrumento:["Acordeão"], corpo:["Axila","Antebraço"], planta:["Azaleia","Alecrim"], veiculo:["Avião"], personagem:["Aladdin"], materia:["Artes"], doce:["Ambrosia","Açúcar cristal"] , sobrenome:["Almeida","Araújo","Alves"] },
+        B: { bebida:["Batida de frutas"], roupa:["Bermuda","Boné","Blusa"], brinquedo:["Bola","Boliche"], esporte:["Basquete","Boxe"], instrumento:["Bateria","Berimbau"], corpo:["Braço","Barriga","Boca"], planta:["Begônia","Bromélia"], veiculo:["Bicicleta","Barco","Bondinho"], personagem:["Batman","Barbie"], materia:["Biologia"], doce:["Brigadeiro","Beijinho","Bolo de chocolate"], sobrenome:["Barbosa","Batista","Barros"] },
+        C: { bebida:["Café","Chá","Caldo de cana"], roupa:["Camisa","Calça","Casaco"], brinquedo:["Carrinho","Casinha de boneca"], esporte:["Corrida","Ciclismo","Capoeira"], instrumento:["Cavaquinho","Clarinete"], corpo:["Cabeça","Cotovelo","Calcanhar"], planta:["Cravo","Cacto","Camélia"], veiculo:["Carro","Caminhão","Charrete"], personagem:["Cinderela","Capitão América"], materia:["Ciências"], doce:["Cocada","Churros","Canjica"], sobrenome:["Costa","Cardoso","Campos"] },
+        D: { bebida:[], roupa:[], brinquedo:["Dominó","Dado"], esporte:["Dardos","Dança esportiva"], instrumento:[], corpo:["Dedo","Dente"], planta:["Dália"], veiculo:[], personagem:["Dom Quixote","Dora"], materia:[], doce:["Doce de leite"], sobrenome:["Dias","Duarte"] },
+        E: { bebida:["Energético"], roupa:[], brinquedo:["Estilingue"], esporte:["Esgrima","Escalada"], instrumento:[], corpo:["Estômago"], planta:["Eucalipto","Erva-doce"], veiculo:[], personagem:["Elsa"], materia:["Espanhol","Educação Física"], doce:["Éclair"], sobrenome:["Esteves"] },
+        F: { bebida:["Frappé"], roupa:["Fantasia"], brinquedo:["Futebol de botão"], esporte:["Futebol","Futsal"], instrumento:["Flauta","Fagote"], corpo:["Fígado","Fêmur"], planta:["Figueira"], veiculo:["Fusca","Furgão"], personagem:["Frankenstein"], materia:["Física","Filosofia"], doce:["Fondue de chocolate"], sobrenome:["Ferreira","Freitas","Fonseca"] },
+        G: { bebida:["Guaraná","Groselha"], roupa:["Gorro","Gravata"], brinquedo:["Gude"], esporte:["Ginástica","Golfe"], instrumento:["Guitarra","Gaita"], corpo:["Garganta"], planta:["Girassol","Gardênia"], veiculo:["Gôndola"], personagem:["Goku"], materia:["Geografia"], doce:["Goiabada","Gelatina"], sobrenome:["Gomes","Gonçalves","Guimarães"] },
+        H: { bebida:[], roupa:[], brinquedo:[], esporte:["Hipismo","Hóquei"], instrumento:["Harpa"], corpo:[], planta:["Hortênsia","Hera"], veiculo:["Helicóptero"], personagem:["Harry Potter","Hulk"], materia:["História"], doce:[], sobrenome:["Henriques"] },
+        I: { bebida:["Iogurte"], roupa:[], brinquedo:["Ioiô"], esporte:["Iatismo"], instrumento:[], corpo:["Intestino"], planta:["Ipê"], veiculo:["Iate"], personagem:["Ícaro"], materia:["Inglês"], doce:[], sobrenome:[] },
+        J: { bebida:[], roupa:["Jaqueta","Jaleco"], brinquedo:["Jogo da velha"], esporte:["Judô"], instrumento:[], corpo:["Joelho"], planta:["Jasmim"], veiculo:["Jipe","Jangada"], personagem:["João"], materia:[], doce:["Jujuba"], sobrenome:[] },
+        L: { bebida:["Limonada","Leite"], roupa:["Luva","Legging"], brinquedo:["Lego"], esporte:["Luta livre"], instrumento:["Lira"], corpo:["Língua","Lábio"], planta:["Lírio","Lavanda"], veiculo:["Lancha"], personagem:["Luigi"], materia:["Literatura"], doce:["Língua de gato"], sobrenome:["Lima","Lopes","Leite"] },
+        M: { bebida:["Milkshake","Mate"], roupa:["Meia","Macacão"], brinquedo:["Massinha","Memória"], esporte:["Maratona"], instrumento:["Marimba"], corpo:["Mão","Músculo"], planta:["Margarida","Manjericão"], veiculo:["Moto","Metrô"], personagem:["Mario","Mickey"], materia:["Matemática"], doce:["Maria-mole","Mousse","Manjar"], sobrenome:["Moreira","Moraes","Mendes"] },
+        N: { bebida:["Néctar"], roupa:[], brinquedo:["Navio de brinquedo"], esporte:["Natação"], instrumento:[], corpo:["Nariz","Nuca"], planta:["Narciso"], veiculo:["Navio"], personagem:["Naruto"], materia:[], doce:["Nega maluca"], sobrenome:["Nascimento","Nogueira"] },
+        O: { bebida:[], roupa:["Óculos de sol"], brinquedo:[], esporte:[], instrumento:["Oboé","Ocarina"], corpo:["Olho","Ombro","Orelha"], planta:["Orquídea","Oliveira"], veiculo:["Ônibus"], personagem:["Olaf"], materia:[], doce:["Olho de sogra"], sobrenome:["Oliveira"] },
+        P: { bebida:["Ponche"], roupa:["Pijama","Paletó"], brinquedo:["Pião","Peteca","Pipa"], esporte:["Patinação","Pesca"], instrumento:["Piano","Pandeiro"], corpo:["Pé","Perna","Pescoço"], planta:["Petúnia","Palmeira"], veiculo:["Patinete","Perua"], personagem:["Pikachu","Pernalonga"], materia:["Português"], doce:["Pudim","Paçoca","Pé de moleque"], sobrenome:["Pereira","Pinto","Peixoto"] },
+        Q: { bebida:[], roupa:[], brinquedo:["Quebra-cabeça"], esporte:["Queimada"], instrumento:[], corpo:["Queixo","Quadril"], planta:["Quaresmeira"], veiculo:["Quadriciclo"], personagem:[], materia:["Química"], doce:["Queijadinha","Quindim"], sobrenome:["Queiroz"] },
+        R: { bebida:["Refrigerante"], roupa:["Regata","Roupão"], brinquedo:["Robô"], esporte:["Remo","Rúgbi"], instrumento:["Rabeca"], corpo:["Rosto"], planta:["Rosa"], veiculo:["Riquixá"], personagem:["Rapunzel","Robin"], materia:[], doce:["Rocambole","Rabanada"], sobrenome:["Ribeiro","Rocha","Ramos"] },
+        S: { bebida:["Suco","Soda"], roupa:["Saia","Suéter","Sutiã"], brinquedo:["Slime"], esporte:["Surfe","Skate"], instrumento:["Saxofone","Sanfona"], corpo:["Sobrancelha"], planta:["Samambaia"], veiculo:["Submarino"], personagem:["Sonic","Shrek"], materia:["Sociologia"], doce:["Suspiro","Sorvete","Sonho"], sobrenome:["Silva","Santos","Souza"] },
+        T: { bebida:["Tônica"], roupa:["Terno","Touca","Tênis"], brinquedo:["Trem de brinquedo"], esporte:["Tênis","Triatlo"], instrumento:["Tambor","Trompete"], corpo:["Tornozelo","Testa"], planta:["Tulipa","Trigo"], veiculo:["Trem","Táxi","Trator"], personagem:["Thor"], materia:[], doce:["Torta de limão","Trufa"], sobrenome:["Teixeira","Tavares"] },
+        U: { bebida:[], roupa:["Uniforme"], brinquedo:["Ursinho de pelúcia"], esporte:["Ultimate"], instrumento:["Ukulele"], corpo:["Unha"], planta:["Urtiga"], veiculo:[], personagem:[], materia:[], doce:[], sobrenome:[] },
+        V: { bebida:["Vitamina de frutas"], roupa:["Vestido","Viseira"], brinquedo:["Videogame"], esporte:["Vôlei"], instrumento:["Violão","Violino"], corpo:["Veia"], planta:["Violeta","Vitória-régia"], veiculo:["Van","Veleiro"], personagem:["Vegeta"], materia:[], doce:[], sobrenome:["Vieira","Vasconcelos"] },
+        X: { bebida:[], roupa:["Xale"], brinquedo:["Xadrez"], esporte:[], instrumento:[], corpo:[], planta:[], veiculo:[], personagem:["Xena"], materia:[], doce:[], sobrenome:[] },
+        Z: { bebida:[], roupa:[], brinquedo:[], esporte:["Zumba"], instrumento:[], corpo:[], planta:["Zínia"], veiculo:["Zepelim"], personagem:["Zorro","Zé Carioca"], materia:[], doce:[], sobrenome:["Zanetti"] }
+      };
+      Object.keys(BANK_EXTRA).forEach(function (letter) {
+        if (!BANK[letter]) BANK[letter] = {};
+        Object.keys(BANK_EXTRA[letter]).forEach(function (themeId) {
+          BANK[letter][themeId] = BANK_EXTRA[letter][themeId];
+        });
+      });
+
+      /* Ampliação grande do banco: serve de DICIONÁRIO de conferência
+         (a resposta só pontua se existir aqui, na categoria e na letra)
+         e também dá mais variedade às respostas do robô. */
+      var BANK_MORE = {
+        A: { nome:["Antônio","Augusto","Adriana","Aline","Alexandre","Arthur","Alan","Andréia"], animal:["Aranha","Avestruz","Alce","Alpaca","Atum","Andorinha"], cor:["Azul-marinho","Âmbar","Açafrão"], comida:["Abobrinha","Acarajé","Almôndega","Amendoim","Azeitona","Arroz doce"], lugar:["Acre","Alagoas","Amapá","Aparecida","Atibaia","Austrália","Angola","Araraquara"], objeto:["Alfinete","Alicate","Apontador","Aspirador","Álbum","Antena","Argola"], profissao:["Astronauta","Atleta","Administrador","Analista","Açougueiro","Assistente"], fruta:["Acerola","Araçá","Atemoia","Abiu"], bebida:["Achocolatado","Água tônica","Água com gás"], roupa:["Alpargata"], brinquedo:["Autorama","Ábaco"], esporte:["Alpinismo","Arremesso de peso"], instrumento:["Atabaque"], corpo:["Abdômen","Amígdala"], planta:["Arruda","Antúrio","Amendoeira"], veiculo:["Ambulância","Automóvel"], personagem:["Aquaman","Alice","Alvin"], materia:["Álgebra","Alemão"], doce:["Alfajor","Arroz doce"], sobrenome:["Andrade","Azevedo","Amaral","Antunes"] },
+        B: { nome:["Bárbara","Breno","Bruna","Benício","Bento","Bia"], animal:["Búfalo","Barata","Besouro","Boto","Bagre"], cor:["Berinjela"], comida:["Bacalhau","Baião de dois","Brigadeiro","Biscoito","Brócolis"], lugar:["Belém","Blumenau","Brasília","Balneário Camboriú","Buenos Aires","Barcelona"], objeto:["Balde","Batedeira","Binóculo","Bússola","Botão","Balança","Bacia"], profissao:["Babá","Bancário","Barista","Borracheiro"], fruta:["Bacuri","Biribá","Butiá"], roupa:["Blazer","Bota","Biquíni"], brinquedo:["Bambolê","Bilboquê","Blocos de montar"], esporte:["Badminton","Beisebol","Biribol"], instrumento:["Bandolim","Banjo","Baixo","Bongô"], corpo:["Bíceps","Bexiga","Baço"], planta:["Bambu","Bananeira","Boca-de-leão"], veiculo:["Balão","Bote"], personagem:["Branca de Neve","Bob Esponja","Batgirl"], doce:["Bala","Bombom","Baba de moça","Bem-casado","Bolinho de chuva"], sobrenome:["Bittencourt","Bragança","Bueno","Barreto"] },
+        C: { nome:["Caetano","Cecília","César","Cláudia","Cristiano","Carolina","Catarina","Cíntia"], animal:["Camelo","Capivara","Caranguejo","Cegonha","Cigarra","Cisne","Coruja","Crocodilo"], cor:["Caqui","Champanhe"], comida:["Cuscuz","Coxinha","Curau","Caldo verde","Churrasco"], lugar:["Campinas","Cuiabá","Criciúma","Caxias do Sul","Cabo Frio","Chile","Colômbia","Cuba","Cairo"], objeto:["Caderno","Calculadora","Calendário","Caneca","Carteira","Colher","Colchão","Chuveiro","Cortina"], profissao:["Carteiro","Cabeleireiro","Caminhoneiro","Cientista","Comerciante","Confeiteiro","Corretor"], fruta:["Caju","Cupuaçu"], bebida:["Cachaça","Capuccino","Chimarrão","Chocolate quente"], roupa:["Cachecol","Camiseta","Camisola","Cueca","Chapéu","Chinelo","Colete"], brinquedo:["Cubo mágico","Corda de pular","Cavalinho"], esporte:["Canoagem","Caminhada"], instrumento:["Castanholas","Contrabaixo","Corneta"], corpo:["Canela","Cérebro","Coração","Costela","Crânio","Coxa"], planta:["Cerejeira","Coqueiro","Crisântemo","Cana-de-açúcar"], veiculo:["Camionete","Canoa","Carruagem","Carreta"], personagem:["Cebolinha","Cascão","Chaves","Chapolin"], doce:["Cuca","Cajuzinho"], sobrenome:["Carvalho","Cavalcanti","Coelho","Correia","Cunha","Castro"] },
+        D: { nome:["Diego","Diana","Denise","Danilo","Dulce","Dario"], animal:["Dourado"], comida:["Dadinho de tapioca"], lugar:["Dourados","Diadema","Duque de Caxias"], objeto:["Despertador"], profissao:["Delegado","Dançarino","Designer","Doméstica","Diarista"], planta:["Dama-da-noite","Dente-de-leão"], personagem:["Dumbo","Dexter"], materia:["Direito","Desenho"], doce:["Doce de abóbora","Doce de banana"], sobrenome:["Dutra","Domingues","Diniz"] },
+        E: { nome:["Elena","Elias","Eloá","Emanuel","Emília","Ernesto","Estela"], animal:["Enguia","Estrela-do-mar","Escorpião"], comida:["Escondidinho","Empadão","Enroladinho","Espetinho"], lugar:["Estados Unidos","Eldorado","Embu"], objeto:["Escorredor","Espátula","Estante","Extintor"], profissao:["Economista","Editor","Educador","Encanador","Esteticista","Empresário"], bebida:["Espresso","Espumante"], roupa:["Echarpe","Estola"], brinquedo:["Escorregador","Esconde-esconde"], esporte:["Equitação","Esqui"], planta:["Espada-de-são-jorge"], veiculo:["Escuna"], personagem:["Elmo"], materia:["Economia"], sobrenome:["Evangelista"] },
+        F: { nome:["Fabiana","Fabrício","Fátima","Fernando","Flávio","Francisca","Frederico"], animal:["Falcão","Flamingo"], comida:["Filé","Fondue","Fricassê","Feijão tropeiro"], lugar:["Florianópolis","Feira de Santana","Foz do Iguaçu","Fernando de Noronha"], objeto:["Furadeira","Faqueiro","Fita","Fivela","Forma"], profissao:["Feirante","Ferreiro","Fonoaudiólogo","Frentista","Fiscal"], brinquedo:["Fliperama","Fantoches"], esporte:["Frescobol","Futebol americano"], instrumento:["Flauta doce"], corpo:["Falange"], planta:["Flor-de-lis"], personagem:["Fiona","Frodo"], materia:["Francês"], doce:["Flan"], sobrenome:["Farias","Fernandes","Figueiredo"] },
+        G: { nome:["Gisele","Guilherme","Giovana","Geraldo","Gilda","Gilberto","Graça"], animal:["Ganso","Gavião","Gorila","Guepardo"], cor:["Gelo"], comida:["Guacamole","Gaspacho"], lugar:["Governador Valadares","Guarulhos","Gramado","Gana","Groenlândia"], objeto:["Garrafa","Gaveta","Grampo","Guardanapo"], profissao:["Geógrafo","Geólogo","Gestor"], bebida:[], roupa:["Galochas"], brinquedo:["Gangorra","Gira-gira"], esporte:["Ginástica artística"], instrumento:["Gongo"], corpo:["Gengiva"], planta:["Goiabeira"], personagem:["Gato de Botas","Garfield","Gru"], materia:["Geometria"], doce:["Geleia","Goma de mascar"], sobrenome:["Garcia","Guerra","Godoy","Galvão"] },
+        H: { nome:["Heloísa","Hércules","Hilda","Homero","Hortência"], lugar:["Havana","Hamburgo"], esporte:["Halterofilismo","Handebol"], instrumento:["Harmônica"], planta:["Hortelã"], personagem:["Hércules","Homem-Aranha","Homem de Ferro"] },
+        I: { nome:["Ingrid","Ivo","Iolanda","Iuri","Inês","Isis"], lugar:["Ipanema","Ilhéus","Itabuna","Itajaí","Ipatinga","Indonésia","Iraque","Islândia"], profissao:["Ilustrador","Inspetor"], fruta:["Inajá"], corpo:["Íris"], planta:["Ipê-amarelo","Ipê-roxo"], materia:["Informática"] },
+        J: { nome:["Jéssica","Joaquim","Jonas","Josué","Joyce","Jair","Janete"], animal:["Jaguatirica","Jiboia","Jacu"], lugar:["João Pessoa","Juiz de Fora","Jundiaí","Jaraguá do Sul","Jerusalém"], profissao:["Joalheiro"], fruta:["Jatobá","Jamelão"], roupa:["Jardineira"], brinquedo:["Jogo de memória"], esporte:["Jiu-jitsu"], planta:["Jabuticabeira","Jacarandá"], veiculo:["Jato","Jet ski"], personagem:["Jaspion","Jerry"], materia:["Japonês"] },
+        L: { nome:["Letícia","Luan","Lara","Léo","Lídia","Lorena","Luciano"], animal:["Lagartixa","Lhama","Lontra","Louva-a-deus","Libélula"], cor:["Lima"], comida:["Lombo","Lagosta"], lugar:["Lages","Londrina","Luziânia","Liverpool","Lima"], objeto:["Lanterna","Liquidificador","Lixeira","Lousa","Lente"], profissao:["Lutador"], bebida:["Licor","Limonada suíça"], roupa:["Lenço","Lingerie"], esporte:["Levantamento de peso"], corpo:["Lombar"], planta:["Laranjeira","Limoeiro"], veiculo:["Limousine","Locomotiva"], personagem:["Lilo","Luffy","Link"], materia:["Latim","Libras"], sobrenome:["Lacerda","Lemos","Linhares"] },
+        M: { nome:["Matheus","Manuela","Marcelo","Márcia","Murilo","Mirela","Moacir"], animal:["Mico","Mula","Morsa","Mosca","Mariposa"], cor:["Marsala","Marfim"], comida:["Moqueca","Mocotó","Misto quente","Mortadela"], lugar:["Manaus","Maceió","Maringá","Mossoró","Marília","Marrocos","Moçambique","Milão"], objeto:["Mala","Mapa","Manta","Moldura","Mouse"], profissao:["Marceneiro","Manicure","Massagista","Merendeira","Metalúrgico"], fruta:["Melão","Mamão","Maracujá","Mexerica","Mirtilo"], bebida:["Mojito"], roupa:["Moletom","Maiô"], brinquedo:["Móbile"], esporte:["Motocross","MMA","Muay thai","Montanhismo"], instrumento:["Maracas"], corpo:["Maxilar"], planta:["Mamoeiro","Mangueira"], veiculo:["Monociclo","Micro-ônibus"], personagem:["Mônica","Magali","Minnie","Moana","Mulan"], doce:["Marshmallow","Marmelada"], sobrenome:["Melo","Miranda","Monteiro","Moura","Macedo"] },
+        N: { nome:["Nelson","Nádia","Nilton","Noemi","Natan","Núbia","Norberto"], lugar:["Niterói","Nova Iguaçu","Novo Hamburgo","Nova York","Nápoles"], objeto:["Notebook","Necessaire"], profissao:["Neurologista","Notário"], corpo:["Nervo"], personagem:["Nemo"], sobrenome:["Nunes","Neves","Novaes"] },
+        O: { nome:["Osvaldo","Odete","Orlando","Otília"], animal:["Ostra","Ocapi"], comida:["Ossobuco"], lugar:["Osasco","Ourinhos","Olinda","Ottawa","Oslo"], profissao:["Oftalmologista","Ortopedista","Oceanógrafo"], roupa:["Ombreira"], esporte:["Orientação"], instrumento:["Órgão"], corpo:["Osso"], planta:["Ora-pro-nóbis"], personagem:["Obelix"], doce:["Ovos moles"] },
+        P: { nome:["Pablo","Priscila","Pâmela","Paloma","Pietra"], animal:["Pavão","Peru","Pica-pau","Piranha","Polvo","Pomba","Preguiça","Pulga","Perereca"], cor:["Pérola","Pistache"], comida:["Pamonha","Panqueca","Pão de queijo","Picanha","Purê"], lugar:["Palmas","Pelotas","Petrolina","Ponta Grossa","Porto Alegre","Porto Velho","Piauí","Pernambuco","Paraíba"], objeto:["Pá","Palito","Pano","Papel","Pilha","Pincel","Prancha","Prego"], profissao:["Pedreiro","Pescador","Porteiro","Psicólogo","Publicitário","Piloto","Pizzaiolo"], fruta:["Pitaia","Pequi","Pupunha"], bebida:["Pina colada"], roupa:["Poncho","Pantufa","Pulôver"], brinquedo:["Patins","Pula-pula","Pega vareta"], esporte:["Polo aquático","Paraquedismo","Paintball","Parkour"], instrumento:["Pratos","Pífaro"], corpo:["Peito","Pulso","Pulmão","Panturrilha","Palma"], planta:["Pinheiro","Pau-brasil","Pitangueira"], veiculo:["Picape","Planador"], personagem:["Pateta","Piu-Piu","Popeye","Pantera Cor-de-Rosa","Peppa Pig","Peter Pan"], doce:["Pavê","Palha italiana","Pão de mel"], sobrenome:["Pacheco","Padilha","Paiva","Pires"] },
+        Q: { comida:["Quiche","Quentão"], bebida:["Quentão"], roupa:["Quimono"] },
+        R: { nome:["Roberto","Rosa","Ricardo","Rute","Ramon","Regina","Renan","Roberta"], animal:["Robalo","Raia","Rena","Rolinha"], cor:["Rosa-choque"], comida:["Ratatouille","Rosbife","Rondelli"], lugar:["Roraima","Rio de Janeiro","Rio Grande do Sul","Rio Grande do Norte","Ribeirão Preto","Resende"], objeto:["Rede","Rolo","Remo","Rastelo","Ralador"], profissao:["Radiologista","Revisor","Roteirista"], bebida:["Rum","Refresco"], brinquedo:[], esporte:["Rodeio","Rapel","Rafting"], instrumento:["Reco-reco"], corpo:["Rim","Rótula"], planta:["Rabanete","Rúcula"], veiculo:["Rolo compressor"], personagem:["Remy","Rex"], materia:["Redação"], doce:["Rapadura","Romeu e Julieta"], sobrenome:["Reis","Rezende","Rios","Rodrigues","Rosa"] },
+        S: { nome:["Silvana","Sérgio","Simone","Sandro","Sueli","Sônia","Sebastião","Sabrina"], animal:["Sabiá","Seriema","Salmão"], comida:["Salpicão","Salgadinho","Salsicha","Sarapatel","Suflê"], lugar:["Santos","Sorocaba","São Luís","São Bernardo do Campo","Santa Catarina","Suécia","Senegal","Singapura"], objeto:["Sabonete","Sacola","Secador","Serrote"], profissao:["Soldado","Soldador","Supervisor","Síndico"], bebida:["Saquê","Sidra"], roupa:["Sandália","Sapato","Sapatilha","Shorts","Sobretudo"], esporte:["Sumô","Saltos ornamentais"], instrumento:["Surdo"], planta:["Salsa","Sálvia","Suculenta"], personagem:["Salsicha","Scooby-Doo","Superman","Seiya"], doce:["Sagu"], sobrenome:["Sales","Sampaio","Santana","Siqueira","Soares"] },
+        T: { nome:["Tales","Tânia","Tadeu","Tamires","Túlio","Telma"], animal:["Tamanduá","Texugo","Tilápia","Tubarão","Traíra","Toupeira"], comida:["Tacacá","Talharim","Torresmo"], lugar:["Taubaté","Taguatinga","Toronto","Tóquio","Tunísia"], objeto:["Talher","Tigela","Toalha","Televisão","Termômetro","Torneira","Tábua"], profissao:["Tesoureiro","Topógrafo","Tapeceiro"], fruta:["Tucumã"], bebida:["Tereré"], roupa:["Top","Tanga","Túnica"], brinquedo:["Trampolim","Tangram"], esporte:["Taekwondo","Tênis de mesa"], instrumento:["Tamborim","Trombone","Triângulo","Tuba"], corpo:["Tíbia","Tronco","Tendão"], planta:["Tomateiro","Trevo"], veiculo:["Triciclo","Trólebus"], personagem:["Tigrão","Tom","Taz"], sobrenome:["Torres","Teles","Trindade","Toledo"] },
+        U: { nome:["Ubiratan","Ubaldo"], animal:["Uirapuru","Urso polar"], lugar:["Ubatuba","Uberaba","Unaí"], objeto:["Umidificador"], fruta:["Uvaia"], bebida:["Uísque"], brinquedo:["Uno"], esporte:["Ultramaratona"], corpo:["Útero"], planta:["Unha-de-gato"] },
+        V: { nome:["Vanessa","Vera","Vagner","Valéria","Vicente","Vilma","Virgínia"], animal:["Vira-lata","Vaga-lume"], cor:["Verde-água"], comida:["Virado à paulista"], lugar:["Volta Redonda","Várzea Grande","Viena","Vancouver","Valparaíso"], objeto:["Varal","Vaso","Vitrola"], profissao:["Vaqueiro","Varredor"], bebida:["Vinho","Vodca"], roupa:["Véu"], brinquedo:["Vaivém"], esporte:["Vela","Vôlei de praia"], instrumento:["Viola","Violoncelo"], corpo:["Vértebra","Vesícula"], planta:["Verbena"], veiculo:["Vagão"], personagem:["Viúva Negra"], sobrenome:["Valente","Vasques","Veiga","Vilela"] },
+        X: { comida:["X-tudo"], lugar:["Xanxerê"], instrumento:["Xilofone"], personagem:["X-Men"] },
+        Z: { nome:["Zélia","Zenilda","Zaqueu"], animal:["Zorrilho"], personagem:["Zé Colmeia"], materia:["Zoologia"] }
+      };
+      Object.keys(BANK_MORE).forEach(function (letter) {
+        if (!BANK[letter]) BANK[letter] = {};
+        Object.keys(BANK_MORE[letter]).forEach(function (themeId) {
+          BANK[letter][themeId] = (BANK[letter][themeId] || []).concat(BANK_MORE[letter][themeId]);
+        });
+      });
+
+      /* Últimos reforços: categorias raras que ainda estavam vazias */
+      var BANK_FILL = {
+        D: { bebida:["Daiquiri"], instrumento:["Didjeridu"] },
+        E: { instrumento:["Eufônio"] },
+        H: { bebida:["Hidromel"], roupa:["Hijab"], doce:["Halva"] },
+        I: { roupa:["Impermeável"] },
+        J: { sobrenome:["Junqueira"] },
+        Q: { personagem:["Quasímodo"] },
+        T: { materia:["Trigonometria"] },
+        U: { personagem:["Ulisses"] },
+        X: { bebida:["Xerez"], planta:["Xaxim"], sobrenome:["Xavier"] }
+      };
+      Object.keys(BANK_FILL).forEach(function (letter) {
+        if (!BANK[letter]) BANK[letter] = {};
+        Object.keys(BANK_FILL[letter]).forEach(function (themeId) {
+          BANK[letter][themeId] = (BANK[letter][themeId] || []).concat(BANK_FILL[letter][themeId]);
+        });
+      });
+
+      /* ================= Dicionário de conferência =================
+         A resposta só vale se: (1) não estiver em branco; (2) a primeira
+         letra da PALAVRA (sem o artigo "um/uma/o/a" na frente) for a letra
+         sorteada; (3) a palavra existir no dicionário daquela categoria
+         naquela letra. Plural e nomes compostos ("Maria Clara") contam. */
+      var DICT = {};
+      function addDictForms(set, n) {
+        var forms = [n, n.replace(/-/g, " ")];
+        var base = forms.slice();
+        base.forEach(function (v) {
+          if (v.charAt(v.length - 1) === "s") forms.push(v.slice(0, -1));
+          else if (v) forms.push(v + "s");
+        });
+        forms.forEach(function (v) { if (v) set[v] = true; });
+      }
+      Object.keys(BANK).forEach(function (letter) {
+        DICT[letter] = {};
+        Object.keys(BANK[letter]).forEach(function (themeId) {
+          var set = {};
+          (BANK[letter][themeId] || []).forEach(function (w) { addDictForms(set, normalize(w)); });
+          DICT[letter][themeId] = set;
+        });
+      });
+
+      /* Forma "limpa" da resposta: sem acento, minúscula e sem artigo inicial */
+      function canonicalForm(s) {
+        return normalize(s).replace(/^(o|a|os|as|um|uma|uns|umas)\s+/, "");
+      }
+      function dictHas(letter, themeId, canon) {
+        var byTheme = DICT[letter];
+        var set = byTheme && byTheme[themeId];
+        if (!set || !canon) return false;
+        if (set[canon] || set[canon.replace(/-/g, " ")]) return true;
+        if (canon.charAt(canon.length - 1) === "s" && set[canon.slice(0, -1)]) return true;
+        for (var key in set) {
+          if (canon.length > key.length + 1 && canon.indexOf(key + " ") === 0) return true;
+        }
+        return false;
+      }
+      /* Retorna: "blank" | "wrongletter" | "notfound" | "ok" */
+      function checkAnswer(answer, letter, themeId) {
+        var raw = (answer || "").trim();
+        if (!raw) return "blank";
+        var canon = canonicalForm(raw);
+        if (!canon || canon.charAt(0) !== normalize(letter).charAt(0)) return "wrongletter";
+        return dictHas(letter, themeId, canon) ? "ok" : "notfound";
+      }
+
+      /* ================= Utilidades ================= */
+      function $(id) { return document.getElementById(id); }
+      function normalize(s) {
+        return (s || "")
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[̀-ͯ]/g, "")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+      function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+      function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+
+      /* Sons curtinhos (WebAudio) */
+      var audioCtx = null;
+      function beep(freq, dur, type, vol, when) {
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          var t = audioCtx.currentTime + (when || 0);
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = type || "sine";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(vol || 0.12, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + dur);
+        } catch (e) { /* sem som, sem problema */ }
+      }
+      function soundStop() { beep(220, 0.35, "square", 0.15); beep(160, 0.4, "square", 0.12, 0.08); }
+      function soundLand() { beep(660, 0.12, "sine", 0.14); beep(880, 0.18, "sine", 0.14, 0.1); }
+      function soundWin() { beep(523, 0.15, "sine", 0.14); beep(659, 0.15, "sine", 0.14, 0.14); beep(784, 0.3, "sine", 0.16, 0.28); }
+
+      /* ================= Música 8-bit (melodia original, estilo chiptune) ================= */
+      var LEAD = [72,76,79,76, 69,72,76,72, 77,81,84,81, 79,76,74,71,
+                  72,76,79,76, 69,72,76,81, 79,76,74,71, 72,0,76,0];
+      var BASS = [48,0,55,0,48,0,55,0, 45,0,52,0,45,0,52,0,
+                  41,0,48,0,41,0,48,0, 43,0,50,0,43,0,50,0];
+      var music = { on: true, playing: false, step: 0, nextTime: 0, timer: null, urgent: false, rate: 1 };
+      function midiHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+      function playNote(midi, t, dur, type, vol) {
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = midiHz(midi);
+        gain.gain.setValueAtTime(vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(t); osc.stop(t + dur + 0.02);
+      }
+      function scheduleMusic() {
+        if (!music.playing || !audioCtx) return;
+        var target = music.urgent ? 1.6 : 1;
+        while (music.nextTime < audioCtx.currentTime + 0.15) {
+          music.rate += (target - music.rate) * 0.25;
+          var stepDur = (60 / 150 / 2) / music.rate; /* 150 bpm, colcheias */
+          var i = music.step % 32;
+          var lead = LEAD[i], bass = BASS[i];
+          if (lead) playNote(lead, music.nextTime, stepDur * 0.92, "square", 0.045);
+          if (bass) playNote(bass, music.nextTime, stepDur * 0.95, "triangle", 0.07);
+          music.nextTime += stepDur;
+          music.step++;
+        }
+      }
+      function startMusic() {
+        if (!music.on || music.playing) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+        } catch (e) { return; }
+        music.playing = true;
+        music.step = 0;
+        music.rate = 1;
+        music.urgent = false;
+        music.nextTime = audioCtx.currentTime + 0.06;
+        music.timer = setInterval(scheduleMusic, 90);
+      }
+      function stopMusic() {
+        music.playing = false;
+        music.urgent = false;
+        music.rate = 1;
+        if (music.timer) { clearInterval(music.timer); music.timer = null; }
+      }
+
+      /* ================= Estado ================= */
+      var ROUND_SECONDS = 30;
+      var TOTAL_ROUNDS = 5;
+
+      var state = {
+        screen: "home",
+        round: 0,
+        letter: "",
+        themes: [],
+        usedSets: [],
+        usedLetters: [],
+        totalYou: 0,
+        totalBot: 0,
+        roundsHistory: [],
+        timerId: null,
+        startTime: 0,
+        botFields: [],       // {themeId, answer, revealAt (segundos)}
+        botStopAt: Infinity, // segundo em que o robô aperta STOP
+        roundOver: false
+      };
+
+      function showScreen(name) {
+        state.screen = name;
+        var screens = ["home", "roulette", "game", "round", "final"];
+        screens.forEach(function (s) {
+          $("screen-" + s).classList.toggle("active", s === name);
+        });
+        window.scrollTo(0, 0);
+      }
+
+      function stopTimer() {
+        if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+      }
+
+      /* ================= Fluxo da partida ================= */
+      function startMatch() {
+        state.round = 0;
+        state.totalYou = 0;
+        state.totalBot = 0;
+        state.usedLetters = [];
+        state.usedSets = [];
+        state.roundsHistory = [];
+        nextRound();
+      }
+
+      /* Sorteia 8 categorias do banco, sem repetir o conjunto na mesma partida */
+      function drawThemes() {
+        for (var attempt = 0; attempt < 60; attempt++) {
+          var chosen = shuffle(THEME_POOL).slice(0, THEMES_PER_ROUND);
+          var signature = chosen.map(function (t) { return t.id; }).sort().join(",");
+          if (state.usedSets.indexOf(signature) === -1) {
+            state.usedSets.push(signature);
+            return chosen;
+          }
+        }
+        return shuffle(THEME_POOL).slice(0, THEMES_PER_ROUND);
+      }
+
+      function nextRound() {
+        state.round++;
+        var pool = LETTERS.filter(function (l) { return state.usedLetters.indexOf(l) === -1; });
+        state.letter = pick(pool);
+        state.usedLetters.push(state.letter);
+        state.themes = drawThemes();
+        runRoulette(state.letter);
+      }
+
+      function runRoulette(finalLetter) {
+        showScreen("roulette");
+        var orb = $("roulette-letter");
+        var label = $("roulette-label");
+        label.textContent = "Rodada " + state.round + " de " + TOTAL_ROUNDS + " — sorteando a letra…";
+        orb.classList.add("spinning");
+        orb.classList.remove("landed");
+        var ticks = 0;
+        var totalTicks = 16;
+        var iv = setInterval(function () {
+          orb.textContent = pick(LETTERS);
+          beep(500 + Math.random() * 200, 0.04, "sine", 0.05);
+          ticks++;
+          if (ticks >= totalTicks) {
+            clearInterval(iv);
+            setTimeout(function () {
+              orb.textContent = finalLetter;
+              orb.classList.remove("spinning");
+              orb.classList.add("landed");
+              label.textContent = "A letra é…";
+              soundLand();
+              setTimeout(startRound, 1100);
+            }, 220);
+          }
+        }, 85);
+      }
+
+      function prepareBot(letter) {
+        var bank = BANK[letter] || {};
+        var fields = state.themes.map(function (t) {
+          var options = bank[t.id] || [];
+          var answer = "";
+          if (options.length && Math.random() > 0.07) answer = pick(options);
+          return { themeId: t.id, answer: answer, revealAt: Infinity };
+        });
+        /* O robô preenche os campos um a um, em ordem embaralhada */
+        var fillable = fields.filter(function (f) { return f.answer !== ""; });
+        var botTotal = randInt(14, 29); // nível fácil (30s): robô termina entre ~14s e ~29s
+        var order = shuffle(fillable.map(function (_, i) { return i; }));
+        order.forEach(function (fi, k) {
+          var t = Math.round(botTotal * (k + 1) / fillable.length + randInt(-2, 2));
+          fillable[fi].revealAt = Math.max(2, Math.min(botTotal, t));
+        });
+        state.botFields = fields;
+        /* O robô só aperta STOP se conseguir preencher TODOS os temas */
+        var allFilled = fields.every(function (f) { return f.answer !== ""; });
+        if (allFilled) {
+          var lastReveal = Math.max.apply(null, fields.map(function (f) { return f.revealAt; }));
+          state.botStopAt = Math.min(ROUND_SECONDS - 1, lastReveal + randInt(0, 1));
+          if (state.botStopAt < lastReveal) state.botStopAt = lastReveal;
+        } else {
+          state.botStopAt = Infinity;
+        }
+      }
+
+      function buildFields(letter) {
+        var form = $("fields-form");
+        form.innerHTML = "";
+        state.themes.forEach(function (t, i) {
+          var div = document.createElement("div");
+          div.className = "field";
+          var lab = document.createElement("label");
+          lab.setAttribute("for", "in-" + t.id);
+          lab.textContent = t.label;
+          var input = document.createElement("input");
+          input.type = "text";
+          input.id = "in-" + t.id;
+          input.dataset.theme = t.id;
+          input.placeholder = "com " + letter + "…";
+          input.setAttribute("autocomplete", "off");
+          input.setAttribute("autocapitalize", "words");
+          input.setAttribute("enterkeyhint", i === state.themes.length - 1 ? "done" : "next");
+          input.addEventListener("input", function () {
+            div.classList.toggle("filled", input.value.trim().length > 0);
+          });
+          input.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter") {
+              ev.preventDefault();
+              var next = state.themes[i + 1] ? $("in-" + state.themes[i + 1].id) : null;
+              if (next) next.focus(); else input.blur();
+            }
+          });
+          div.appendChild(lab);
+          div.appendChild(input);
+          form.appendChild(div);
+        });
+      }
+
+      function startRound() {
+        state.roundOver = false;
+        prepareBot(state.letter);
+        buildFields(state.letter);
+        $("hud-letter").textContent = state.letter;
+        $("hud-round").textContent = "Rodada " + state.round + " de " + TOTAL_ROUNDS;
+        showScreen("game");
+        updateTimerUI(ROUND_SECONDS);
+        state.startTime = Date.now();
+        stopTimer();
+        state.timerId = setInterval(tick, 200);
+        startMusic();
+        var first = $("in-" + state.themes[0].id);
+        if (first) setTimeout(function () { first.focus({ preventScroll: true }); }, 350);
+      }
+
+      function elapsedSeconds() {
+        return (Date.now() - state.startTime) / 1000;
+      }
+
+      function tick() {
+        var el = elapsedSeconds();
+        var left = Math.max(0, Math.ceil(ROUND_SECONDS - el));
+        updateTimerUI(left);
+        if (left <= 10) music.urgent = true; /* a música acelera no fim do tempo */
+        if (el >= state.botStopAt) { endRound("bot"); return; }
+        if (el >= ROUND_SECONDS) { endRound("time"); }
+      }
+
+      function updateTimerUI(left) {
+        var num = $("timer-num");
+        var fill = $("timer-fill");
+        num.textContent = left;
+        num.classList.toggle("urgent", left <= 10);
+        var pct = Math.max(0, (left / ROUND_SECONDS) * 100);
+        fill.style.width = pct + "%";
+        fill.className = "timer-fill" + (left <= 10 ? " low" : left <= 20 ? " mid" : "");
+      }
+
+      /* ================= Fim da rodada e pontuação =================
+         A conferência é a checkAnswer(): em branco, letra errada ou
+         palavra fora do dicionário da categoria valem 0. */
+
+      function endRound(reason) {
+        if (state.roundOver) return;
+        state.roundOver = true;
+        stopTimer();
+        stopMusic();
+        soundStop();
+        var el = elapsedSeconds();
+
+        var rows = state.themes.map(function (t) {
+          var input = $("in-" + t.id);
+          var youAns = input ? input.value.trim() : "";
+          var botField = state.botFields.filter(function (f) { return f.themeId === t.id; })[0];
+          var botAns = (botField && el >= botField.revealAt) ? botField.answer : "";
+
+          var youStatus = checkAnswer(youAns, state.letter, t.id);
+          var botStatus = checkAnswer(botAns, state.letter, t.id);
+          var youValid = youStatus === "ok";
+          var botValid = botStatus === "ok";
+          var equal = youValid && botValid && canonicalForm(youAns) === canonicalForm(botAns);
+
+          var youPts = !youValid ? 0 : equal ? 5 : 10;
+          var botPts = !botValid ? 0 : equal ? 5 : 10;
+
+          return { theme: t.label, youAns: youAns, botAns: botAns, youStatus: youStatus, botStatus: botStatus, youValid: youValid, botValid: botValid, equal: equal, youPts: youPts, botPts: botPts };
+        });
+
+        var roundYou = rows.reduce(function (s, r) { return s + r.youPts; }, 0);
+        var roundBot = rows.reduce(function (s, r) { return s + r.botPts; }, 0);
+        state.totalYou += roundYou;
+        state.totalBot += roundBot;
+        state.roundsHistory.push({ letter: state.letter, you: roundYou, bot: roundBot });
+
+        renderRoundResult(rows, roundYou, roundBot, reason);
+      }
+
+      function sideHTML(ans, status, equal, pts, emptyText) {
+        var cls, tag;
+        if (!ans) { cls = "bad"; tag = "em branco · 0 pts"; }
+        else if (status === "wrongletter") { cls = "bad"; tag = "letra errada · 0 pts"; }
+        else if (status === "notfound") { cls = "tie"; tag = "palavra não encontrada · 0 pts"; }
+        else if (equal) { cls = "tie"; tag = "igual · +" + pts + " pts"; }
+        else { cls = "good"; tag = "certa · +" + pts + " pts"; }
+        var ansHTML = ans
+          ? '<div class="ans"></div>'
+          : '<div class="ans empty">' + emptyText + "</div>";
+        var wrap = document.createElement("div");
+        wrap.className = "cmp-side " + cls;
+        wrap.innerHTML = ansHTML + '<div class="tag">' + tag + "</div>";
+        if (ans) wrap.querySelector(".ans").textContent = ans;
+        return wrap;
+      }
+
+      function renderRoundResult(rows, roundYou, roundBot, reason) {
+        $("round-title").textContent = "Fim da rodada " + state.round + "!";
+        var sub = "Letra " + state.letter + " · ";
+        if (reason === "you") sub += "Você apertou STOP!";
+        else if (reason === "bot") sub += "O robô apertou STOP antes!";
+        else sub += "O tempo acabou!";
+        $("round-sub").textContent = sub;
+
+        $("total-you").textContent = state.totalYou;
+        $("total-bot").textContent = state.totalBot;
+        $("roundpts-you").textContent = "+" + roundYou + " nesta rodada";
+        $("roundpts-bot").textContent = "+" + roundBot + " nesta rodada";
+
+        var list = $("compare-list");
+        list.innerHTML = "";
+        rows.forEach(function (r) {
+          var row = document.createElement("div");
+          row.className = "cmp-row";
+          var theme = document.createElement("div");
+          theme.className = "cmp-theme";
+          theme.textContent = r.theme;
+          var sides = document.createElement("div");
+          sides.className = "cmp-sides";
+          var youSide = sideHTML(r.youAns, r.youStatus, r.equal, r.youPts, "Você: em branco");
+          var botSide = sideHTML(r.botAns, r.botStatus, r.equal, r.botPts, "Robô: em branco");
+          sides.appendChild(youSide);
+          sides.appendChild(botSide);
+          row.appendChild(theme);
+          row.appendChild(sides);
+          list.appendChild(row);
+        });
+
+        var winner = $("round-winner");
+        if (roundYou > roundBot) winner.textContent = "Você venceu a rodada!";
+        else if (roundBot > roundYou) winner.textContent = "O robô venceu a rodada.";
+        else winner.textContent = "Rodada empatada!";
+
+        $("btn-next").textContent = state.round >= TOTAL_ROUNDS ? "Ver o resultado final" : "Próxima rodada";
+        showScreen("round");
+      }
+
+      function renderFinal() {
+        var title = $("final-title");
+        if (state.totalYou > state.totalBot) { title.textContent = "Você venceu o robô!"; soundWin(); }
+        else if (state.totalBot > state.totalYou) title.textContent = "O robô venceu desta vez!";
+        else title.textContent = "Empate!";
+        $("final-score").innerHTML = "";
+        $("final-score").appendChild(document.createTextNode("Placar final — Você "));
+        var b1 = document.createElement("strong"); b1.textContent = state.totalYou;
+        var b2 = document.createElement("strong"); b2.textContent = state.totalBot;
+        $("final-score").appendChild(b1);
+        $("final-score").appendChild(document.createTextNode(" × "));
+        $("final-score").appendChild(b2);
+        $("final-score").appendChild(document.createTextNode(" Robô"));
+
+        var list = $("rounds-list");
+        list.innerHTML = "";
+        state.roundsHistory.forEach(function (r, i) {
+          var row = document.createElement("div");
+          row.className = "rrow";
+          var left = document.createElement("span");
+          left.className = "rl";
+          left.textContent = "Rodada " + (i + 1) + " · Letra " + r.letter;
+          var right = document.createElement("span");
+          right.className = "rs";
+          right.innerHTML = "Você <b></b> × <b></b> Robô";
+          var bs = right.querySelectorAll("b");
+          bs[0].textContent = r.you; bs[1].textContent = r.bot;
+          row.appendChild(left); row.appendChild(right);
+          list.appendChild(row);
+        });
+        showScreen("final");
+      }
+
+      /* ================= Como jogar: slides ================= */
+      var slidesTrack = $("slides-track");
+      var slidesDots = $("slides-dots");
+      var slideCount = slidesTrack.children.length;
+      for (var d = 0; d < slideCount; d++) {
+        var dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "dot" + (d === 0 ? " on" : "");
+        dot.setAttribute("aria-label", "Ir para o slide " + (d + 1));
+        (function (idx) {
+          dot.addEventListener("click", function () { goToSlide(idx); });
+        })(d);
+        slidesDots.appendChild(dot);
+      }
+      function currentSlide() {
+        return Math.round(slidesTrack.scrollLeft / slidesTrack.clientWidth);
+      }
+      function goToSlide(idx) {
+        idx = Math.max(0, Math.min(slideCount - 1, idx));
+        slidesTrack.scrollTo({ left: idx * slidesTrack.clientWidth, behavior: "smooth" });
+      }
+      function refreshDots() {
+        var cur = currentSlide();
+        var dots = slidesDots.children;
+        for (var i = 0; i < dots.length; i++) dots[i].classList.toggle("on", i === cur);
+      }
+      slidesTrack.addEventListener("scroll", refreshDots, { passive: true });
+      $("slide-prev").addEventListener("click", function () { goToSlide(currentSlide() - 1); });
+      $("slide-next").addEventListener("click", function () { goToSlide(currentSlide() + 1); });
+      $("btn-howto").addEventListener("click", function () {
+        $("howto-modal").hidden = false;
+        goToSlide(0);
+        refreshDots();
+      });
+      $("howto-close").addEventListener("click", function () { $("howto-modal").hidden = true; });
+      $("howto-modal").addEventListener("click", function (ev) {
+        if (ev.target === $("howto-modal")) $("howto-modal").hidden = true;
+      });
+
+      /* ================= Botão de som ================= */
+      $("btn-som").addEventListener("click", function () {
+        music.on = !music.on;
+        $("btn-som").textContent = music.on ? "🔊" : "🔇";
+        if (!music.on) stopMusic();
+        else if (state.screen === "game" && !state.roundOver) startMusic();
+      });
+
+      /* ================= Botões ================= */
+      $("btn-jogar").addEventListener("click", function () { beep(600, 0.08, "sine", 0.08); startMatch(); });
+      $("btn-stop").addEventListener("click", function () { endRound("you"); });
+      $("fields-form").addEventListener("submit", function (ev) { ev.preventDefault(); });
+      $("btn-next").addEventListener("click", function () {
+        if (state.round >= TOTAL_ROUNDS) renderFinal();
+        else nextRound();
+      });
+      $("btn-again").addEventListener("click", function () { startMatch(); });
+      $("btn-home").addEventListener("click", function () { stopTimer(); stopMusic(); showScreen("home"); });
+      $("btn-sair").addEventListener("click", function () {
+        stopTimer();
+        stopMusic();
+        state.roundOver = true;
+        showScreen("home");
+      });
+    </script>
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+</body>
+</html>
