@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#1d4d24">
 <title>Jardim da Vida</title>
+<meta name="description" content="Ganhe pontos, cole figurinhas no álbum e veja seu jardim florescer">
 <meta property="og:title" content="Jardim da Vida">
-<meta property="og:description" content="Ganhe pontos, cole figurinhas no álbum e veja seu jardim florescer. Toque para abrir e instalar grátis.">
-<meta property="og:image" content="https://nane7jogos.github.io/jardim-da-vida/%C3%8Dcone%20512%20%281%29.png">
+<meta property="og:description" content="Ganhe pontos, cole figurinhas no álbum e veja seu jardim florescer">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://nane7jogos.github.io/jardim-da-vida/%C3%8Dcone%20512%20(1).png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="Ícone 192 (1).png">
 <link rel="apple-touch-icon" href="Ícone 192 (1).png">
@@ -196,7 +197,7 @@ var PREFIX = "pontosamadurecimento-";
 var SAVE_KEY = PREFIX + "save";
 var MUSIC_KEY = PREFIX + "music";
 var MOM_SESSION_KEY = PREFIX + "momsession"; /* sessionStorage */
-var SAVE_VERSION = 1;
+var SAVE_VERSION = 2;
 
 var ICONS = { flower:"🌷", bed:"🛏️", sparkles:"✨", shirt:"👕", utensils:"🍽️", droplets:"💧",
   sofa:"🛋️", pencil:"✏️", book:"📖", palette:"🎨", heart:"❤️", hands:"🤲", sandwich:"🥪",
@@ -215,6 +216,150 @@ var TIERS = [
   {key:"diamante", label:"Diamante", cls:"diamante"}
 ];
 var CHEERS = { fiz_sozinha:"Fiz sozinha!", consegui:"Consegui!", quero_ajudar:"Quero ajudar!" };
+
+/* ============================ FAMÍLIA ============================ */
+var ROLE_LABELS = { pai:"Pai", mae:"Mãe", crianca:"Filho(a) · criança", adolescente:"Filho(a) · adolescente",
+  jovem:"Filho(a) · jovem", adulto:"Filho(a) · adulto", familia:"Outra pessoa da família" };
+var CHILD_ROLES = ["crianca","adolescente","jovem","adulto"];
+var AUDIENCE_LABELS = { crianca:"Filhos · criança", adolescente:"Filhos · adolescente", jovem:"Filhos · jovem",
+  adulto:"Filhos · adulto", pai:"Pai", mae:"Mãe", familia:"Outra pessoa da família" };
+var DEFAULT_TARGETS = {
+  pai:"Ser exemplo de carinho e presença para a família",
+  mae:"Cuidar de si e florescer junto com a família",
+  crianca:"Completar o álbum e florescer com alegria, um dia de cada vez",
+  adolescente:"Crescer com responsabilidade, alegria e fé",
+  jovem:"Construir o futuro com coragem, estudo e fé",
+  adulto:"Florescer na vida e cuidar de quem ama",
+  familia:"Florescer junto com a família"
+};
+var DEFAULT_PRIZES = [
+  {t:"Um passeio especial em família", d:"Um dia gostoso, todo mundo junto"},
+  {t:"Um dia de sorvete em família", d:""},
+  {t:"Uma noite de filme com pipoca", d:""},
+  {t:"Um piquenique no parque", d:""},
+  {t:"Escolher o cardápio de um jantar especial", d:""},
+  {t:"Um dia de brincadeira à escolha de quem ganhou", d:""}
+];
+/* Ações novas da versão da família: 7 adolescentes + 7 jovens + 7 filhos adultos
+   (rodada 1) e pai/mãe com Álbum nº 1 e nº 2 (3 próprias + 2 do casal + 2 da
+   família = 7 figurinhas para cada um, em cada álbum). */
+var FAMILY_ACTIONS = [
+  {id:"t1", w:"w1", t:"Arrumar o quarto sem ninguém precisar pedir", p:1, k:"solo", aud:"adolescente", i:"bed", r:1},
+  {id:"t2", w:"w3", t:"Estudar para a prova com antecedência", p:2, k:"solo", aud:"adolescente", i:"book", r:1},
+  {id:"t3", w:"w2", t:"Ajudar em casa sem reclamar", p:2, k:"solo", aud:"adolescente", i:"home", r:1},
+  {id:"t4", w:"w4", t:"Ouvir antes de responder", p:2, k:"solo", aud:"adolescente", i:"heart", r:1},
+  {id:"t5", w:"w5", t:"Respeitar o horário combinado do celular", p:2, k:"solo", aud:"adolescente", i:"clock", r:1},
+  {id:"t6", w:"w4", t:"Ajudar um irmão ou irmã mais novo", p:2, k:"duo", aud:"adolescente", i:"hands", r:1},
+  {id:"t7", w:"w3", t:"Terminar um livro ou capítulo combinado", p:1, k:"solo", aud:"adolescente", i:"book", r:1},
+  {id:"j1", w:"w1", t:"Cuidar da própria rotina de sono", p:1, k:"solo", aud:"jovem", i:"moon", r:1},
+  {id:"j2", w:"w3", t:"Avançar no curso ou nos estudos por conta própria", p:2, k:"solo", aud:"jovem", i:"pencil", r:1},
+  {id:"j3", w:"w2", t:"Preparar uma refeição para a família", p:2, k:"solo", aud:"jovem", i:"utensils", r:1},
+  {id:"j4", w:"w4", t:"Guardar um dinheirinho para um sonho", p:2, k:"solo", aud:"jovem", i:"star", r:1},
+  {id:"j5", w:"w5", t:"Usar as redes sociais com respeito e verdade", p:1, k:"solo", aud:"jovem", i:"message", r:1},
+  {id:"j6", w:"w4", t:"Ajudar em casa num dia corrido, sem ninguém pedir", p:2, k:"solo", aud:"jovem", i:"hands", r:1},
+  {id:"j7", w:"w1", t:"Organizar os compromissos da semana", p:2, k:"solo", aud:"jovem", i:"clock", r:1},
+  {id:"fa1", w:"w1", t:"Cuidar da própria saúde durante a semana", p:2, k:"solo", aud:"adulto", i:"sparkles", r:1},
+  {id:"fa2", w:"w2", t:"Ajudar a família numa tarefa pesada", p:2, k:"solo", aud:"adulto", i:"home", r:1},
+  {id:"fa3", w:"w4", t:"Visitar ou ligar para a família com carinho", p:2, k:"solo", aud:"adulto", i:"hands", r:1},
+  {id:"fa4", w:"w3", t:"Aprender algo novo para o trabalho", p:2, k:"solo", aud:"adulto", i:"book", r:1},
+  {id:"fa5", w:"w5", t:"Resolver uma pendência sem deixar para depois", p:1, k:"solo", aud:"adulto", i:"clock", r:1},
+  {id:"fa6", w:"w4", t:"Orar pela família", p:2, k:"solo", aud:"adulto", i:"sun", r:1},
+  {id:"fa7", w:"w1", t:"Manter as próprias contas organizadas", p:2, k:"solo", aud:"adulto", i:"star", r:1},
+  {id:"pm1", w:"w2", t:"Preparar um café da manhã para a família", p:2, k:"solo", aud:"pai", i:"utensils", r:1},
+  {id:"pm2", w:"w1", t:"Tirar um tempo para descansar e se cuidar", p:1, k:"solo", aud:"pai", i:"sun", r:1},
+  {id:"pm3", w:"w4", t:"Elogiar alguém da família de coração", p:2, k:"solo", aud:"pai", i:"heart", r:1},
+  {id:"pm4", w:"w1", t:"Tirar um tempinho só para si e se cuidar", p:1, k:"solo", aud:"mae", i:"flower", r:1},
+  {id:"pm5", w:"w3", t:"Ler ou aprender algo novo de que gosta", p:1, k:"solo", aud:"mae", i:"book", r:1},
+  {id:"pm6", w:"w4", t:"Preparar um lanchinho com carinho para a família", p:2, k:"solo", aud:"mae", i:"sandwich", r:1},
+  {id:"pm7", w:"w4", t:"Planejar juntos um sonho do casal", p:2, k:"casal", aud:"casal", i:"heart", r:1},
+  {id:"pm8", w:"w4", t:"Ter um momento a dois, sem celular", p:2, k:"casal", aud:"casal", i:"moon", r:1},
+  {id:"pm9", w:"w2", t:"Arrumar a casa todos juntos", p:2, k:"familia", aud:"familia", i:"home", r:1},
+  {id:"pm10", w:"w4", t:"Orar todos juntos pela família", p:2, k:"familia", aud:"familia", i:"hands", r:1},
+  {id:"qm1", w:"w3", t:"Ensinar algo novo para os filhos", p:2, k:"solo", aud:"pai", i:"book", r:2},
+  {id:"qm2", w:"w2", t:"Consertar ou cuidar de algo da casa", p:2, k:"solo", aud:"pai", i:"home", r:2},
+  {id:"qm3", w:"w5", t:"Guardar o celular e brincar com a família", p:2, k:"solo", aud:"pai", i:"clock", r:2},
+  {id:"qm4", w:"w2", t:"Organizar um cantinho da casa com amor", p:1, k:"solo", aud:"mae", i:"home", r:2},
+  {id:"qm5", w:"w5", t:"Desligar as telas e conversar com a família", p:2, k:"solo", aud:"mae", i:"message", r:2},
+  {id:"qm6", w:"w1", t:"Cuidar da saúde com carinho", p:1, k:"solo", aud:"mae", i:"sparkles", r:2},
+  {id:"qm7", w:"w3", t:"Planejar juntos um passeio ou viagem", p:2, k:"casal", aud:"casal", i:"star", r:2},
+  {id:"qm8", w:"w1", t:"Cuidar um do outro num dia difícil", p:2, k:"casal", aud:"casal", i:"hands", r:2},
+  {id:"qm9", w:"w3", t:"Noite de jogos ou histórias em família", p:2, k:"familia", aud:"familia", i:"music", r:2},
+  {id:"qm10", w:"w1", t:"Cozinhar todos juntos uma receita nova", p:2, k:"familia", aud:"familia", i:"utensils", r:2}
+];
+function makeMember(id, name, color, style, role){
+  return { id:id, name:name, short:name, nickname:name, color:color, style:style || "flores",
+    role:role, target:"", points:0, credits:0, currentRound:1, stickers:{}, awards:[], albumSpots:{},
+    scratchedPages:{}, prizeDone:{}, vault:[], chosen:[] };
+}
+/* Kit da família: roda uma única vez (na migração para a versão 2 e no save
+   novo) e só preenche lacunas — nunca duplica nem apaga o que já existe. */
+function applyFamilyUpgrade(s){
+  if(!Array.isArray(s.daughters)) s.daughters = [];
+  if(!Array.isArray(s.actions)) s.actions = [];
+  if(!Array.isArray(s.prizes)) s.prizes = [];
+  function hasMember(id){ return s.daughters.some(function(d){ return d.id===id; }); }
+  if(!hasMember("papai")) s.daughters.push(makeMember("papai","Papai","#4a7fc9","sol","pai"));
+  if(!hasMember("mamae")) s.daughters.push(makeMember("mamae","Mamãe","#d95763","coracoes","mae"));
+  s.daughters.forEach(function(d){
+    if(!d.role) d.role = d.id==="papai" ? "pai" : (d.id==="mamae" ? "mae" : "crianca");
+    if(!d.target) d.target = DEFAULT_TARGETS[d.role] || DEFAULT_TARGETS.familia;
+    if(!d.stickers) d.stickers = {};
+    if(!d.awards) d.awards = [];
+    if(!d.albumSpots) d.albumSpots = {};
+    if(!d.scratchedPages) d.scratchedPages = {};
+    if(!d.prizeDone) d.prizeDone = {};
+    if(!d.vault) d.vault = [];
+    if(!d.chosen) d.chosen = [];
+    if(typeof d.currentRound !== "number") d.currentRound = 1;
+    if(typeof d.credits !== "number") d.credits = 0;
+    if(typeof d.points !== "number") d.points = 0;
+    if(!d.style) d.style = "flores";
+    if(!d.nickname) d.nickname = d.short || d.name;
+  });
+  FAMILY_ACTIONS.forEach(function(na){
+    if(!s.actions.some(function(a){ return a.id===na.id; })){
+      s.actions.push({ id:na.id, worldId:na.w, title:na.t, detail:"", points:na.p, kind:na.k,
+        audience:na.aud, icon:na.i, round:na.r, active:true });
+    }
+  });
+  s.actions.forEach(function(a){ if(!a.audience) a.audience = a.kind==="casal" ? "casal" : "crianca"; });
+  DEFAULT_PRIZES.forEach(function(dp, i){
+    if(s.prizes.length >= 6) return;
+    if(!s.prizes.some(function(p){ return p.title===dp.t; })){
+      s.prizes.push({ id:"kitpremio"+(i+1), title:dp.t, detail:dp.d });
+    }
+  });
+  return s;
+}
+function isChildRole(r){ return CHILD_ROLES.indexOf(r) >= 0; }
+/* A ação vale para esta pessoa? solo = só o público dela; duo (entre irmãos) =
+   todos os filhos; casal = pai e mãe; familia = todo mundo. */
+function actionAppliesTo(a, d){
+  if(!a || !d) return false;
+  if(a.kind === "familia") return true;
+  if(a.kind === "casal") return d.role === "pai" || d.role === "mae";
+  if(a.kind === "duo") return isChildRole(d.role) && d.role === (a.audience || "crianca");
+  return (a.audience || "crianca") === d.role;
+}
+function awardTargets(action, member){
+  if(action.kind === "familia") return state.daughters.slice();
+  if(action.kind === "casal") return state.daughters.filter(function(x){ return x.role==="pai" || x.role==="mae"; });
+  if(action.kind === "duo") return state.daughters.filter(function(x){ return isChildRole(x.role) && x.role === (action.audience || "crianca"); });
+  return [member];
+}
+function kindLabel(a){
+  return a.kind==="duo" ? "entre irmãos" : a.kind==="familia" ? "em família" : a.kind==="casal" ? "do casal" : "";
+}
+function roleOptions(sel){
+  return Object.keys(ROLE_LABELS).map(function(k){
+    return '<option value="' + k + '"' + (k===sel ? ' selected' : '') + '>' + ROLE_LABELS[k] + '</option>';
+  }).join("");
+}
+function audienceOptions(sel){
+  return Object.keys(AUDIENCE_LABELS).map(function(k){
+    return '<option value="' + k + '"' + (k===sel ? ' selected' : '') + '>' + AUDIENCE_LABELS[k] + '</option>';
+  }).join("");
+}
 
 function seedState(){
   var worlds = [
@@ -294,12 +439,16 @@ function migrateState(raw){
     });
     s.version = 1;
   }
+  if(s.version < 2){
+    applyFamilyUpgrade(s);
+    s.version = 2;
+  }
   return s;
 }
 function loadState(){
   try{
     var raw = localStorage.getItem(SAVE_KEY);
-    if(!raw) return seedState();
+    if(!raw){ var fresh = seedState(); applyFamilyUpgrade(fresh); fresh.version = SAVE_VERSION; return fresh; }
     return migrateState(JSON.parse(raw));
   }catch(e){ return seedState(); }
 }
@@ -320,13 +469,14 @@ function stickerOf(d, actionId){ return d.stickers[actionId] || {count:0}; }
 function tierOf(count){ return TIERS[Math.min(count,4)]; }
 function roundActions(round){ return state.actions.filter(function(a){ return a.active && a.round===round; }); }
 function maxRound(){ return state.actions.reduce(function(m,a){ return Math.max(m, a.round||1); }, 1); }
+function memberRoundActions(d){ return roundActions(d.currentRound).filter(function(a){ return actionAppliesTo(a, d); }); }
 function albumComplete(d){
-  var acts = roundActions(d.currentRound);
+  var acts = memberRoundActions(d);
   if(!acts.length) return false;
   return acts.every(function(a){ return stickerOf(d, a.id).count>0; });
 }
 function worldComplete(d, worldId){
-  var acts = roundActions(d.currentRound).filter(function(a){ return a.worldId===worldId; });
+  var acts = memberRoundActions(d).filter(function(a){ return a.worldId===worldId; });
   if(!acts.length) return false;
   return acts.every(function(a){ return stickerOf(d, a.id).count>0; });
 }
@@ -344,7 +494,8 @@ function toast(msg){
    somando os pontos da ação); da 5ª repetição em diante, cada repetição
    vira exatamente 1 crédito no potinho. Peça de irmãs vale para as duas. */
 function applyAward(daughterId, action, phrase){
-  var targets = action.kind === "duo" ? state.daughters : [daughter(daughterId)];
+  var targets = awardTargets(action, daughter(daughterId)).filter(function(d){ return d.currentRound === (action.round || 1); });
+  if(!targets.length) targets = [daughter(daughterId)];
   var results = [];
   targets.forEach(function(d){
     var st = d.stickers[action.id] || (d.stickers[action.id] = {count:0, firstAt:null});
@@ -367,7 +518,9 @@ function applyAward(daughterId, action, phrase){
 }
 /* Expõe a lógica para os testes automatizados. */
 window.PAM = { get state(){ return state; }, applyAward:applyAward, albumComplete:albumComplete,
-  tierOf:tierOf, roundActions:roundActions, PREFIX:PREFIX, SAVE_KEY:SAVE_KEY };
+  tierOf:tierOf, roundActions:roundActions, memberRoundActions:memberRoundActions,
+  actionAppliesTo:actionAppliesTo, awardTargets:awardTargets, applyFamilyUpgrade:applyFamilyUpgrade,
+  migrateState:migrateState, PREFIX:PREFIX, SAVE_KEY:SAVE_KEY };
 </script>
 
 <script>
@@ -501,7 +654,7 @@ function stickerHTML(d, a, cheerBtn){
     '<div class="grow"><strong>' + esc(a.title) + '</strong>' +
     (a.detail ? '<div class="dim small">' + esc(a.detail) + '</div>' : '') +
     '<div class="small dim">' + (st.count ? ('Floresceu ' + st.count + 'x · ' + tier.label) : 'Ainda é uma sementinha') +
-    ' · vale ' + a.points + (a.points===1?' ponto':' pontos') + (a.kind==="duo" ? ' · <span class="badge gold">peça de irmãs</span>' : '') + '</div></div>';
+    ' · vale ' + a.points + (a.points===1?' ponto':' pontos') + (kindLabel(a) ? ' · <span class="badge gold">' + kindLabel(a) + '</span>' : '') + '</div></div>';
   if(cheerBtn) html += '<button class="btn small" data-cheer="consegui" data-action="' + a.id + '">Consegui!</button>';
   return html + '</div>';
 }
@@ -512,20 +665,20 @@ function daughterChips(){
   }).join(" ");
 }
 function albumProgressHTML(d){
-  var acts = roundActions(d.currentRound);
+  var acts = memberRoundActions(d);
   var got = acts.filter(function(a){ return stickerOf(d,a.id).count>0; }).length;
   var pct = acts.length ? Math.round(got/acts.length*100) : 0;
   return '<div class="small dim" style="margin:.4rem 0 .25rem">Álbum nº ' + d.currentRound + ': ' + got + ' de ' + acts.length + ' figurinhas coladas</div>' +
     '<div class="progress"><div style="width:' + pct + '%"></div></div>';
 }
 function slideInicio(d){
-  var sis = sisterOf(d);
   return '<div class="slide-inner">' +
     '<h1 style="margin-top:1.6rem">🌷 Jardim da Vida</h1>' +
-    '<p class="dim">O jardim-álbum de <strong>' + esc(d.name) + '</strong> e <strong>' + esc(sis.name) + '</strong>.<br>A mamãe comanda; vocês acompanham e comemoram.</p>' +
+    '<p class="dim">O jardim-álbum da <strong>família inteira</strong> 🌳<br>Cada um com o seu jardim; o administrador comanda e todos acompanham e comemoram.</p>' +
     '<div style="display:flex; gap:.5rem; flex-wrap:wrap; margin:.8rem 0">' + daughterChips() + '</div>' +
     '<div class="card" style="border-color:' + d.color + '">' +
-      '<div style="font-size:1.6rem">' + styleEmoji(d.style) + ' <strong>' + esc(d.nickname) + '</strong></div>' +
+      '<div style="font-size:1.6rem">' + styleEmoji(d.style) + ' <strong>' + esc(d.nickname) + '</strong> <span class="badge">' + esc(ROLE_LABELS[d.role] || '') + '</span></div>' +
+      '<div class="small" style="margin-top:.35rem">🎯 <strong>Meu alvo:</strong> ' + esc(d.target || '') + '</div>' +
       '<div style="display:flex; gap:1rem; margin:.5rem 0; flex-wrap:wrap">' +
         '<span>⭐ <strong>' + d.points + '</strong> pontos</span>' +
         '<span>🫙 <strong>' + d.credits + '</strong> créditos no potinho</span>' +
@@ -535,8 +688,8 @@ function slideInicio(d){
         '<button class="btn primary" id="openAlbumBtn">📖 Meu álbum</button>' +
         '<button class="btn gold" id="goScratchBtn">✦ Raspadinhas de prêmio</button>' +
       '</div></div>' +
-    '<div class="card"><h3>Avisinhos para a mamãe 💌</h3>' +
-      '<p class="dim small">Estes botões só avisam a mamãe — eles não mudam nenhum ponto.</p>' +
+    '<div class="card"><h3>Avisinhos para o administrador 💌</h3>' +
+      '<p class="dim small">Estes botões só avisam o administrador — eles não mudam nenhum ponto.</p>' +
       '<div style="display:flex; gap:.5rem; flex-wrap:wrap">' +
         '<button class="btn" data-cheer="fiz_sozinha">Fiz sozinha!</button>' +
         '<button class="btn" data-cheer="consegui">Consegui!</button>' +
@@ -547,11 +700,11 @@ function slideInicio(d){
       '<button class="btn primary" id="installBtn">Instalar o app</button> ' +
       '<button class="btn" id="downloadBtn">Baixar o jogo</button>' +
       '<p class="dim small">No Chrome: menu ⋮ → “Instalar app”. Cada celular guarda o seu próprio jardim.</p></div>' +
-    '<button class="btn" id="momEntryBtn" style="margin:.4rem 0 1rem">🔒 Modo Mamãe</button>' +
+    '<button class="btn" id="momEntryBtn" style="margin:.4rem 0 1rem">🔒 Modo Administrador</button>' +
   '</div>';
 }
 function slideWorld(d, w){
-  var acts = roundActions(d.currentRound).filter(function(a){ return a.worldId===w.id; });
+  var acts = memberRoundActions(d).filter(function(a){ return a.worldId===w.id; });
   var done = acts.filter(function(a){ return stickerOf(d,a.id).count>0; }).length;
   var html = '<div class="slide-inner"><h2 style="margin-top:1.6rem"><span class="dot" style="background:' + w.color + '"></span> ' + esc(w.name) + '</h2>' +
     '<p class="dim">' + esc(w.tagline) + ' · ' + done + ' de ' + acts.length + ' florescendo</p>' +
@@ -561,7 +714,7 @@ function slideWorld(d, w){
   return html + '</div>';
 }
 function slidePotinho(d){
-  var r = state.rules, sis = sisterOf(d);
+  var r = state.rules;
   return '<div class="slide-inner"><h2 style="margin-top:1.6rem">🫙 Potinho de créditos</h2>' +
     '<div style="display:flex; gap:.5rem; flex-wrap:wrap">' + daughterChips() + '</div>' +
     '<div class="card center"><div style="font-size:2.4rem">🫙</div>' +
@@ -570,8 +723,10 @@ function slidePotinho(d){
     '<div class="card"><h3>Trocar créditos (regras da mamãe)</h3>' +
     '<button class="btn primary" id="exchPointBtn" ' + (d.credits>=r.creditsForPoint?'':'disabled') + '>Trocar ' + r.creditsForPoint + ' créditos por 1 ponto válido</button>' +
     '<p class="dim small">Faltam ' + Math.max(0, r.creditsForPoint - d.credits) + ' créditos para essa troca.</p>' +
-    '<button class="btn" id="exchHelpBtn" ' + (d.credits>=r.creditsToHelpSister?'':'disabled') + '>Usar ' + r.creditsToHelpSister + ' créditos para ajudar ' + esc(sis.nickname) + '</button>' +
-    '<p class="dim small">Ajudar a irmã coloca 1 crédito de presente no potinho dela.</p></div></div>';
+    '<label class="lbl" for="helpWho">Ajudar quem?</label><select id="helpWho">' +
+    state.daughters.filter(function(x){ return x.id!==d.id; }).map(function(x){ return '<option value="' + x.id + '">' + esc(x.nickname) + '</option>'; }).join("") + '</select>' +
+    '<div style="margin-top:.6rem"><button class="btn" id="exchHelpBtn" ' + (d.credits>=r.creditsToHelpSister?'':'disabled') + '>Usar ' + r.creditsToHelpSister + ' créditos para ajudar</button></div>' +
+    '<p class="dim small">Ajudar outra pessoa da família coloca 1 crédito de presente no potinho dela.</p></div></div>';
 }
 function slidePremios(d){
   var round = d.currentRound, done = d.prizeDone[String(round)];
@@ -609,10 +764,12 @@ function slidePremios(d){
 }
 function slidePerfil(d){
   var html = '<div class="slide-inner"><h2 style="margin-top:1.6rem">' + styleEmoji(d.style) + ' Meu perfil</h2>' +
-    '<p class="dim small">Aqui cada uma muda <strong>só o próprio jardim</strong> — sem senha, sem mexer no da irmã nem nas regras da mamãe.</p>' +
+    '<p class="dim small">Aqui cada um muda <strong>só o próprio jardim</strong> — sem senha, sem mexer no perfil dos outros nem nas regras do administrador.</p>' +
     '<div style="display:flex; gap:.5rem; flex-wrap:wrap">' + daughterChips() + '</div>' +
     '<div class="card"><label class="lbl" for="pfNick">Nome de carinho</label>' +
     '<input id="pfNick" type="text" maxlength="24" value="' + esc(d.nickname) + '">' +
+    '<label class="lbl" for="pfTarget">Meu alvo</label>' +
+    '<input id="pfTarget" type="text" maxlength="90" value="' + esc(d.target || '') + '" placeholder="O que eu quero alcançar no meu jardim">' +
     '<label class="lbl">Cor do meu jardim</label><div class="swatches">' +
     PROFILE_COLORS.map(function(c){ return '<button class="swatch' + (d.color===c?' sel':'') + '" data-color="' + c + '" style="background:' + c + '" aria-label="Cor ' + c + '"></button>'; }).join("") +
     '</div><label class="lbl">Meu estilo</label><div class="styles">' +
@@ -682,8 +839,9 @@ function bindDeckEvents(){
     if(d.credits >= r.creditsForPoint){ d.credits -= r.creditsForPoint; d.points += 1; save(); renderDeck(); toast("Trocou " + r.creditsForPoint + " créditos por 1 ponto! ⭐"); }
   });
   var eh = $("#exchHelpBtn"); if(eh) eh.addEventListener("click", function(){
-    var d = daughter(ui.daughterId), r = state.rules, sis = sisterOf(d);
-    if(d.credits >= r.creditsToHelpSister){ d.credits -= r.creditsToHelpSister; sis.credits += 1; save(); renderDeck(); toast("Você ajudou " + sis.nickname + " com 1 crédito de presente 🤲"); }
+    var d = daughter(ui.daughterId), r = state.rules;
+    var sel = $("#helpWho"), target = sel ? daughter(sel.value) : sisterOf(d);
+    if(target && d.credits >= r.creditsToHelpSister){ d.credits -= r.creditsToHelpSister; target.credits += 1; save(); renderDeck(); toast("Você ajudou " + target.nickname + " com 1 crédito de presente 🤲"); }
   });
   var pfSave = $("#pfSave");
   if(pfSave){
@@ -699,6 +857,7 @@ function bindDeckEvents(){
     pfSave.addEventListener("click", function(){
       var d = daughter(ui.daughterId);
       d.nickname = ($("#pfNick").value || d.short).trim() || d.short;
+      var pt = $("#pfTarget"); if(pt) d.target = pt.value.trim();
       d.color = pendingColor; d.style = pendingStyle;
       save(); renderDeck(); toast("Perfil de " + d.nickname + " salvo " + styleEmoji(d.style));
     });
@@ -810,6 +969,10 @@ function renderAlbum(){
           if(d.scratchedPages[key]){
             return '<div class="spot scratch-spot" style="' + st + '"><span class="scratch-label">' + SCRATCH_PHRASES[pg.page % SCRATCH_PHRASES.length] + '</span></div>';
           }
+          var faltam = 6 - spots.slice(pg.page * 6, pg.page * 6 + 6).length;
+          if(faltam > 0){
+            return '<div class="spot scratch-spot locked" style="' + st + '"><span class="scratch-label">🔒</span><span class="scratch-label" style="font-size:.55rem; line-height:1.2">Complete as 6 figurinhas desta página para liberar · faltam ' + faltam + '</span></div>';
+          }
           return '<div class="spot scratch-spot" style="' + st + '"><span class="scratch-label">✦ Raspe ✦</span><canvas data-scratch-page="' + pg.page + '"></canvas></div>';
         }
         var spotIdx = pg.page * 6 + si;
@@ -825,7 +988,7 @@ function renderAlbum(){
       }).join("") + '</div>';
     } else {
       var complete = albumComplete(d), done = !!d.prizeDone[String(d.currentRound)];
-      var hasNext = roundActions(d.currentRound + 1).length > 0;
+      var hasNext = roundActions(d.currentRound + 1).some(function(a){ return actionAppliesTo(a, d); });
       inner = '<div class="center" style="margin:auto; max-width:420px">' +
         '<div style="font-size:2.6rem">📖</div><h2>Fim deste álbum</h2>' +
         (complete
@@ -925,7 +1088,7 @@ function renderPinGate(){
   var v = $("#momView");
   if(!state.pin){
     v.innerHTML = '<div class="pin-wrap"><div style="font-size:2.6rem">🔒</div>' +
-      '<h2>Crie a senha da mamãe</h2>' +
+      '<h2>Crie a senha do administrador</h2>' +
       '<p class="dim small">Um número de 4 a 8 dígitos, só seu. Com ele você comanda o jardim; sem ele, o aplicativo fica no modo de acompanhar.</p>' +
       pinField("pinNew1","Senha") + pinField("pinNew2","Repita a senha") +
       '<div style="margin-top:1rem; display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap">' +
@@ -937,11 +1100,11 @@ function renderPinGate(){
       var a = $("#pinNew1").value.trim(), b = $("#pinNew2").value.trim();
       if(!validPin(a)){ toast("A senha precisa ter de 4 a 8 números."); return; }
       if(a !== b){ toast("As senhas não são iguais. Confira e tente de novo."); return; }
-      state.pin = a; save(); setMomSession(true); renderMomHome(); toast("Senha criada. Bem-vinda, mamãe! 🌷");
+      state.pin = a; save(); setMomSession(true); renderMomHome(); toast("Senha criada. Bem-vindo(a) ao Modo Administrador! 🌷");
     });
   } else {
     v.innerHTML = '<div class="pin-wrap"><div style="font-size:2.6rem">🔒</div>' +
-      '<h2>Senha da mamãe</h2><p class="dim small">Digite a sua senha para comandar o jardim.</p>' +
+      '<h2>Senha do administrador</h2><p class="dim small">Digite a sua senha para comandar o jardim.</p>' +
       pinField("pinLogin","Senha") +
       '<div style="margin-top:1rem; display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap">' +
       '<button class="btn primary" id="pinEnter">Entrar</button>' +
@@ -957,7 +1120,7 @@ function renderPinGate(){
 function momTabsHTML(){
   var unseen = state.cheers.filter(function(c){ return !c.seen; }).length;
   var tabs = [["pontos","⭐ Dar pontos"],["avisinhos","🔔 Avisinhos" + (unseen ? " (" + unseen + ")" : "")],
-    ["acoes","🌱 Ações e regras"],["premios","🎁 Prêmios"],["cartas","💌 Cartas"],["ajustes","⚙️ Ajustes"]];
+    ["familia","👨‍👩‍👧 Família"],["acoes","🌱 Ações e regras"],["premios","🎁 Prêmios"],["cartas","💌 Cartas"],["ajustes","⚙️ Ajustes"]];
   return '<div class="mom-tabs">' + tabs.map(function(t){
     return '<button class="mom-tab' + (momTab===t[0]?' sel':'') + '" data-momtab="' + t[0] + '">' + t[1] + '</button>';
   }).join("") + '</div>';
@@ -965,10 +1128,11 @@ function momTabsHTML(){
 function renderMomHome(){
   var v = $("#momView");
   var head = '<div class="mom-inner"><div style="display:flex; justify-content:space-between; align-items:center; gap:.6rem; flex-wrap:wrap">' +
-    '<h2>🔒 Modo Mamãe</h2><button class="btn small" id="momExit">← Voltar ao jardim</button></div>' + momTabsHTML();
+    '<h2>🔒 Modo Administrador</h2><button class="btn small" id="momExit">← Voltar ao jardim</button></div>' + momTabsHTML();
   var body = "";
   if(momTab === "pontos") body = momPontosHTML();
   else if(momTab === "avisinhos") body = momAvisinhosHTML();
+  else if(momTab === "familia") body = momFamiliaHTML();
   else if(momTab === "acoes") body = momAcoesHTML();
   else if(momTab === "premios") body = momPremiosHTML();
   else if(momTab === "cartas") body = momCartasHTML();
@@ -984,15 +1148,15 @@ function momPontosHTML(){
     state.daughters.map(function(dd){
       return '<button class="chip' + (momDaughter===dd.id?' sel':'') + '" data-momdaughter="' + dd.id + '"><span class="dot" style="background:' + dd.color + '"></span>' + esc(dd.nickname) + '</button>';
     }).join("") + '</div>' +
-    '<p class="dim small">Álbum nº ' + d.currentRound + ' de ' + esc(d.nickname) + ' · ⭐ ' + d.points + ' pontos · 🫙 ' + d.credits + ' créditos. Peça de irmãs vale para as duas de uma vez.</p>';
+    '<p class="dim small">Álbum nº ' + d.currentRound + ' de ' + esc(d.nickname) + ' · ⭐ ' + d.points + ' pontos · 🫙 ' + d.credits + ' créditos. Entre irmãos vale para os filhos; em família, para todos; do casal, para pai e mãe.</p>';
   state.worlds.forEach(function(w){
-    var acts = roundActions(d.currentRound).filter(function(a){ return a.worldId===w.id; });
+    var acts = memberRoundActions(d).filter(function(a){ return a.worldId===w.id; });
     if(!acts.length) return;
     html += '<h3 style="margin-top:1rem">' + esc(w.name) + '</h3>';
     acts.forEach(function(a){
       var st = stickerOf(d, a.id), tier = tierOf(st.count);
       html += '<div class="action-card"><div class="sticker ' + tier.cls + '"><span>' + (ICONS[a.icon]||"🌷") + '</span><span class="tier">' + tier.label + '</span></div>' +
-        '<div class="grow"><strong>' + esc(a.title) + '</strong><div class="small dim">' + (st.count ? st.count + 'x · ' + tier.label : 'Semente') + (a.kind==="duo" ? ' · peça de irmãs' : '') + '</div></div>' +
+        '<div class="grow"><strong>' + esc(a.title) + '</strong><div class="small dim">' + (st.count ? st.count + 'x · ' + tier.label : 'Semente') + (kindLabel(a) ? ' · ' + kindLabel(a) : '') + '</div></div>' +
         '<button class="btn primary small" data-give="' + a.id + '">Dar ponto</button></div>';
     });
   });
@@ -1011,11 +1175,24 @@ function momAvisinhosHTML(){
       '</div></div>';
   }).join("");
 }
+function momFamiliaHTML(){
+  var html = '<div class="card"><h3>Adicionar pessoa da família</h3>' +
+    '<label class="lbl" for="fmName">Nome</label><input id="fmName" type="text" maxlength="40" placeholder="Ex.: Vovó, Tio Paulo, Ana…">' +
+    '<label class="lbl" for="fmRole">Papel na família</label><select id="fmRole">' + roleOptions("crianca") + '</select>' +
+    '<div style="margin-top:.7rem"><button class="btn primary" id="fmAdd">Adicionar pessoa</button></div>' +
+    '<p class="dim small">A pessoa entra com jardim, álbum, pontos, créditos e alvo próprios — tudo conectado, mas separado.</p></div>';
+  html += '<div class="card"><h3>Pessoas da família</h3>' + state.daughters.map(function(d){
+    return '<div style="margin:.7rem 0"><label class="lbl">' + esc(d.name) + ' — papel</label>' +
+      '<select data-member-role="' + d.id + '">' + roleOptions(d.role) + '</select></div>';
+  }).join("") + '<button class="btn" id="fmSaveRoles">Salvar papéis</button>' +
+    '<p class="dim small">Trocar o papel muda quais ações valem para a pessoa (o público de cada faixa tem as suas figurinhas).</p></div>';
+  return html;
+}
 function momAcoesHTML(){
   var r = state.rules;
   var html = '<div class="card"><h3>Regras dos créditos</h3>' +
     '<label class="lbl" for="rulePoint">Créditos para trocar por 1 ponto válido</label><input id="rulePoint" type="number" min="1" max="999" value="' + r.creditsForPoint + '">' +
-    '<label class="lbl" for="ruleHelp">Créditos para ajudar a irmã</label><input id="ruleHelp" type="number" min="1" max="999" value="' + r.creditsToHelpSister + '">' +
+    '<label class="lbl" for="ruleHelp">Créditos para ajudar outra pessoa da família</label><input id="ruleHelp" type="number" min="1" max="999" value="' + r.creditsToHelpSister + '">' +
     '<div style="margin-top:.7rem"><button class="btn primary" id="rulesSave">Salvar regras</button></div></div>';
   html += '<div class="card"><h3>Nova ação / nova rodada</h3>' +
     '<label class="lbl" for="naTitle">Título da ação</label><input id="naTitle" type="text" maxlength="90">' +
@@ -1023,7 +1200,8 @@ function momAcoesHTML(){
     '<label class="lbl" for="naRound">Rodada (álbum)</label><select id="naRound">' +
     (function(){ var o=""; for(var i=1;i<=maxRound()+1;i++) o += '<option value="' + i + '"' + (i===maxRound()+1?' selected':'') + '>Álbum nº ' + i + (i===maxRound()+1 ? ' (nova rodada)' : '') + '</option>'; return o; })() + '</select>' +
     '<label class="lbl" for="naPoints">Pontos</label><input id="naPoints" type="number" min="1" max="9" value="1">' +
-    '<label class="lbl" for="naKind">Tipo</label><select id="naKind"><option value="solo">Sozinha</option><option value="duo">Peça de irmãs (as duas juntas)</option></select>' +
+    '<label class="lbl" for="naKind">Tipo</label><select id="naKind"><option value="solo">Individual</option><option value="duo">Entre irmãos (os filhos juntos)</option><option value="familia">Em família (todos)</option><option value="casal">Do casal (pai e mãe)</option></select>' +
+    '<label class="lbl" for="naAudience">Público (para ações individuais)</label><select id="naAudience">' + audienceOptions("crianca") + '</select>' +
     '<label class="lbl" for="naIcon">Desenho</label><select id="naIcon">' + Object.keys(ICONS).map(function(k){ return '<option value="' + k + '">' + ICONS[k] + ' ' + k + '</option>'; }).join("") + '</select>' +
     '<div style="margin-top:.7rem"><button class="btn primary" id="naAdd">Adicionar ação</button></div>' +
     '<p class="dim small">Para uma rodada nova, cadastre 7 ações inéditas no álbum novo — nenhuma figurinha se repete entre álbuns.</p></div>';
@@ -1034,7 +1212,8 @@ function momAcoesHTML(){
     acts.forEach(function(a){
       html += '<div class="card"><label class="lbl">Título</label><input type="text" maxlength="90" value="' + esc(a.title) + '" data-act-title="' + a.id + '">' +
         '<div style="display:flex; gap:.5rem; flex-wrap:wrap"><span style="flex:1; min-width:7rem"><label class="lbl">Pontos</label><input type="number" min="1" max="9" value="' + a.points + '" data-act-points="' + a.id + '"></span>' +
-        '<span style="flex:1; min-width:9rem"><label class="lbl">Tipo</label><select data-act-kind="' + a.id + '"><option value="solo"' + (a.kind==="solo"?" selected":"") + '>Sozinha</option><option value="duo"' + (a.kind==="duo"?" selected":"") + '>Peça de irmãs</option></select></span></div>' +
+        '<span style="flex:1; min-width:9rem"><label class="lbl">Tipo</label><select data-act-kind="' + a.id + '"><option value="solo"' + (a.kind==="solo"?" selected":"") + '>Individual</option><option value="duo"' + (a.kind==="duo"?" selected":"") + '>Entre irmãos</option><option value="familia"' + (a.kind==="familia"?" selected":"") + '>Em família</option><option value="casal"' + (a.kind==="casal"?" selected":"") + '>Do casal</option></select></span>' +
+        '<span style="flex:1; min-width:9rem"><label class="lbl">Público</label><select data-act-audience="' + a.id + '">' + audienceOptions(a.audience || "crianca") + '</select></span></div>' +
         '<label style="display:flex; gap:.5rem; align-items:center; margin:.6rem 0"><input type="checkbox" style="width:auto" data-act-active="' + a.id + '"' + (a.active?" checked":"") + '> Ação valendo neste álbum</label>' +
         '<button class="btn small" data-act-save="' + a.id + '">Salvar ação</button></div>';
     });
@@ -1062,10 +1241,10 @@ function momCartasHTML(){
     }).join("") + '<button class="btn primary" id="lettersSave">Salvar cartas</button>';
 }
 function momAjustesHTML(){
-  var html = '<div class="card"><h3>Trocar a senha da mamãe</h3>' +
+  var html = '<div class="card"><h3>Trocar a senha do administrador</h3>' +
     pinField("pinCurrent","Senha atual") + pinField("pinNewA","Nova senha") + pinField("pinNewB","Repita a nova senha") +
     '<div style="margin-top:.7rem"><button class="btn primary" id="pinChange">Trocar senha</button></div></div>';
-  html += '<div class="card"><h3>Nomes das meninas</h3>' + state.daughters.map(function(d){
+  html += '<div class="card"><h3>Nomes das pessoas</h3>' + state.daughters.map(function(d){
     return '<label class="lbl">Nome completo</label><input type="text" maxlength="40" value="' + esc(d.name) + '" data-dname="' + d.id + '">' +
            '<label class="lbl">Nome curto</label><input type="text" maxlength="20" value="' + esc(d.short) + '" data-dshort="' + d.id + '">';
   }).join("") + '<div style="margin-top:.7rem"><button class="btn" id="namesSave">Salvar nomes</button></div></div>';
@@ -1108,6 +1287,7 @@ function bindMomEvents(){
     var title = $("#naTitle").value.trim(); if(!title){ toast("Escreva o título da ação."); return; }
     state.actions.push({ id:"x"+Date.now(), worldId: $("#naWorld").value, title:title, detail:"",
       points: Math.max(1, parseInt($("#naPoints").value,10)||1), kind: $("#naKind").value,
+      audience: $("#naAudience").value,
       icon: $("#naIcon").value, round: parseInt($("#naRound").value,10)||1, active:true });
     save(); renderMomHome(); toast("Ação adicionada! 🌷");
   });
@@ -1116,6 +1296,7 @@ function bindMomEvents(){
     a.title = v.querySelector('[data-act-title="' + id + '"]').value.trim() || a.title;
     a.points = Math.max(1, parseInt(v.querySelector('[data-act-points="' + id + '"]').value,10)||1);
     a.kind = v.querySelector('[data-act-kind="' + id + '"]').value;
+    var audSel = v.querySelector('[data-act-audience="' + id + '"]'); if(audSel) a.audience = audSel.value;
     a.active = v.querySelector('[data-act-active="' + id + '"]').checked;
     save(); toast("Ação salva! 🌱");
   });});
@@ -1138,6 +1319,20 @@ function bindMomEvents(){
   var ls = $("#lettersSave"); if(ls) ls.addEventListener("click", function(){
     v.querySelectorAll("[data-letter]").forEach(function(t){ state.letters[t.getAttribute("data-letter")] = t.value; });
     save(); toast("Cartas salvas! 💌");
+  });
+  var fmAdd = $("#fmAdd"); if(fmAdd) fmAdd.addEventListener("click", function(){
+    var name = $("#fmName").value.trim(); if(!name){ toast("Escreva o nome da pessoa."); return; }
+    var role = $("#fmRole").value;
+    var m = makeMember("m" + Date.now(), name, PROFILE_COLORS[state.daughters.length % PROFILE_COLORS.length], "flores", role);
+    m.target = DEFAULT_TARGETS[role] || DEFAULT_TARGETS.familia;
+    state.daughters.push(m);
+    save(); renderMomHome(); toast(name + " entrou para a família! 🌳");
+  });
+  var fmRoles = $("#fmSaveRoles"); if(fmRoles) fmRoles.addEventListener("click", function(){
+    v.querySelectorAll("[data-member-role]").forEach(function(sel){
+      var d = daughter(sel.getAttribute("data-member-role")); if(d) d.role = sel.value;
+    });
+    save(); renderMomHome(); toast("Papéis salvos! 🌳");
   });
   bindEyes(v);
   var pc = $("#pinChange"); if(pc) pc.addEventListener("click", function(){
