@@ -1,15 +1,15 @@
 /* Ilha da Fusão — service worker
    Cache próprio, com prefixo "ilhafusao-": ao ativar, apaga SÓ os caches
    deste jogo. Arquivos próprios: rede primeiro, cache como reserva. */
-var CACHE_NAME = "ilhafusao-v1";
+var CACHE_NAME = "ilhafusao-v2";
 var CACHE_PREFIX = "ilhafusao-";
 var CORE_FILES = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./%C3%8Dcone%20192.png",
-  "./%C3%8Dcone%20512.png",
-  "./%C3%8Dcone%20maskable.png"
+  "./%C3%8Dcone%20192%20%284%29.png",
+  "./%C3%8Dcone%20512%20%283%29.png",
+  "./%C3%8Dcone%20maskable%20%284%29.png"
 ];
 
 self.addEventListener("install", function (event) {
