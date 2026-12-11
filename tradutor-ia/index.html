@@ -1,0 +1,1138 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1b2145">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tradutor IA">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>Tradutor IA</title>
+<style>
+:root{
+  --bg:#eef0ff; --bg2:#e3e6ff; --surface:#ffffff; --surface2:#f6f5ff; --ink:#161638; --muted:#55557a; --line:#c9c6ee;
+  --night:#1b2145; --lilac:#6d4bd8; --lilac-soft:#e6dfff; --moon:#d98e00; --moon-bg:#fff3cf; --cyan:#007f92; --cyan-bg:#d9f6fa;
+  --good:#0a7a42; --warn-bg:#fff0d6; --warn-ink:#7a4a00;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;
+  --serif:Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#0c1029; --bg2:#11163a; --surface:#171d42; --surface2:#1e2652; --ink:#f3f1ff; --muted:#b9b7dd; --line:#3a4070;
+  --lilac:#b79cff; --lilac-soft:#2c2560; --moon:#ffd34d; --moon-bg:#3a2f08; --cyan:#4de3f5; --cyan-bg:#0b3540; --warn-bg:#3d2c05; --warn-ink:#ffd98a; }
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);line-height:1.45;display:flex;flex-direction:column;overflow:hidden}
+#rain{position:fixed;inset:0;width:100%;height:100%;max-width:100vw;z-index:0;pointer-events:none;opacity:.14}
+h1,h2,h3{font-family:var(--serif);line-height:1.2;margin:0}
+.mono{font-family:var(--mono)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:48px;min-width:48px;cursor:pointer;border-radius:12px;border:2px solid var(--line);background:var(--surface);padding:8px 14px;font-weight:700}
+button:active{transform:scale(.98)}
+.btn-primary{background:var(--night);color:#fff;border-color:var(--night)}
+@media(prefers-color-scheme:dark){.btn-primary{background:var(--moon);color:#221a00;border-color:var(--moon)}}
+.btn-lilac{background:var(--lilac);color:#fff;border-color:var(--lilac)}
+input[type=text],input[type=number],textarea,select{min-height:48px;width:100%;border:2px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 12px;font-size:1.05rem}
+textarea{min-height:64px;resize:vertical}
+input[type=range]{width:100%;min-height:44px;accent-color:var(--lilac)}
+label{font-weight:700;display:block;margin-bottom:4px;font-size:.98rem}
+
+/* ---------- Topo compacto ---------- */
+.topbar{position:relative;z-index:2;background:var(--night);color:#f5f3ff;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){.topbar{background:#171d42;border-bottom:2px solid var(--line)}}
+.topbar h1{font-size:1.25rem;white-space:nowrap}
+.topbar h1 .arrow{color:#ffd34d}
+.topbar .tnums{font-family:var(--mono);color:#4de3f5;font-size:.72rem;letter-spacing:.06em;flex:1;min-width:120px;word-break:break-all}
+#musicBtn{background:#ffd34d;color:#221a00;border-color:#ffd34d;min-height:48px;font-size:.98rem}
+
+/* ---------- Palco de slides ---------- */
+.stage{position:relative;z-index:1;flex:1;overflow:hidden}
+.slide{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 8px 12px;touch-action:pan-y}
+.slide[hidden]{display:none}
+.slide-in{max-width:860px;margin:0 auto}
+.slide h2{font-size:1.2rem;margin-bottom:2px}
+.slide h2 .rn{font-family:var(--mono);color:var(--cyan);font-size:1rem}
+.sub{color:var(--muted);margin:0 0 10px;font-size:.95rem}
+.vs{display:grid;gap:10px}
+@media(min-width:760px){.vs{grid-template-columns:1fr 1fr}}
+.box{border:2px solid var(--line);border-radius:14px;padding:8px;background:var(--surface2)}
+.box h3{font-size:.95rem;font-family:inherit;letter-spacing:.02em;margin-bottom:6px}
+.box.pt h3{color:var(--lilac)} .box.ia h3{color:var(--cyan)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.chip{min-height:40px;padding:5px 12px;border-radius:999px;font-size:.92rem}
+.pieces{display:flex;flex-wrap:wrap;gap:7px}
+.piece{background:var(--surface);border:2px solid var(--lilac);border-radius:10px;padding:6px 9px;text-align:center}
+.piece b{display:block;font-size:1.05rem}
+.piece span{font-family:var(--mono);color:var(--cyan);font-size:.82rem}
+.letters{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.let{background:var(--surface);border:1.5px solid var(--line);border-radius:8px;min-width:42px;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3px}
+.let b{font-size:1.05rem}.let span{font-family:var(--mono);color:var(--cyan);font-weight:700;font-size:.9rem}
+.seq{font-family:var(--mono);font-size:1.08rem;word-break:break-word;background:var(--cyan-bg);border-radius:10px;padding:10px 12px}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.count{background:var(--moon-bg);border-radius:12px;padding:8px;text-align:center;font-size:.88rem}
+.count b{display:block;font-family:var(--mono);font-size:1.35rem}
+table.alpha{border-collapse:collapse;width:100%;font-size:.92rem}
+table.alpha td{border:1px solid var(--line);padding:5px 3px;text-align:center}
+table.alpha td b{display:block} table.alpha td span{font-family:var(--mono);color:var(--cyan);font-weight:700}
+.swatch{width:100%;min-height:84px;border-radius:14px;border:3px solid var(--line)}
+.swatch-sm{min-height:56px}
+.slider-row{display:grid;grid-template-columns:104px 1fr 70px;gap:8px;align-items:center;margin-bottom:2px}
+@media(max-width:520px){.slider-row{grid-template-columns:1fr}.slider-row input[type=number]{max-width:120px}}
+.ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ladder .swatch{min-height:56px}
+.rules{background:var(--surface2);border-radius:12px;padding:10px 12px}
+.rules li{margin-bottom:5px}
+.warn{background:var(--warn-bg);color:var(--warn-ink);border-radius:12px;padding:10px 12px;font-weight:600}
+.ok{background:var(--cyan-bg);border-radius:12px;padding:10px 12px}
+.closing{margin-top:12px;border-top:2px dashed var(--line);padding-top:10px;font-family:var(--serif);font-size:1rem}
+canvas.pix{width:100%;height:auto;border-radius:12px;border:2px solid var(--line);image-rendering:pixelated;background:#000;touch-action:manipulation}
+img.photo,video.vid{width:100%;border-radius:12px;border:2px solid var(--line);background:#000}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button[aria-pressed=true]{background:var(--lilac);color:#fff;border-color:var(--lilac)}
+.grid2{display:grid;gap:10px}@media(min-width:700px){.grid2{grid-template-columns:1fr 1fr}}
+.final-phrase{font-size:1.1rem;background:var(--cyan-bg);border-radius:12px;padding:12px;font-weight:600}
+.example{border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface2);width:100%;text-align:left;font-weight:600;font-size:.98rem}
+.example .after{font-family:var(--mono);color:var(--cyan);display:block;margin-top:2px;font-size:.92rem}
+.small{font-size:.9rem;color:var(--muted)}
+.copyrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.copied{color:var(--good);font-weight:800}
+.morebtn{width:100%;margin-top:12px;background:var(--surface2)}
+.more[hidden]{display:none}
+.filepick{min-height:56px;padding:12px;border:2px dashed var(--lilac);border-radius:12px;width:100%;background:var(--surface2)}
+
+/* ---------- Capa ---------- */
+.cover-hero{background:var(--night);color:#f5f3ff;border-radius:20px;padding:12px}
+@media(prefers-color-scheme:dark){.cover-hero{background:#171d42;border:2px solid var(--line)}}
+.cover-hero h2{font-size:1.6rem;font-family:var(--serif)}
+.cover-hero h2 .arrow{color:#ffd34d}
+.cover-hero p{color:#d9d6ff;margin:8px 0 0}
+.people{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.person{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:6px 9px;display:flex;align-items:center;gap:7px;font-size:.82rem;font-weight:700;color:#fff}
+.mode-list{display:grid;gap:7px;margin-top:10px}
+.mode-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;font-size:1rem;min-height:48px}
+.part-label{font-family:var(--mono);font-weight:700;font-size:.82rem;letter-spacing:.04em;color:var(--cyan);margin:14px 0 0}
+.part-label:first-of-type{margin-top:10px}
+.wave{display:flex;align-items:flex-end;gap:3px;height:64px;background:var(--cyan-bg);border-radius:12px;padding:8px;overflow:hidden;margin-top:8px}
+.wave i{flex:1;background:var(--lilac);border-radius:3px 3px 0 0;min-height:4px}
+.note-btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.note-btns button{min-height:48px;min-width:60px}
+.note-btns small{display:block;font-size:.72rem;font-weight:700;opacity:.85}
+.heart-stage{height:150px;display:flex;align-items:center;justify-content:center;background:var(--surface2);border:2px solid var(--line);border-radius:14px;margin-top:8px;overflow:hidden}
+.roman-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:8px}
+@media(max-width:520px){.roman-grid{grid-template-columns:repeat(3,1fr)}}
+.roman-cell{background:var(--surface2);border:2px solid var(--line);border-radius:12px;padding:8px 4px 6px;text-align:center}
+.roman-cell .rl{font-size:1.5rem;font-weight:900;line-height:1.1}
+.roman-cell .rn2{font-family:var(--mono);font-weight:700;color:var(--cyan)}
+.fr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:8px}
+.fr-card{border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+.fr-color{height:40px;border-bottom:2px solid var(--line)}
+.fr-body{padding:8px 10px 10px}
+.fr-word{font-size:1.2rem;font-weight:900}
+.fr-say{color:var(--muted);font-weight:700;font-size:.88rem}
+.score-board{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.score-card{flex:1 1 90px;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.score-card .pts{font-family:var(--mono);font-size:1.6rem;font-weight:700;color:var(--cyan);line-height:1.15}
+.player-box{background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:10px;margin-top:10px}
+.player-box .pcode{font-family:var(--mono);font-weight:700;font-size:1.25rem;letter-spacing:1px;margin:4px 0 8px;word-break:break-all}
+.giant-nums{font-family:var(--mono);font-weight:700;font-size:.95rem;line-height:1.9;word-break:break-word;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:8px}
+.syl-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.syl{background:var(--moon-bg);border:2px solid var(--line);border-radius:10px;padding:4px 8px;font-weight:900;font-size:.98rem}
+.ba{border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:8px;background:var(--surface)}
+.ba p{margin:3px 0}
+.ba .vague{color:#c22e5f;font-weight:800}
+@media(prefers-color-scheme:dark){.ba .vague{color:#ff8fab}}
+.ba .exact{color:var(--cyan);font-weight:800}
+.lesson{margin-top:12px}
+.lesson h3{font-size:1rem;font-family:inherit;margin:0 0 4px}
+.ladder-sm{display:flex;gap:7px;margin-top:8px}
+.ladder-sm div{flex:1;border-radius:10px;height:48px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;color:#fff;font-family:var(--mono);font-weight:700;font-size:.9rem;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.guess-swatch{height:84px;border-radius:14px;border:2px solid var(--line);margin-top:8px}
+.house-row{display:flex;gap:7px;margin-top:8px}
+.house{flex:1;border-radius:12px;padding:7px 4px;text-align:center;color:#fff}
+.house .hn{display:block;font-family:var(--mono);font-size:1.35rem;font-weight:700;line-height:1.15}
+.house .hl{display:block;font-size:.72rem;font-weight:800;opacity:.95}
+.chip.on{background:var(--lilac);color:#fff;border-color:var(--lilac)}
+.mode-row .rn{font-family:var(--mono);color:var(--cyan);font-size:.9rem}
+.mode-row .go{margin-left:auto;color:var(--lilac);font-size:1.3rem}
+
+/* ---------- Barra de navegação ---------- */
+.navbar{position:relative;z-index:2;display:flex;align-items:center;gap:10px;background:var(--surface);border-top:2px solid var(--line);padding:8px 12px;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.navbtn{font-size:1.5rem;min-width:64px;min-height:56px;line-height:1;background:var(--night);color:#fff;border-color:var(--night)}
+@media(prefers-color-scheme:dark){.navbtn{background:var(--lilac-soft);color:#fff}}
+.navbtn:disabled{opacity:.35}
+.navmid{flex:1;text-align:center;min-width:0}
+.dots{display:flex;gap:7px;justify-content:center;margin-bottom:2px;flex-wrap:wrap}
+.dot{width:14px;height:14px;min-width:14px;min-height:14px;padding:0;border-radius:50%;background:var(--line);border:none;cursor:pointer}
+.dot.on{background:var(--lilac)}
+@media(max-width:560px){
+  .topbar{padding:8px 10px;gap:8px}
+  .topbar h1{font-size:1.15rem}
+  .topbar .tnums{display:none}
+  #musicBtn{min-height:44px}
+  .navbar{gap:6px;padding-left:8px;padding-right:8px}
+  .navbtn{min-width:54px}
+  .dots{gap:5px}
+  .dot{width:11px;height:11px;min-width:11px;min-height:11px}
+}
+.slidecount{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+:focus-visible{outline:3px solid var(--moon);outline-offset:2px}
+</style>
+</head>
+<body>
+<canvas id="rain" aria-hidden="true"></canvas>
+
+<header class="topbar">
+  <h1>Tradutor IA</h1>
+  <span class="tnums" aria-hidden="true">A=1 · M=13 · RGB 255 0 0 · 01000001 · I V X</span>
+  <button id="musicBtn" type="button" aria-pressed="false">🎵 Música</button>
+</header>
+
+<main class="stage" id="stage">
+
+<!-- ============ CAPA ============ -->
+<section class="slide" data-slide>
+  <div class="slide-in">
+    <div class="cover-hero">
+      <h2>Tradutor IA</h2>
+      <p>Dois aplicativos juntos, <strong>sem misturar</strong>: na <strong>Parte 1</strong> você <strong>traduz</strong> (texto, cor, foto, vídeo e pedidos). Na <strong>Parte 2</strong> você <strong>descobre como a IA entende</strong> (som, pontinhos, romanos, francês e os jogos). Cada parte fica no seu lugar. Tudo aqui no celular — nada sai da página.</p>
+      <div class="people" aria-hidden="true">
+        <div class="person"><svg width="30" height="30" viewBox="0 0 40 40"><circle cx="20" cy="13" r="8" fill="#ffd34d"/><circle cx="17" cy="12" r="3.4" fill="none" stroke="#1b2145" stroke-width="1.8"/><circle cx="24" cy="12" r="3.4" fill="none" stroke="#1b2145" stroke-width="1.8"/><path d="M8 36c1-8 6-11 12-11s11 3 12 11" fill="#b79cff"/></svg> Cientista das fórmulas</div>
+        <div class="person"><svg width="30" height="30" viewBox="0 0 40 40"><rect x="9" y="7" width="22" height="20" rx="6" fill="#4de3f5"/><circle cx="16" cy="16" r="2.4" fill="#1b2145"/><circle cx="24" cy="16" r="2.4" fill="#1b2145"/><path d="M15 22h10" stroke="#1b2145" stroke-width="2"/><path d="M20 7V3M12 32h16" stroke="#ffd34d" stroke-width="2.4"/></svg> IA amiga de circuitos</div>
+        <div class="person"><svg width="30" height="30" viewBox="0 0 40 40"><circle cx="20" cy="12" r="8" fill="#f2c9a0"/><path d="M12 9c2-5 14-5 16 0l-2 2c-4-3-8-3-12 0z" fill="#555"/><path d="M9 36c1-8 5-11 11-11s10 3 11 11" fill="#7cc7a5"/><rect x="24" y="24" width="10" height="8" fill="#ffd34d"/></svg> Professor dos números</div>
+      </div>
+    </div>
+    <p class="part-label">PARTE 1 — TRADUTOR · a ferramenta</p>
+    <div class="mode-list">
+      <button class="mode-row" data-goto="1"><span class="rn">I · 01</span> Texto e letras <span class="go">›</span></button>
+      <button class="mode-row" data-goto="2"><span class="rn">II · 02</span> Cor <span class="go">›</span></button>
+      <button class="mode-row" data-goto="3"><span class="rn">III · 03</span> Foto <span class="go">›</span></button>
+      <button class="mode-row" data-goto="4"><span class="rn">IV · 04</span> Vídeo <span class="go">›</span></button>
+      <button class="mode-row" data-goto="5"><span class="rn">V · 05</span> Pedidos exatos ⭐ <span class="go">›</span></button>
+    </div>
+    <p class="part-label">PARTE 2 — COMO A IA ENTENDE · descobrir e brincar</p>
+    <div class="mode-list">
+      <button class="mode-row" data-goto="6"><span class="rn">VI · 06</span> Som vira números <span class="go">›</span></button>
+      <button class="mode-row" data-goto="7"><span class="rn">VII · 07</span> Pontinhos — demonstração <span class="go">›</span></button>
+      <button class="mode-row" data-goto="8"><span class="rn">VIII · 08</span> Tamanho — chute × número <span class="go">›</span></button>
+      <button class="mode-row" data-goto="9"><span class="rn">IX · 09</span> Código secreto — jogos <span class="go">›</span></button>
+      <button class="mode-row" data-goto="10"><span class="rn">X · 10</span> Números romanos <span class="go">›</span></button>
+      <button class="mode-row" data-goto="11"><span class="rn">XI · 11</span> Cores em francês <span class="go">›</span></button>
+      <button class="mode-row" data-goto="12"><span class="rn">XII · 12</span> Para os seus projetos <span class="go">›</span></button>
+    </div>
+    <p class="small" style="margin-top:10px">Passe com as setas <b>◀ ▶</b>, as bolinhas ou arrastando o dedo.</p>
+    <p class="closing">A IA não vê nem sente como a gente: ela conta. <b>Número exato = acerto; palavra vaga = chute.</b></p>
+  </div>
+</section>
+
+<!-- ============ I TEXTO ============ -->
+<section class="slide" data-slide hidden>
+  <div class="slide-in">
+  <p class="part-label" style="margin:0 0 4px">PARTE 1 — TRADUTOR</p>
+  <h2><span class="rn">I ·</span> Texto e letras</h2>
+  <p class="sub">A IA corta a palavra em pedacinhos e troca cada letra por um número.</p>
+  <label for="textInput">Escreva em português</label>
+  <textarea id="textInput" rows="2">coração</textarea>
+  <div class="chips" aria-label="Exemplos">
+    <button class="chip" data-word="casa">casa</button><button class="chip" data-word="casinha">casinha</button>
+    <button class="chip" data-word="Anatriz">Anatriz</button><button class="chip" data-word="ipê amarelo">ipê amarelo</button>
+    <button class="chip" data-word="eu te amo">eu te amo</button>
+  </div>
+  <div class="vs">
+    <div class="box pt"><h3>EM PORTUGUÊS</h3><p id="ptText" style="font-size:1.15rem;margin:0"></p>
+      <div class="counts">
+        <div class="count"><b id="cLetters">0</b>letras</div>
+        <div class="count"><b id="cWords">0</b>palavras</div>
+        <div class="count"><b id="cNums">0</b>números</div>
+      </div>
+    </div>
+    <div class="box ia"><h3>PARA IA — pedacinhos com número</h3><div class="pieces" id="pieces"></div>
+      <p class="small" style="margin:8px 0 0">O pedacinho <span class="mono">ca</span> tem o mesmo número em <b>casa</b> e em <b>casinha</b>. (Números de exemplo, no estilo dos códigos reais.)</p>
+    </div>
+  </div>
+  <h3 style="margin-top:14px;font-family:inherit;font-size:1rem">Cada letra vira um número — A = 1 até Z = 26</h3>
+  <div class="letters" id="letters"></div>
+  <p class="small" style="margin:0 0 8px">O acento não muda a conta: <b>ç</b> = C = 3, <b>ã</b> = A = 1.</p>
+  <div class="seq" id="seq" aria-live="polite"></div>
+  <div class="copyrow"><button class="btn-lilac" id="copySeq">📋 Copiar os números</button><span class="copied" id="copiedSeq" hidden>Copiado! ✓</span></div>
+
+  <h3 style="margin-top:16px;font-family:inherit;font-size:1rem">Caminho de volta: números → palavra</h3>
+  <label for="decodeInput">Digite números separados por espaço ou traço (ex.: 13 – 1 – 18 – 9 – 12 – 1 – 14 – 5)</label>
+  <input type="text" id="decodeInput" inputmode="numeric" placeholder="Ex.: 1 13 15 18">
+  <div class="seq" id="decoded" style="margin-top:8px">A palavra aparece aqui…</div>
+
+  <button class="morebtn" id="alphaToggle" aria-expanded="false">📖 Ver a tabelinha A = 1 … Z = 26</button>
+  <div class="more" id="alphaWrap" hidden style="margin-top:10px"><table class="alpha" id="alphaTable"></table></div>
+  <p class="closing">A IA não vê nem sente como a gente: ela conta. <b>Número exato = acerto; palavra vaga = chute.</b></p>
+  </div>
+</section>
+
+<!-- ============ II COR ============ -->
+<section class="slide" data-slide hidden>
+  <div class="slide-in">
+  <p class="part-label" style="margin:0 0 4px">PARTE 1 — TRADUTOR</p>
+  <h2><span class="rn">II ·</span> Cor</h2>
+  <p class="sub">Para a IA, cor não tem nome: são <strong>3 números</strong> — vermelho, verde e azul — cada um de 0 a 255.</p>
+
+  <h3 style="font-family:inherit;font-size:1rem">Jeito 1 — pelo nome em português</h3>
+  <div class="chips" id="colorChips"></div>
+  <div class="vs">
+    <div class="box pt"><h3>EM PORTUGUÊS</h3><p id="colorNamePt" style="font-size:1.2rem;margin:0">vermelho</p></div>
+    <div class="box ia"><h3>PARA IA</h3><div class="swatch swatch-sm" id="colorSwatch1"></div><p class="seq" id="colorCode1" style="margin-top:8px"></p></div>
+  </div>
+
+  <h3 style="font-family:inherit;font-size:1rem;margin-top:16px">Jeito 2 — mexa nas 3 casinhas</h3>
+  <div id="sliders"></div>
+  <div class="swatch" id="colorSwatch2"></div>
+  <p class="seq" id="colorCode2" style="margin-top:8px"></p>
+  <p id="colorApprox" style="font-weight:700;margin:6px 0 0"></p>
+
+  <button class="morebtn" id="colorMoreToggle" aria-expanded="false">➕ Jeito 3 · escadinha · regras · jogo de adivinhar</button>
+  <div class="more" id="colorMore" hidden>
+    <h3 style="font-family:inherit;font-size:1rem;margin-top:14px">Jeito 3 — digite os 3 números</h3>
+    <div class="grid2">
+      <div><label for="numR">Vermelho (0–255)</label><input type="number" id="numR" min="0" max="255" value="250"></div>
+      <div><label for="numG">Verde (0–255)</label><input type="number" id="numG" min="0" max="255" value="90"></div>
+      <div><label for="numB">Azul (0–255)</label><input type="number" id="numB" min="0" max="255" value="150"></div>
+    </div>
+    <button class="btn-primary" id="applyNums" style="margin-top:10px">Ver a cor que forma</button>
+    <p class="small">Dica: foi assim que vocês descobriram o rosa framboesa <span class="mono">250 90 150</span>, o marfim <span class="mono">255 255 230</span> e o pêssego <span class="mono">255 230 220</span>.</p>
+    <h3 style="font-family:inherit;font-size:1rem;margin-top:14px">A escadinha do vermelho</h3>
+    <div class="ladder">
+      <div><div class="swatch" style="background:rgb(255,0,0)"></div><p class="mono" style="text-align:center;margin:4px 0"><b>255</b> 0 0<br>vermelho vivo</p></div>
+      <div><div class="swatch" style="background:rgb(250,0,0)"></div><p class="mono" style="text-align:center;margin:4px 0"><b>250</b> 0 0<br>quase igual</p></div>
+      <div><div class="swatch" style="background:rgb(200,0,0)"></div><p class="mono" style="text-align:center;margin:4px 0"><b>200</b> 0 0<br>vermelho fechado</p></div>
+    </div>
+    <div class="rules"><h3 style="font-family:inherit;margin-top:0;font-size:1rem">As regras da cor na tela</h3>
+    <ul style="margin:0;padding-left:20px">
+      <li>Na tela é <b>luz</b>, não tinta: vermelho + verde = <b>amarelo</b></li>
+      <li>Vermelho + azul = <b>magenta</b> (rosa choque puxando pro roxo)</li>
+      <li>Verde + azul = <b>ciano</b></li>
+      <li>Tudo cheio, <span class="mono">255 255 255</span> = <b>branco</b> · Tudo vazio, <span class="mono">0 0 0</span> = <b>preto</b></li>
+      <li>Os 3 números iguais = <b>cinza</b> (baixo = escuro, alto = clarinho)</li>
+    </ul></div>
+    <h3 style="font-family:inherit;font-size:1rem;margin-top:14px">Brincadeira — adivinhar a cor (a das meninas)</h3>
+    <p class="small" style="margin:0">Toque num trio, olhe a cor e tente dizer o nome. Depois revele.</p>
+    <div class="chips" id="guessChips"></div>
+    <div class="guess-swatch" id="guessSwatch"></div>
+    <div class="house-row">
+      <div class="house" style="background:#d63a2f"><span class="hl">1ª · VERMELHO</span><span class="hn" id="hR">–</span></div>
+      <div class="house" style="background:#2e8b3a"><span class="hl">2ª · VERDE</span><span class="hn" id="hG">–</span></div>
+      <div class="house" style="background:#2b50c8"><span class="hl">3ª · AZUL</span><span class="hn" id="hB">–</span></div>
+    </div>
+    <div class="copyrow"><button id="revealColorBtn" type="button">Revelar o nome da cor</button></div>
+    <p class="small" id="guessNote" aria-live="polite" style="font-weight:700;color:var(--ink)"></p>
+  </div>
+  <div class="copyrow"><button class="btn-lilac" id="copyColor">📋 Copiar o código da cor</button><span class="copied" id="copiedColor" hidden>Copiado! ✓</span></div>
+  <p class="closing">A IA não vê a cor como a gente: ela conta 3 números. <b>Número exato = acerto; “um vermelho mais fechado” sem número = chute.</b></p>
+  </div>
+</section>
+
+<!-- ============ III FOTO ============ -->
+<section class="slide" data-slide hidden>
+  <div class="slide-in">
+  <p class="part-label" style="margin:0 0 4px">PARTE 1 — TRADUTOR</p>
+  <h2><span class="rn">III ·</span> Foto</h2>
+  <p class="sub">Para a IA, uma foto é uma grade de pontinhos. Cada pontinho guarda 3 números de cor.</p>
+  <p class="ok">🔒 <b>Sua foto NÃO sai do celular.</b> Ela só é traduzida aqui, na sua tela.</p>
+  <label for="photoInput" style="margin-top:12px">Escolha uma foto da galeria</label>
+  <input type="file" id="photoInput" class="filepick" accept="image/*">
+  <button class="btn-lilac" id="demoPhotoBtn" type="button" style="margin-top:10px">🖼️ Usar uma foto de exemplo</button>
+  <p class="small" id="photoMsg" style="margin:8px 0 0" aria-live="polite"></p>
+  <div id="photoArea" hidden>
+    <img class="photo" id="photoImg" alt="Foto escolhida por você" style="margin-top:12px">
+    <div class="counts">
+      <div class="count"><b id="phW">0</b>largura (pontinhos)</div>
+      <div class="count"><b id="phH">0</b>altura (pontinhos)</div>
+      <div class="count"><b id="phTotal">0</b>pontinhos no total</div>
+    </div>
+    <h3 style="font-family:inherit;font-size:1rem;margin-top:14px">Veja a foto em pontinhos grandes</h3>
+    <p class="small" style="margin:0 0 8px">Poucos pontinhos = foto borrada. Muitos pontinhos = foto nítida.</p>
+    <div class="seg" role="group" aria-label="Tamanho dos pontinhos">
+      <button data-cols="12" aria-pressed="false">12 colunas</button>
+      <button data-cols="24" aria-pressed="true">24 colunas</button>
+      <button data-cols="48" aria-pressed="false">48 colunas</button>
+    </div>
+    <canvas class="pix" id="photoCanvas" width="480" height="360" style="margin-top:10px"></canvas>
+    <p style="margin:10px 0 6px"><b>Toque num pontinho</b> para ver os números dele:</p>
+    <div class="vs">
+      <div class="box"><h3>O PONTINHO AMPLIADO</h3><div class="swatch swatch-sm" id="photoDotSwatch" style="background:var(--surface)"></div></div>
+      <div class="box ia"><h3>PARA IA — os 3 números dele</h3><p class="seq" id="photoDotCode">Toque num pontinho…</p></div>
+    </div>
+  </div>
+  <p class="closing">A IA não vê a foto como a gente: ela conta pontinhos e números. <b>Número exato = acerto; palavra vaga = chute.</b></p>
+  </div>
+</section>
+
+<!-- ============ IV VÍDEO ============ -->
+<section class="slide" data-slide hidden>
+  <div class="slide-in">
+  <p class="part-label" style="margin:0 0 4px">PARTE 1 — TRADUTOR</p>
+  <h2><span class="rn">IV ·</span> Vídeo</h2>
+  <p class="sub">Para a IA, vídeo é muitas fotos passando bem rápido, uma atrás da outra.</p>
+  <p class="ok">🔒 <b>Seu vídeo NÃO sai do celular.</b> Ele só toca e é traduzido aqui, na sua tela.</p>
+  <label for="videoInput" style="margin-top:12px">Escolha um vídeo da galeria</label>
+  <input type="file" id="videoInput" class="filepick" accept="video/*">
+  <button class="btn-lilac" id="demoVideoBtn" type="button" style="margin-top:10px">🎬 Ver um vídeo de exemplo</button>
+  <p class="small" id="videoMsg" style="margin:8px 0 0" aria-live="polite"></p>
+  <canvas class="vid" id="demoVideoCanvas" width="480" height="270" hidden style="margin-top:12px" aria-label="Vídeo de exemplo animado"></canvas>
+  <div id="videoArea" hidden>
+    <video class="vid" id="videoEl" controls playsinline style="margin-top:12px"></video>
+    <div class="counts">
+      <div class="count"><b id="vdDur">0s</b>duração</div>
+      <div class="count"><b id="vdSize">0×0</b>largura × altura</div>
+      <div class="count"><b id="vdFrames">0</b>quadros (fotos) aprox.</div>
+    </div>
+    <p style="margin:10px 0"><b>A IA vê o vídeo como muitos quadros (fotos) em sequência — cerca de 30 fotos a cada segundo.</b></p>
+    <button class="btn-primary" id="captureFrame">⏸ Pausar e traduzir este quadro</button>
+    <div id="frameArea" hidden>
+      <canvas class="pix" id="videoCanvas" width="480" height="360" style="margin-top:10px"></canvas>
+      <p style="margin:10px 0 6px"><b>Toque num pontinho do quadro</b> para ver os números dele:</p>
+      <div class="vs">
+        <div class="box"><h3>O PONTINHO AMPLIADO</h3><div class="swatch swatch-sm" id="videoDotSwatch"></div></div>
+        <div class="box ia"><h3>PARA IA — os 3 números dele</h3><p class="seq" id="videoDotCode">Toque num pontinho…</p></div>
+      </div>
+    </div>
+  </div>
+  <p class="closing">A IA não assiste ao vídeo como a gente: ela conta quadros e números. <b>Número exato = acerto; palavra vaga = chute.</b></p>
+  </div>
+</section>
+
+<!-- ============ V PEDIDOS ============ -->
+<section class="slide" data-slide hidden>
+  <div class="slide-in">
+  <p class="part-label" style="margin:0 0 4px">PARTE 1 — TRADUTOR</p>
+  <h2><span class="rn">V ·</span> Pedidos exatos ⭐</h2>
+  <p class="sub">O modo dos seus projetos. Pedido com número, a IA acerta de primeira. Pedido vago, ela precisa chutar.</p>
+
+  <label for="vagueInput">1) Escreva seu pedido do jeito comum</label>
+  <textarea id="vagueInput" rows="2">um vermelho mais fechado</textarea>
+  <div class="warn" id="vagueWarn" style="margin-top:8px"></div>
+
+  <h3 style="font-family:inherit;font-size:1rem;margin-top:16px">Exemplos seus — toque para usar</h3>
+  <div style="display:grid;gap:8px">
+    <button class="example" data-fill='{"what":"a cor","pct":"100","r":200,"g":0,"b":0,"where":""}'>Antes: “um vermelho mais fechado” <span class="after">Depois: cor 200 0 0</span></button>
+    <button class="example" data-fill='{"what":"o título","pct":"150","r":"","g":"","b":"","where":"no centro do topo"}'>Antes: “um pouco maior” <span class="after">Depois: aumentar o título para 150%</span></button>
+    <button class="example" data-fill='{"what":"o fundo","pct":"100","r":255,"g":255,"b":230,"where":""}'>Antes: “bem clarinho” <span class="after">Depois: cor 255 255 230</span></button>
+    <button class="example" data-fill='{"what":"a foto","pct":"200","r":"","g":"","b":"","where":"no centro"}'>Antes: “aumenta mais” <span class="after">Depois: aumentar a foto para o dobro (200%)</span></button>
+  </div>
+
+  <h3 style="font-family:inherit;font-size:1rem;margin-top:16px">2) Monte a versão exata</h3>
+  <div class="grid2">
+    <div><label for="fWhat">O QUÊ mudar?</label><input type="text" id="fWhat" placeholder="Ex.: o título, a foto, a cor do fundo" value="o título"></div>
+    <div><label for="fWhere">ONDE?</label>
+      <select id="fWhere"><option value="">— sem lugar —</option><option>no centro do topo</option><option>no topo</option><option>embaixo</option><option>à direita</option><option>à esquerda</option><option>no centro</option><option>no canto inferior direito</option></select></div>
+    <div><label for="fPct">QUANTO? — tamanho em % (100 = igual, 200 = o dobro)</label><input type="number" id="fPct" min="10" max="500" value="200"></div>
+    <div><label for="fUnit">Ou quanto em outra medida (opcional)</label><input type="text" id="fUnit" placeholder="Ex.: 10 segundos, 3 vezes, 24 px"></div>
+  </div>
+  <label style="margin-top:12px"><input type="checkbox" id="fUseColor" style="width:26px;height:26px;vertical-align:middle" checked> Usar uma cor exata neste pedido</label>
+  <div id="orderSliders"></div>
+  <div class="swatch swatch-sm" id="orderSwatch"></div>
+
+  <h3 style="font-family:inherit;font-size:1rem;margin-top:16px">3) Sua frase traduzida para IA</h3>
+  <p class="final-phrase" id="finalPhrase"></p>
+  <div class="copyrow"><button class="btn-lilac" id="copyFinal" style="font-size:1.05rem">📋 Copiar a frase exata</button><span class="copied" id="copiedFinal" hidden>Copiado! ✓</span></div>
+  <p class="closing">A IA não sente “mais bonito” nem “um pouco maior” como a gente: ela conta. <b>Número exato = acerto; palavra vaga = chute.</b></p>
+  </div>
+</section>
+
+<!-- ============ VI SOM (Parte 2) ============ -->
+<section class="slide" data-slide hidden>
+  <div class="slide-in">
+  <p class="part-label" style="margin:0 0 4px">PARTE 2 — COMO A IA ENTENDE</p>
+  <h2><span class="rn">VI ·</span> Som vira números</h2>
+  <p class="sub">Som é o ar vibrando. A IA conta <strong>quantas vezes ele vibra em 1 segundo</strong> — esse número é a frequência. Devagar = grave · rápido = agudo.</p>
+  <p class="try-label" style="font-weight:800;margin:0 0 4px">Toque numa nota para ouvir e ver os números dela:</p>
+  <div class="note-btns" id="noteBtns"></div>
+  <div class="wave" id="wave" aria-hidden="true"></div>
+  <p class="seq" id="samples" style="margin-top:8px">Os números do som vão aparecer aqui.</p>
+  <p class="closing">Sua voz, uma música, o barulho da máquina de costura — tudo vira uma lista enorme de números, um atrás do outro.</p>
+  </div>
+</section>
+
+<!-- ============ VII PONTINHOS DEMONSTRAÇÃO (Parte 2) ============ -->
+<section class="slide" data-slide hidden>
+  <div class="slide-in">
+  <p class="part-label" style="margin:0 0 4px">PARTE 2 — COMO A IA ENTENDE</p>
+  <h2><span class="rn">VII ·</span> Pontinhos — demonstração</h2>
+  <p class="sub">Sem usar foto sua: um coração feito só de pontinhos. Quanto <strong>mais pontinhos</strong>, mais detalhes a IA enxerga.</p>
+  <div class="seg" id="resBtns" role="group" aria-label="Quantidade de pontinhos"></div>
+  <p class="small" id="pixCount" style="font-weight:700;margin:8px 0 0"></p>
+  <canvas class="pix" id="pixHeart" width="480" height="480" style="margin-top:8px" aria-label="Coração feito de pontinhos coloridos"></canvas>
+  <div class="vs" style="margin-top:10px">
+    <div class="box"><h3>O PONTINHO AMPLIADO</h3><div class="swatch swatch-sm" id="pixDot"></div></div>
+    <div class="box ia"><h3>PARA IA — os 3 números dele</h3><p class="seq" id="pixNums">Toque num pontinho do coração…</p></div>
+  </div>
+  <p class="closing">Uma foto de celular de verdade tem <b>mais de 10 milhões</b> de pontinhos — cada um com os seus 3 números.</p>
+  </div>
+</section>
+
+<!-- ============ VIII TAMANHO (Parte 2) ============ -->
+<section class="slide" data-slide hidden>
+  <div class="slide-in">
+  <p class="part-label" style="margin:0 0 4px">PARTE 2 — COMO A IA ENTENDE</p>
+  <h2><span class="rn">VIII ·</span> Tamanho — chute × número</h2>
+  <p class="sub">“Um pouco maior” é vago: um pouco é quanto? A IA chuta. Com número, acerta na hora. Experimente os dois jeitos no coração:</p>
+  <div class="heart-stage">
+    <svg id="heartSvg" width="100" height="100" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 86 C20 62 8 44 8 29 C8 15 19 6 31 6 C41 6 48 12 50 20 C52 12 59 6 69 6 C81 6 92 15 92 29 C92 44 80 62 50 86 Z" fill="#e75480"/></svg>
+  </div>
+  <p style="text-align:center;font-weight:900;font-size:1.1rem;margin:8px 0 0">Tamanho agora: <span class="mono" id="sizeVal" style="color:var(--cyan)">100%</span></p>
+  <div class="chips" style="justify-content:center">
+    <button type="button" id="vagueBtn">“Um pouco maior”</button>
+    <button type="button" id="doubleBtn">“O dobro” (exato)</button>
+    <button type="button" id="resetSizeBtn">Voltar a 100%</button>
+  </div>
+  <p class="small" id="sizeMsg" aria-live="polite" style="font-weight:700;color:var(--ink)"></p>
+  <p class="closing">É por isso que o montador de <b>Pedidos (slide V)</b> pede sempre um número.</p>
+  </div>
+</section>
+
+<!-- ============ IX CÓDIGO — JOGOS (Parte 2) ============ -->
+<section class="slide" data-slide hidden>
+  <div class="slide-in">
+  <p class="part-label" style="margin:0 0 4px">PARTE 2 — COMO A IA ENTENDE</p>
+  <h2><span class="rn">IX ·</span> Código secreto — jogos</h2>
+  <p class="sub">O código A = 1 … Z = 26 (a ferramenta fica no slide I). Aqui é a <strong>brincadeira</strong>: os desafios das meninas e o jogo para 2 jogadoras.</p>
+  <h3 style="font-family:inherit;font-size:1rem">Desafios — toque e descubra a palavra</h3>
+  <div class="chips" id="gameChips"></div>
+  <div class="seq" id="gameWord" aria-live="polite">Toque num código…</div>
+  <h3 style="font-family:inherit;font-size:1rem;margin-top:14px">Jogo para 2 jogadoras</h3>
+  <p class="small" style="margin:0">Cada uma decifra o seu código e digita a palavra. <b>Competir</b>: pontos separados. <b>Equipe secreta</b>: pontos juntas — como a Maria Fernanda e a Giovanna fizeram.</p>
+  <div class="chips">
+    <button type="button" id="modeCompete" class="chip on">Competir</button>
+    <button type="button" id="modeTeam" class="chip">Equipe secreta</button>
+    <button type="button" id="newRoundBtn">Nova rodada</button>
+  </div>
+  <div class="score-board">
+    <div class="score-card"><div><b>Maria Fernanda</b></div><div class="pts" id="score1">0</div></div>
+    <div class="score-card"><div><b>Giovanna</b></div><div class="pts" id="score2">0</div></div>
+    <div class="score-card" id="teamCard" hidden><div><b>Equipe secreta</b></div><div class="pts" id="scoreTeam">0</div></div>
+  </div>
+  <div class="player-box">
+    <strong>Maria Fernanda, o seu código:</strong>
+    <div class="pcode" id="code1"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="ans1" maxlength="20" placeholder="Que palavra é?" aria-label="Resposta da Maria Fernanda" style="flex:1 1 150px"><button type="button" id="check1">Conferir</button></div>
+    <p class="small" id="msg1" aria-live="polite" style="font-weight:700;color:var(--ink);margin:6px 0 0"></p>
+  </div>
+  <div class="player-box">
+    <strong>Giovanna, o seu código:</strong>
+    <div class="pcode" id="code2"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="ans2" maxlength="20" placeholder="Que palavra é?" aria-label="Resposta da Giovanna" style="flex:1 1 150px"><button type="button" id="check2">Conferir</button></div>
+    <p class="small" id="msg2" aria-live="polite" style="font-weight:700;color:var(--ink);margin:6px 0 0"></p>
+  </div>
+  <button class="morebtn" id="giantToggle" aria-expanded="false">➕ A maior palavra do português — em números</button>
+  <div class="more" id="giantWrap" hidden>
+    <p class="small" style="margin:10px 0 0"><strong style="word-break:break-all">pneumoultramicroscopicossilicovulcanoconiótico</strong> — doença do pulmão causada por poeira bem fininha. <strong>46 letras = 46 números:</strong></p>
+    <div class="giant-nums" id="giantNums"></div>
+    <p class="small" style="margin:8px 0 0">Para falar sem tropeçar, vai pedacinho por pedacinho:</p>
+    <div class="syl-row" id="giantSyl"></div>
+  </div>
+  <p class="closing">Truque das meninas: <b>conte os números — esse é o número de letras da palavra.</b> Se não bater, alguma letrinha escapou!</p>
+  </div>
+</section>
+
+<!-- ============ X ROMANOS (Parte 2) ============ -->
+<section class="slide" data-slide hidden>
+  <div class="slide-in">
+  <p class="part-label" style="margin:0 0 4px">PARTE 2 — COMO A IA ENTENDE</p>
+  <h2><span class="rn">X ·</span> Números romanos</h2>
+  <p class="sub">Um código bem antigo, o de Roma: lá, quem fazia o papel dos números eram as <strong>letras</strong>. É o contrário do código secreto — aqui, a letra <em>é</em> o número.</p>
+  <div class="roman-grid" id="romanGrid"></div>
+  <h3 style="font-family:inherit;font-size:1rem;margin-top:14px">Continhas romanas — pense primeiro, depois confira</h3>
+  <div id="romanQuiz"></div>
+  <p class="closing">I · V · X · L · C — os mesmos algarismos que aparecem no topo de cada slide deste aplicativo.</p>
+  </div>
+</section>
+
+<!-- ============ XI FRANCÊS (Parte 2) ============ -->
+<section class="slide" data-slide hidden>
+  <div class="slide-in">
+  <p class="part-label" style="margin:0 0 4px">PARTE 2 — COMO A IA ENTENDE</p>
+  <h2><span class="rn">XI ·</span> As cores em francês</h2>
+  <p class="sub">Cor continua sendo palavra — e palavra, para a IA, vira número do mesmo jeitinho, em qualquer língua. Toque em <strong>Ouvir</strong> para escutar como se fala:</p>
+  <div class="fr-grid" id="frGrid"></div>
+  <p style="margin-top:12px">E a frase que as meninas usaram sem perceber: <strong>“au contraire”</strong> quer dizer <strong>“pelo contrário”</strong>. Foi assim que corrigiram a cor 0 0 0: não é branco — <em>au contraire</em>, é preto!</p>
+  <p class="closing">Em português, em francês ou em números: <b>a IA traduz tudo para números antes de entender.</b></p>
+  </div>
+</section>
+
+<!-- ============ XII PROJETOS (Parte 2) ============ -->
+<section class="slide" data-slide hidden>
+  <div class="slide-in">
+  <p class="part-label" style="margin:0 0 4px">PARTE 2 — COMO A IA ENTENDE</p>
+  <h2><span class="rn">XII ·</span> Para os seus projetos</h2>
+  <p class="sub">Tudo o que você brincou vale para os projetos de verdade — jogos, Lua Serena, vídeos, livro. A regra de ouro: <strong>a IA lê números e instruções exatas; descrição vaga, ela chuta.</strong></p>
+  <div class="lesson">
+    <h3>Cor: dê os 3 números, não só o nome</h3>
+    <div class="ladder-sm" aria-hidden="true"><div style="background:rgb(255,0,0)">255</div><div style="background:rgb(250,0,0)">250</div><div style="background:rgb(230,0,0)">230</div><div style="background:rgb(200,0,0)">200</div></div>
+    <div class="ba"><p class="vague">Vago: “deixa o vermelho mais fechado”</p><p class="exact">Exato: “vermelho 200, 0, 0”</p></div>
+  </div>
+  <div class="lesson">
+    <h3>Tamanho, quantidade e tempo: número resolve</h3>
+    <div class="ba"><p class="vague">Vago: “aumenta mais um pouco” · “algumas figurinhas, rapidinho”</p><p class="exact">Exato: “o dobro do tamanho” · “7 figurinhas” · “em 3 segundos”</p></div>
+  </div>
+  <div class="lesson">
+    <h3>Palavra: peça contando, confira contando</h3>
+    <div class="ba"><p class="vague">Vago: “escreve um textinho bonito aí”</p><p class="exact">Exato: “escreve 3 frases curtas: uma de boas-vindas, uma sobre o pijama e uma chamando para o joguinho”</p></div>
+    <p class="small" style="margin:6px 0 0">Pediu 5 itens e vieram 4? Aponte: “faltou 1”. <b>Contar é o seu jeito de conferir a IA.</b></p>
+  </div>
+  <div class="lesson">
+    <h3>Foto e vídeo: detalhe é número disfarçado</h3>
+    <div class="ba"><p class="vague">Vago: “faz uma imagem bonita da Ana”</p><p class="exact">Exato: “Ana de vestido rosa, cabelo solto, na cozinha de manhã, segurando uma xícara, com a luz da janela”</p></div>
+    <p class="small" style="margin:6px 0 0">Diga <b>quem</b> aparece, <b>onde</b> está, <b>que roupa</b> veste e <b>o que faz</b> — o que a narração fala naquele segundo é o que a imagem mostra naquele segundo.</p>
+  </div>
+  <div class="lesson">
+    <h3>Som e voz: tipo de voz, velocidade e segundos</h3>
+    <div class="ba"><p class="vague">Vago: “uma musiquinha bem calminha”</p><p class="exact">Exato: “música calma, só o fundo baixinho, sem batida forte, 10 segundos”</p></div>
+  </div>
+  <div class="lesson">
+    <h3>Personagem 3D: primeiro a ficha, depois o vídeo</h3>
+    <div class="ba"><p class="vague">Vago: “uma moça bonita e jovem”</p><p class="exact">Exato: “40 anos, rosto redondo, cabelo castanho até os ombros, olhos castanhos; a outra é mais baixa — a cabeça dela chega um pouco acima da orelha da primeira”</p></div>
+    <p class="small" style="margin:6px 0 0">Primeiro a personagem detalhada e aprovada, com a fichinha completa. Depois o vídeo, usando ela de modelo em todas as cenas — assim rosto, cabelo e roupa não mudam.</p>
+  </div>
+  <p class="closing">Você não precisa falar a língua da máquina o tempo todo — <b>quem traduz é a IA</b>. Mas, nos pontos que importam, agora você sabe exatamente quais números dar. <b>Número exato = acerto de primeira = economia.</b> 💛</p>
+  </div>
+</section>
+
+</main>
+
+<nav class="navbar" aria-label="Passar os slides">
+  <button class="navbtn" id="prevBtn" aria-label="Slide anterior">◀</button>
+  <div class="navmid">
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="slidecount" id="slideCount" aria-live="polite">Slide 1 de 6</div>
+  </div>
+  <button class="navbtn" id="nextBtn" aria-label="Próximo slide">▶</button>
+</nav>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function on(el,ev,fn){if(el)el.addEventListener(ev,fn)}
+function copyText(txt,okEl){function done(){if(okEl){okEl.hidden=false;setTimeout(function(){okEl.hidden=true},2200)}}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(function(){fallback()})}else{fallback()}
+ function fallback(){var t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(t);done()}}
+
+/* ---------- SLIDES: navegação (isolado) ---------- */
+(function(){
+ try{
+  var slides=document.querySelectorAll("[data-slide]"),cur=0,total=slides.length;
+  var dotsEl=$("dots"),dots=[];
+  for(var i=0;i<total;i++){var d=document.createElement("button");d.type="button";d.className="dot";d.setAttribute("aria-label","Ir para o slide "+(i+1)+" de "+total);(function(n){d.addEventListener("click",function(){show(n)})})(i);dotsEl.appendChild(d);dots.push(d)}
+  function show(n){
+   cur=Math.max(0,Math.min(total-1,n));
+   for(var j=0;j<total;j++){slides[j].hidden=(j!==cur);dots[j].className="dot"+(j===cur?" on":"")}
+   slides[cur].scrollTop=0;
+   $("slideCount").textContent="Slide "+(cur+1)+" de "+total;
+   $("prevBtn").disabled=(cur===0);$("nextBtn").disabled=(cur===total-1);
+  }
+  on($("prevBtn"),"click",function(){show(cur-1)});
+  on($("nextBtn"),"click",function(){show(cur+1)});
+  var goBtns=document.querySelectorAll("[data-goto]");
+  for(var k=0;k<goBtns.length;k++){(function(b){on(b,"click",function(){show(+b.getAttribute("data-goto"))})})(goBtns[k])}
+  /* Deslize: só quando o toque NÃO começa num controle */
+  var stage=$("stage"),sx=0,sy=0,startedOnControl=false;
+  function isControl(t){return !!(t&&t.closest&&t.closest("input,textarea,select,button,a,video,canvas,label,[data-nonav]"))}
+  stage.addEventListener("touchstart",function(e){var t=e.changedTouches[0];sx=t.clientX;sy=t.clientY;startedOnControl=isControl(e.target)},{passive:true});
+  stage.addEventListener("touchend",function(e){
+   if(startedOnControl)return;
+   var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+   if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6){show(cur+(dx<0?1:-1))}
+  },{passive:true});
+  document.addEventListener("keydown",function(e){if(e.key==="ArrowRight")show(cur+1);else if(e.key==="ArrowLeft")show(cur-1)});
+  show(0);
+ }catch(err){}
+})();
+
+/* ---------- Música (isolado) ---------- */
+(function(){
+ try{
+  var actx=null,musicOn=false,musicTimer=null,padNodes=[];
+  var chords=[[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66],[164.81,196,246.94]],chordIdx=0;
+  function stopPad(){padNodes.forEach(function(o){try{o.stop()}catch(e){}});padNodes=[]}
+  function playChord(){
+   if(!actx)return;stopPad();var now=actx.currentTime;
+   chords[chordIdx%chords.length].forEach(function(f,i){
+    var o=actx.createOscillator(),g=actx.createGain();
+    o.type=i===0?"sine":"triangle";o.frequency.value=f;
+    g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(i===0?0.055:0.028,now+1.2);
+    g.gain.linearRampToValueAtTime(0.0001,now+7.8);
+    o.connect(g);g.connect(actx.destination);o.start(now);o.stop(now+8);padNodes.push(o);
+   });chordIdx++;
+  }
+  on($("musicBtn"),"click",function(){
+   if(!musicOn){
+    if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+    if(!actx)return;
+    actx.resume();musicOn=true;this.textContent="⏸ Pausar";this.setAttribute("aria-pressed","true");
+    playChord();musicTimer=setInterval(playChord,7000);
+   }else{
+    musicOn=false;this.textContent="🎵 Música";this.setAttribute("aria-pressed","false");
+    clearInterval(musicTimer);stopPad();if(actx)actx.suspend();
+   }
+  });
+  document.addEventListener("visibilitychange",function(){if(document.hidden&&musicOn){$("musicBtn").click()}});
+ }catch(err){}
+})();
+
+/* ---------- Chuva de números ao fundo (isolado) ---------- */
+(function(){
+ try{
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var c=$("rain"),x=c.getContext("2d"),cols=[],W,H;
+  function pick(){var a=["0","1","255","A=1","M=13","RGB","I","V","X","42","010"];return a[Math.floor(Math.random()*a.length)]}
+  function size(){W=c.width=document.documentElement.clientWidth||window.innerWidth;H=c.height=window.innerHeight;cols=[];var n=Math.floor(W/52);for(var i=0;i<n;i++)cols.push({x:i*52+8,y:Math.random()*H,s:0.25+Math.random()*0.5,t:pick()})}
+  window.addEventListener("resize",size);size();
+  var last=0;
+  (function loop(ts){requestAnimationFrame(loop);if(ts-last<110)return;last=ts;x.clearRect(0,0,W,H);x.font="13px ui-monospace,monospace";x.fillStyle="#6d4bd8";
+   cols.forEach(function(d){x.fillText(d.t,d.x,d.y);d.y+=d.s*2;if(d.y>H+20){d.y=-20;d.t=pick()}})})(0);
+ }catch(err){}
+})();
+
+/* ---------- Cor compartilhada (usada pelos slides II e V) ---------- */
+var COLORS=[
+ ["vermelho",[255,0,0]],["vermelho fechado",[200,0,0]],["vinho",[128,0,32]],["azul",[0,0,255]],
+ ["verde",[0,180,0]],["amarelo",[255,255,0]],["magenta / rosa choque",[255,0,255]],["rosa choque sem roxo",[255,0,150]],
+ ["rosa clarinho",[255,182,213]],["laranja",[255,165,0]],["roxo",[128,0,128]],["ciano",[0,255,255]],
+ ["marfim",[255,255,230]],["pêssego",[255,230,220]],["rosa framboesa",[250,90,150]],["branco",[255,255,255]],
+ ["preto",[0,0,0]],["cinza escuro",[77,77,77]],["cinza claro",[200,200,200]],["lilás",[200,162,255]],["azul-noite",[27,33,69]]
+];
+var curRGB=[255,0,0];
+function rgbStr(c){return c[0]+" "+c[1]+" "+c[2]}
+function nearestName(c){var best=null,bd=1e9;COLORS.forEach(function(e){var d=(e[1][0]-c[0])*(e[1][0]-c[0])+(e[1][1]-c[1])*(e[1][1]-c[1])+(e[1][2]-c[2])*(e[1][2]-c[2]);if(d<bd){bd=d;best=e[0]}});return best}
+var colorHooks={};
+function buildSliders(containerId,onChange){
+ var cont=$(containerId);if(!cont)return[];
+ cont.innerHTML="";
+ var names=["1ª casinha — Vermelho","2ª casinha — Verde","3ª casinha — Azul"],els=[];
+ names.forEach(function(nm,i){
+  var row=document.createElement("div");row.className="slider-row";
+  var lab=document.createElement("label");lab.textContent=nm;row.appendChild(lab);
+  var r=document.createElement("input");r.type="range";r.min=0;r.max=255;r.value=curRGB[i];r.setAttribute("aria-label",nm);
+  var n=document.createElement("input");n.type="number";n.min=0;n.max=255;n.value=curRGB[i];n.setAttribute("aria-label",nm+" número");
+  r.addEventListener("input",function(){curRGB[i]=+r.value;n.value=r.value;onChange()});
+  n.addEventListener("input",function(){var v=Math.max(0,Math.min(255,+n.value||0));curRGB[i]=v;r.value=v;onChange()});
+  row.appendChild(r);row.appendChild(n);cont.appendChild(row);els.push({r:r,n:n});
+ });
+ return els;
+}
+function syncSliders(els){els.forEach(function(e,i){if(e){e.r.value=curRGB[i];e.n.value=curRGB[i]}})}
+var colorSliderEls=[],orderSliderEls=[];
+function applyColor(name){
+ try{
+  var bg="rgb("+curRGB.join(",")+")";
+  if($("colorSwatch1"))$("colorSwatch1").style.background=bg;
+  if($("colorCode1"))$("colorCode1").textContent="RGB "+rgbStr(curRGB);
+  if(name&&$("colorNamePt"))$("colorNamePt").textContent=name;
+  if($("colorSwatch2"))$("colorSwatch2").style.background=bg;
+  if($("colorCode2"))$("colorCode2").textContent="RGB "+rgbStr(curRGB)+"  ·  código da tela: rgb("+curRGB.join(", ")+")";
+  if($("colorApprox"))$("colorApprox").textContent="Nome aproximado dessa cor: "+nearestName(curRGB);
+  if($("numR"))$("numR").value=curRGB[0];
+  if($("numG"))$("numG").value=curRGB[1];
+  if($("numB"))$("numB").value=curRGB[2];
+  if($("orderSwatch"))$("orderSwatch").style.background=bg;
+  syncSliders(colorSliderEls);syncSliders(orderSliderEls);
+  if(colorHooks.onColor)colorHooks.onColor();
+ }catch(err){}
+}
+
+/* ---------- I. TEXTO (isolado) ---------- */
+(function(){
+ try{
+  function stripAcc(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+  function letterNum(ch){var u=stripAcc(ch).toUpperCase();if(u.length===1&&u>="A"&&u<="Z")return u.charCodeAt(0)-64;return null}
+  function hashPiece(p){var h=7;for(var i=0;i<p.length;i++)h=(h*31+p.charCodeAt(i))%9000;return 1000+h}
+  function splitPieces(word){
+   var w=word.toLowerCase(),out=[],cur="";
+   function isV(ch){return "aeiou".indexOf(stripAcc(ch))>=0}
+   for(var i=0;i<w.length;i++){cur+=w[i];
+    if(isV(w[i])&&i+1<w.length){var nx=w[i+1],nx2=w[i+2]||"";if(!isV(nx)&&nx2&&isV(nx2)){out.push(cur);cur=""}}}
+   if(cur){if(out.length&&cur.length===1&&!isV(cur)){out[out.length-1]+=cur}else out.push(cur)}
+   return out.length?out:[w];
+  }
+  function renderText(){
+   var txt=$("textInput").value;
+   $("ptText").textContent=txt||"—";
+   var words=txt.trim()?txt.trim().split(/\s+/):[];
+   var piecesEl=$("pieces");piecesEl.innerHTML="";
+   var allNums=[],letterCount=0;
+   words.forEach(function(w){splitPieces(w.replace(/[^a-zA-ZÀ-ÿ]/g,"")||w).forEach(function(p){if(!p)return;
+    var d=document.createElement("div");d.className="piece";
+    var b=document.createElement("b");b.textContent=p;
+    var s=document.createElement("span");s.textContent="nº "+hashPiece(p);
+    d.appendChild(b);d.appendChild(s);piecesEl.appendChild(d);})});
+   var letEl=$("letters");letEl.innerHTML="";
+   for(var i=0;i<txt.length;i++){var ch=txt[i],n=letterNum(ch);
+    if(n!==null){letterCount++;allNums.push(n);
+     var d2=document.createElement("div");d2.className="let";
+     var b2=document.createElement("b");b2.textContent=ch;
+     var s2=document.createElement("span");s2.textContent=n;
+     d2.appendChild(b2);d2.appendChild(s2);letEl.appendChild(d2);}
+    else if(ch===" "){var sp=document.createElement("div");sp.className="let";
+     var bs=document.createElement("b");bs.textContent="␣";
+     var ss=document.createElement("span");ss.textContent="espaço";
+     sp.appendChild(bs);sp.appendChild(ss);letEl.appendChild(sp)}}
+   $("seq").textContent=allNums.length?allNums.join(" – "):"Digite um texto para ver os números…";
+   $("cLetters").textContent=letterCount;$("cWords").textContent=words.filter(Boolean).length;$("cNums").textContent=allNums.length;
+  }
+  on($("textInput"),"input",renderText);
+  var chips=document.querySelectorAll("[data-word]");
+  for(var i=0;i<chips.length;i++){(function(b){on(b,"click",function(){$("textInput").value=b.getAttribute("data-word");renderText()})})(chips[i])}
+  on($("copySeq"),"click",function(){copyText($("seq").textContent,$("copiedSeq"))});
+  on($("decodeInput"),"input",function(){
+   var parts=this.value.split(/[\s,;.\-–—]+/).filter(function(p){return /^\d+$/.test(p)}),out="";
+   parts.forEach(function(p){var n=parseInt(p,10);if(n>=1&&n<=26)out+=String.fromCharCode(64+n);else out+="?"});
+   $("decoded").textContent=out?("“ "+out+" ”"):"A palavra aparece aqui…";
+  });
+  var t=$("alphaTable"),html="<tr>";
+  for(var a=1;a<=26;a++){html+="<td><b>"+String.fromCharCode(64+a)+"</b><span>"+a+"</span></td>";if(a%7===0&&a<26)html+="</tr><tr>"}
+  t.innerHTML=html+"</tr>";
+  on($("alphaToggle"),"click",function(){
+   var w=$("alphaWrap"),open=w.hidden;w.hidden=!open;
+   this.setAttribute("aria-expanded",String(open));
+   this.textContent=open?"📖 Fechar a tabelinha":"📖 Ver a tabelinha A = 1 … Z = 26";
+  });
+  renderText();
+ }catch(err){}
+})();
+
+/* ---------- II. COR (isolado) ---------- */
+(function(){
+ try{
+  colorSliderEls=buildSliders("sliders",function(){applyColor(null)});
+  var chipsEl=$("colorChips");
+  COLORS.forEach(function(e){var b=document.createElement("button");b.className="chip";b.type="button";b.textContent=e[0];
+   b.addEventListener("click",function(){curRGB=e[1].slice();applyColor(e[0])});chipsEl.appendChild(b)});
+  on($("applyNums"),"click",function(){
+   curRGB=[Math.max(0,Math.min(255,+$("numR").value||0)),Math.max(0,Math.min(255,+$("numG").value||0)),Math.max(0,Math.min(255,+$("numB").value||0))];
+   applyColor(null);$("colorNamePt").textContent=nearestName(curRGB)+" (pelos números)"});
+  on($("copyColor"),"click",function(){copyText("RGB "+rgbStr(curRGB),$("copiedColor"))});
+  on($("colorMoreToggle"),"click",function(){
+   var w=$("colorMore"),open=w.hidden;w.hidden=!open;
+   this.setAttribute("aria-expanded",String(open));
+   this.textContent=open?"➖ Fechar":"➕ Jeito 3 · escadinha · regras · jogo de adivinhar";
+  });
+  applyColor("vermelho");
+ }catch(err){}
+})();
+
+/* ---------- Foto/Vídeo: pontinhos (compartilhado, isolado) ---------- */
+function drawPixelated(img,canvas,cols,store){
+ var iw=img.naturalWidth||img.videoWidth||img.width||4, ih=img.naturalHeight||img.videoHeight||img.height||3;
+ var rows=Math.max(1,Math.round(cols*ih/iw));
+ var off=document.createElement("canvas");off.width=cols;off.height=rows;
+ var octx=off.getContext("2d");octx.drawImage(img,0,0,cols,rows);
+ var data=octx.getImageData(0,0,cols,rows);
+ canvas.width=cols*20;canvas.height=rows*20;
+ var ctx=canvas.getContext("2d");ctx.imageSmoothingEnabled=false;
+ ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(off,0,0,canvas.width,canvas.height);
+ store.data=data;store.cols=cols;store.rows=rows;
+}
+function pixelTap(canvas,store,swatch,code){
+ function handle(clientX,clientY){
+  if(!store.data)return;
+  var rect=canvas.getBoundingClientRect();if(!rect.width)return;
+  var cx=Math.floor((clientX-rect.left)/rect.width*store.cols),cy=Math.floor((clientY-rect.top)/rect.height*store.rows);
+  cx=Math.max(0,Math.min(store.cols-1,cx));cy=Math.max(0,Math.min(store.rows-1,cy));
+  var idx=(cy*store.cols+cx)*4,d=store.data.data;
+  var r=d[idx],g=d[idx+1],b=d[idx+2];
+  swatch.style.background="rgb("+r+","+g+","+b+")";
+  code.textContent="RGB "+r+" "+g+" "+b;
+ }
+ canvas.addEventListener("click",function(ev){handle(ev.clientX,ev.clientY)});
+}
+
+/* ---------- III. FOTO (isolado) ---------- */
+function sampleScene(w,h){
+ var c=document.createElement("canvas");c.width=w;c.height=h;var g=c.getContext("2d");
+ var sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,"#1b2145");sky.addColorStop(.6,"#6d4bd8");sky.addColorStop(1,"#ffd34d");
+ g.fillStyle=sky;g.fillRect(0,0,w,h);
+ g.fillStyle="#ffd34d";g.beginPath();g.arc(w*0.78,h*0.24,34,0,7);g.fill();
+ g.fillStyle="#2e7d4f";g.beginPath();g.moveTo(0,h*0.72);g.quadraticCurveTo(w*0.5,h*0.6,w,h*0.74);g.lineTo(w,h);g.lineTo(0,h);g.fill();
+ g.fillStyle="#5b3a1e";g.fillRect(w*0.44,h*0.42,14,h*0.32);
+ g.fillStyle="#ffd34d";
+ [[.40,.40],[.48,.36],[.55,.42],[.44,.30],[.52,.28],[.36,.46],[.58,.48]].forEach(function(p){g.beginPath();g.arc(p[0]*w,p[1]*h,20,0,7);g.fill()});
+ g.fillStyle="#e0245e";var cx=w*0.22,cy=h*0.55,s=26;
+ g.beginPath();g.moveTo(cx,cy+s);g.bezierCurveTo(cx-s*1.4,cy,cx-s*0.7,cy-s,cx,cy-s*0.35);g.bezierCurveTo(cx+s*0.7,cy-s,cx+s*1.4,cy,cx,cy+s);g.fill();
+ return c;
+}
+(function(){
+ try{
+  var photoCols=24,photoStore={};
+  function showPhoto(img){
+   $("photoArea").hidden=false;
+   $("phW").textContent=img.naturalWidth.toLocaleString("pt-BR");
+   $("phH").textContent=img.naturalHeight.toLocaleString("pt-BR");
+   $("phTotal").textContent=(img.naturalWidth*img.naturalHeight).toLocaleString("pt-BR");
+   $("photoDotCode").textContent="Toque num pontinho…";
+   $("photoDotSwatch").style.background="var(--surface)";
+   drawPixelated(img,$("photoCanvas"),photoCols,photoStore);
+  }
+  on($("photoInput"),"change",function(){
+   var f=this.files&&this.files[0];if(!f)return;
+   var img=$("photoImg");
+   img.onload=function(){try{$("photoMsg").textContent="Foto carregada — toque num pontinho para ver os números dele.";showPhoto(img)}catch(err){}};
+   img.onerror=function(){$("photoMsg").textContent="Não consegui abrir essa foto. Tente outra, ou use a foto de exemplo abaixo."};
+   img.src=URL.createObjectURL(f);
+   this.value="";
+  });
+  on($("demoPhotoBtn"),"click",function(){
+   try{
+    var c=sampleScene(480,360),img=new Image();
+    img.onload=function(){try{$("photoImg").src=img.src;$("photoMsg").textContent="Foto de exemplo na tela — toque num pontinho para ver os números dele.";showPhoto(img)}catch(err){}};
+    img.src=c.toDataURL("image/png");
+   }catch(err){}
+  });
+  var segBtns=document.querySelectorAll("[data-cols]");
+  for(var i=0;i<segBtns.length;i++){(function(b){on(b,"click",function(){
+   for(var j=0;j<segBtns.length;j++)segBtns[j].setAttribute("aria-pressed","false");
+   b.setAttribute("aria-pressed","true");photoCols=+b.getAttribute("data-cols");
+   var img=$("photoImg");if(img.naturalWidth)drawPixelated(img,$("photoCanvas"),photoCols,photoStore);
+  })})(segBtns[i])}
+  pixelTap($("photoCanvas"),photoStore,$("photoDotSwatch"),$("photoDotCode"));
+ }catch(err){}
+})();
+
+/* ---------- IV. VÍDEO (isolado) ---------- */
+(function(){
+ try{
+  var videoStore={},demoOn=false,demoPlaying=false,demoRAF=0,demoT0=0;
+  var v=$("videoEl");
+  function setMeta(){
+   if(!v.duration||!isFinite(v.duration))return;
+   $("vdDur").textContent=Math.round(v.duration)+"s";
+   $("vdSize").textContent=v.videoWidth+"×"+v.videoHeight;
+   $("vdFrames").textContent=Math.round(v.duration*30).toLocaleString("pt-BR");
+  }
+  v.addEventListener("loadedmetadata",setMeta);
+  v.addEventListener("error",function(){$("videoMsg").textContent="Não consegui abrir esse vídeo. Tente outro, ou use o vídeo de exemplo."});
+  function stopDemo(){demoPlaying=false;if(demoRAF)cancelAnimationFrame(demoRAF);demoRAF=0}
+  function drawDemoFrame(t){
+   var c=$("demoVideoCanvas"),g=c.getContext("2d"),w=c.width,h=c.height,p=(t%6000)/6000;
+   var sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,"#1b2145");sky.addColorStop(.65,"#6d4bd8");sky.addColorStop(1,"#ffd34d");
+   g.fillStyle=sky;g.fillRect(0,0,w,h);
+   g.fillStyle="#ffd34d";g.beginPath();g.arc(40+p*(w-80),h*0.3,26,0,7);g.fill();
+   g.fillStyle="#2e7d4f";g.fillRect(0,h*0.72,w,h*0.28);
+   g.fillStyle="#5b3a1e";g.fillRect(w*0.68,h*0.4,12,h*0.34);
+   g.fillStyle="#ffd34d";
+   [[.64,.38],[.72,.34],[.78,.40],[.68,.28],[.74,.28]].forEach(function(pt){g.beginPath();g.arc(pt[0]*w,pt[1]*h,16,0,7);g.fill()});
+   var s=18+Math.sin(t/300)*4,cx=w*0.22,cy=h*0.55;
+   g.fillStyle="#e0245e";g.beginPath();g.moveTo(cx,cy+s);g.bezierCurveTo(cx-s*1.4,cy,cx-s*0.7,cy-s,cx,cy-s*0.35);g.bezierCurveTo(cx+s*0.7,cy-s,cx+s*1.4,cy,cx,cy+s);g.fill();
+  }
+  function demoLoop(ts){
+   if(!demoPlaying)return;
+   var slide=$("demoVideoCanvas").closest("[data-slide]");
+   if(!slide||slide.hidden){stopDemo();return}
+   drawDemoFrame(ts-demoT0);demoRAF=requestAnimationFrame(demoLoop);
+  }
+  on($("videoInput"),"change",function(){
+   var f=this.files&&this.files[0];if(!f)return;
+   stopDemo();demoOn=false;
+   $("demoVideoCanvas").hidden=true;v.hidden=false;
+   v.src=URL.createObjectURL(f);$("videoArea").hidden=false;$("frameArea").hidden=true;
+   $("videoMsg").textContent="Vídeo carregado — toque em ▶ para assistir, depois em “Pausar e traduzir este quadro”.";
+   this.value="";
+  });
+  on($("demoVideoBtn"),"click",function(){
+   stopDemo();demoOn=true;demoPlaying=true;
+   v.hidden=true;try{v.removeAttribute("src");v.load()}catch(e){}
+   $("videoArea").hidden=false;$("frameArea").hidden=true;
+   $("demoVideoCanvas").hidden=false;
+   $("vdDur").textContent="exemplo • repete";$("vdSize").textContent="480×270";$("vdFrames").textContent="~30 por segundo";
+   $("videoMsg").textContent="Vídeo de exemplo tocando — toque em “Pausar e traduzir este quadro” para ver os pontinhos desse momento.";
+   demoT0=performance.now();drawDemoFrame(0);demoRAF=requestAnimationFrame(demoLoop);
+  });
+  on($("captureFrame"),"click",function(){
+   try{
+    if(demoOn){
+     $("frameArea").hidden=false;stopDemo();
+     drawPixelated($("demoVideoCanvas"),$("videoCanvas"),24,videoStore);
+     $("videoMsg").textContent="Quadro pausado — toque num pontinho do quadro para ver os números dele. Para ver o exemplo de novo, toque em “Ver um vídeo de exemplo”.";
+     return;
+    }
+    var vv=$("videoEl");if(!vv.videoWidth)return;
+    vv.pause();$("frameArea").hidden=false;
+    var tmp=document.createElement("canvas");tmp.width=vv.videoWidth;tmp.height=vv.videoHeight;
+    tmp.getContext("2d").drawImage(vv,0,0);
+    var img=new Image();
+    img.onload=function(){try{drawPixelated(img,$("videoCanvas"),24,videoStore)}catch(err){}};
+    img.src=tmp.toDataURL();
+   }catch(err){}
+  });
+  pixelTap($("videoCanvas"),videoStore,$("videoDotSwatch"),$("videoDotCode"));
+ }catch(err){}
+})();
+
+/* ---------- V. PEDIDOS (isolado) ---------- */
+(function(){
+ try{
+  orderSliderEls=buildSliders("orderSliders",function(){applyColor(null)});
+  function analyzeVague(){
+   var t=$("vagueInput").value.toLowerCase(),warn=$("vagueWarn");
+   var vagueWords=["mais","pouco","muito","bonito","bonita","fechado","fechada","clarinho","clarinha","grande","pequeno","rapid","devagar"];
+   var hasNum=/\d/.test(t),hit=vagueWords.filter(function(w){return t.indexOf(w)>=0});
+   if(!hasNum&&hit.length){warn.innerHTML="⚠️ <b>Isso a IA chuta, porque falta número.</b> “"+hit.join("”, “")+"” não diz quanto. Monte abaixo a versão exata, com número, cor e lugar."}
+   else if(hasNum){warn.innerHTML="✅ Seu pedido já tem número — a IA entende bem melhor assim. Confira a versão montada abaixo."}
+   else{warn.innerHTML="⚠️ <b>Isso a IA chuta, porque falta número.</b> Monte abaixo a versão exata, com número, cor e lugar."}
+  }
+  function buildFinal(){
+   var what=($("fWhat").value||"o item").trim(),pct=$("fPct").value,unit=$("fUnit").value.trim(),where=$("fWhere").value;
+   var parts=[];
+   var verb=/cor|fundo/i.test(what)?"Mudar":"Aumentar";
+   if(unit){parts.push(verb+" "+what+" para "+unit)}
+   else if(pct){parts.push("Aumentar "+what+" para "+pct+"%"+(+pct===200?" (o dobro)":+pct===150?" (metade a mais)":""))}
+   if($("fUseColor").checked)parts.push("na cor "+rgbStr(curRGB));
+   if(where)parts.push(where);
+   var phrase=parts.join(", ")+".";
+   $("finalPhrase").textContent=phrase;return phrase;
+  }
+  colorHooks.onColor=buildFinal;
+  on($("vagueInput"),"input",analyzeVague);
+  ["fWhat","fPct","fUnit","fWhere","fUseColor"].forEach(function(id){on($(id),"input",buildFinal);on($(id),"change",buildFinal)});
+  var exs=document.querySelectorAll(".example");
+  for(var i=0;i<exs.length;i++){(function(b){on(b,"click",function(){
+   try{
+    var d=JSON.parse(b.getAttribute("data-fill"));
+    $("fWhat").value=d.what;$("fPct").value=d.pct;$("fWhere").value=d.where||"";$("fUnit").value="";
+    if(d.r!==""&&d.r!==undefined&&d.r!==null){curRGB=[+d.r,+d.g,+d.b];$("fUseColor").checked=true;applyColor(null)}
+    else{$("fUseColor").checked=false}
+    buildFinal();
+    try{$("finalPhrase").scrollIntoView({block:"nearest",behavior:"smooth"})}catch(err){}
+   }catch(err){}
+  })})(exs[i])}
+  on($("copyFinal"),"click",function(){copyText(buildFinal(),$("copiedFinal"))});
+  analyzeVague();buildFinal();
+ }catch(err){}
+})();
+
+/* ---------- IIb. JOGO DE ADIVINHAR A COR (isolado) ---------- */
+(function(){
+ try{
+  var GUESS=[[255,0,0,"Vermelho! Só a 1ª casinha cheia: vermelho puro."],[0,255,0,"Verde! Só a 2ª casinha cheia: verde puro."],[0,0,255,"Azul! Só a 3ª casinha cheia: azul puro."],[255,255,0,"Amarelo! Vermelho + verde cheios. Na tela é luz: vermelho com verde acende amarelo."],[255,0,255,"Magenta! Vermelho + azul: um rosa bem forte, arroxeado."],[0,255,255,"Ciano! Verde + azul: um azul esverdeado, cor da água da piscina."],[255,255,255,"Branco! Tudo cheio: todas as luzes no máximo."],[0,0,0,"Preto! Tudo vazio: nenhuma luz acesa."],[255,255,230,"Marfim! Quase branco, mas o azul é 230: sobra um tiquinho de amarelo."],[255,230,220,"Pêssego clarinho! Vermelho cheio, verde um pouco menos e azul menos ainda."],[250,90,150,"Rosa framboesa! Vermelho quase cheio (250), azul no meio (150), verde baixinho (90)."],[255,165,0,"Laranja! Vermelho cheio e o verde no meio do caminho (165)."],[128,0,128,"Roxo! Vermelho e azul no meio (128 e 128), nada de verde."],[255,192,203,"Rosa clarinho! Vermelho cheio, com bastante verde e azul para clarear."]];
+  var cur=0,chipsEl=$("guessChips");if(!chipsEl)return;
+  function showGuess(i){cur=i;var c=GUESS[i];
+   $("guessSwatch").style.background="rgb("+c[0]+","+c[1]+","+c[2]+")";
+   $("hR").textContent=c[0];$("hG").textContent=c[1];$("hB").textContent=c[2];
+   $("guessNote").textContent="Que cor é essa? Qual casinha está cheia? Qual está vazia? Pense — depois toque em revelar.";
+   var bs=chipsEl.querySelectorAll("button");for(var j=0;j<bs.length;j++)bs[j].classList.toggle("on",j===i);}
+  GUESS.forEach(function(c,i){var b=document.createElement("button");b.type="button";b.className="chip mono";b.textContent=c[0]+" "+c[1]+" "+c[2];b.addEventListener("click",function(){showGuess(i)});chipsEl.appendChild(b)});
+  on($("revealColorBtn"),"click",function(){$("guessNote").textContent=GUESS[cur][3]});
+  showGuess(0);
+ }catch(err){}
+})();
+
+/* ---------- VI. SOM (isolado) ---------- */
+(function(){
+ try{
+  var actx=null;
+  var NOTES=[["Dó",262],["Ré",294],["Mi",330],["Fá",349],["Sol",392],["Lá",440],["Si",494],["Dó alto",523]];
+  function drawWave(freq){var w=$("wave");w.innerHTML="";var samples=[];
+   for(var i=0;i<42;i++){var s=Math.sin((i/42)*Math.PI*2*(freq/110));var bar=document.createElement("i");bar.style.height=(18+Math.abs(s)*82)+"%";w.appendChild(bar);if(i<14)samples.push(Math.round(s*100))}
+   $("samples").textContent="Os primeiros números deste som: "+samples.join(", ")+", … (milhares por segundo)";}
+  var cont=$("noteBtns");if(!cont)return;
+  NOTES.forEach(function(nt){var b=document.createElement("button");b.type="button";b.appendChild(document.createTextNode(nt[0]));var sm=document.createElement("small");sm.textContent=nt[1]+" vibrações/s";b.appendChild(sm);
+   b.addEventListener("click",function(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();var o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.value=nt[1];g.gain.setValueAtTime(0.0001,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.25,actx.currentTime+0.03);g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+0.8);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+0.85)}catch(e){}drawWave(nt[1])});
+   cont.appendChild(b)});
+  drawWave(440);
+ }catch(err){}
+})();
+
+/* ---------- VII. PONTINHOS — CORAÇÃO (isolado) ---------- */
+(function(){
+ try{
+  var cv=$("pixHeart");if(!cv)return;var ctx=cv.getContext("2d"),RES=12,colors=[];
+  function heartColor(x,y,n){var sky=[168+Math.round(30*(1-y/n)),216,255];var nx=(x/(n-1))*2.6-1.3,ny=-((y/(n-1))*2.4-1.2);var v=Math.pow(nx*nx+ny*ny-1,3)-nx*nx*Math.pow(ny,3);if(v<0){var t=y/n;return[Math.round(232-30*t),Math.round(74+26*t),Math.round(96+30*t)]}return sky}
+  function draw(){var n=RES,size=cv.width,cell=size/n;colors=[];
+   for(var y=0;y<n;y++){colors.push([]);for(var x=0;x<n;x++){var c=heartColor(x,y,n);colors[y].push(c);ctx.fillStyle="rgb("+c[0]+","+c[1]+","+c[2]+")";ctx.fillRect(Math.floor(x*cell),Math.floor(y*cell),Math.ceil(cell),Math.ceil(cell))}}
+   if(n<=24){ctx.strokeStyle="rgba(255,255,255,.45)";ctx.lineWidth=1;for(var i=0;i<=n;i++){ctx.beginPath();ctx.moveTo(i*cell,0);ctx.lineTo(i*cell,size);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*cell);ctx.lineTo(size,i*cell);ctx.stroke()}}
+   $("pixCount").textContent="Grade de "+n+" × "+n+" = "+(n*n)+" pontinhos.";
+   var bs=document.querySelectorAll("#resBtns button");for(var k=0;k<bs.length;k++)bs[k].classList.toggle("on",+bs[k].getAttribute("data-res")===n),bs[k].setAttribute("aria-pressed",String(+bs[k].getAttribute("data-res")===n));}
+  [6,12,24,48].forEach(function(r){var b=document.createElement("button");b.type="button";b.setAttribute("data-res",r);b.textContent=r+" × "+r;b.addEventListener("click",function(){RES=r;draw()});$("resBtns").appendChild(b)});
+  cv.addEventListener("click",function(e){var rect=cv.getBoundingClientRect();if(!rect.width)return;var x=Math.min(RES-1,Math.floor((e.clientX-rect.left)/rect.width*RES)),y=Math.min(RES-1,Math.floor((e.clientY-rect.top)/rect.height*RES));var c=colors[y][x];if(!c)return;draw();var cell=cv.width/RES;ctx.strokeStyle="#2a2145";ctx.lineWidth=4;ctx.strokeRect(x*cell+2,y*cell+2,cell-4,cell-4);$("pixDot").style.background="rgb("+c[0]+","+c[1]+","+c[2]+")";$("pixNums").textContent="RGB "+c[0]+" "+c[1]+" "+c[2]});
+  draw();
+ }catch(err){}
+})();
+
+/* ---------- VIII. TAMANHO (isolado) ---------- */
+(function(){
+ try{
+  var pct=100;if(!$("heartSvg"))return;
+  function show(msg){var px=Math.max(20,Math.min(145,Math.round(pct)));$("heartSvg").setAttribute("width",px);$("heartSvg").setAttribute("height",px);$("sizeVal").textContent=Math.round(pct)+"%";if(msg)$("sizeMsg").textContent=msg}
+  on($("vagueBtn"),"click",function(){var add=4+Math.random()*10;pct=Math.min(380,pct*(1+add/100));show("Eu chutei “um pouco” = +"+Math.round(add)+"%. Se não era isso, vai precisar pedir de novo…")});
+  on($("doubleBtn"),"click",function(){pct=Math.min(380,pct*2);show("Exato: o dobro, sem chute e sem erro. É assim que número acerta de primeira.")});
+  on($("resetSizeBtn"),"click",function(){pct=100;show("De volta ao tamanho original: 100%.")});
+  show("");
+ }catch(err){}
+})();
+
+/* ---------- IX. CÓDIGO — JOGOS (isolado) ---------- */
+(function(){
+ try{
+  var ALPHA="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  function numOf(ch){var b=ch.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();var i=ALPHA.indexOf(b);return i>=0?i+1:null}
+  function plain(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase()}
+  var CH=[["12 21 1","LUA"],["19 15 12","SOL"],["13 1 18","MAR"],["3 1 19 1","CASA"],["6 12 15 18","FLOR"],["2 15 12 1","BOLA"],["16 1 20 15","PATO"],["7 1 20 15","GATO"],["12 5 1 15","LEÃO"],["13 5 12","MEL"],["16 1 26","PAZ"],["3 1 4 5 18 14 15","CADERNO · difícil"],["13 15 3 8 9 12 1","MOCHILA · difícil"],["5 19 20 18 5 12 1","ESTRELA · próxima rodada"],["15 22 5 12 8 1","OVELHA · próxima rodada"]];
+  var gc=$("gameChips");if(!gc)return;
+  CH.forEach(function(c){var b=document.createElement("button");b.type="button";b.className="chip mono";b.textContent=c[0];b.addEventListener("click",function(){$("gameWord").textContent=c[0]+"  →  “ "+c[1]+" ”"});gc.appendChild(b)});
+  var PAIRS=[["LUA","SOL"],["MAR","PAZ"],["CASA","BOLA"],["PATO","GATO"],["MEL","SOL"],["FLOR","BOLA"],["LEÃO","PATO"],["CASA","FLOR"],["CADERNO","MOCHILA"],["ESTRELA","OVELHA"]];
+  var team=false,idx=0,score={p1:0,p2:0,team:0},solved={p1:false,p2:false};
+  function codeOf(w){return w.split("").map(function(ch){return numOf(ch)}).join(" ")}
+  function newRound(){var n=Math.floor(Math.random()*PAIRS.length);if(PAIRS.length>1&&n===idx)n=(n+1)%PAIRS.length;idx=n;$("code1").textContent=codeOf(PAIRS[idx][0]);$("code2").textContent=codeOf(PAIRS[idx][1]);$("ans1").value="";$("ans2").value="";$("msg1").textContent="";$("msg2").textContent="";solved={p1:false,p2:false}}
+  function check(p){var target=PAIRS[idx][p-1],ans=$(p===1?"ans1":"ans2").value.trim(),msg=$(p===1?"msg1":"msg2"),key=p===1?"p1":"p2";
+   if(!ans){msg.textContent="Digite a palavra primeiro.";return}
+   if(plain(ans)===plain(target)){if(!solved[key]){solved[key]=true;if(team){score.team++;$("scoreTeam").textContent=score.team}else if(p===1){score.p1++;$("score1").textContent=score.p1}else{score.p2++;$("score2").textContent=score.p2}}
+    msg.textContent="Isso mesmo: "+target+"! O código tem "+target.length+" números, e a palavra tem "+target.length+" letras."}
+   else{msg.textContent="Ainda não. Dica: a palavra tem "+target.length+" letras (conte os números). Olhe a tabelinha no slide I e tente de novo."}}
+  on($("check1"),"click",function(){check(1)});on($("check2"),"click",function(){check(2)});
+  on($("ans1"),"keydown",function(e){if(e.key==="Enter")check(1)});on($("ans2"),"keydown",function(e){if(e.key==="Enter")check(2)});
+  on($("newRoundBtn"),"click",newRound);
+  on($("modeCompete"),"click",function(){team=false;this.classList.add("on");$("modeTeam").classList.remove("on");$("teamCard").hidden=true});
+  on($("modeTeam"),"click",function(){team=true;this.classList.add("on");$("modeCompete").classList.remove("on");$("teamCard").hidden=false});
+  newRound();
+  var GW="pneumoultramicroscopicossilicovulcanoconiótico",nums=GW.split("").map(function(ch){return numOf(ch)}),blocks=[];
+  for(var i=0;i<nums.length;i+=10)blocks.push(nums.slice(i,i+10).join(" "));
+  $("giantNums").textContent=blocks.join("   ·   ")+"  ("+nums.length+" números para "+GW.length+" letras)";
+  ["pneu","mo","ul","tra","mi","cros","có","pi","cos","si","li","co","vul","ca","no","co","ni","ó","ti","co"].forEach(function(s){var d=document.createElement("span");d.className="syl";d.textContent=s;$("giantSyl").appendChild(d)});
+  on($("giantToggle"),"click",function(){var w=$("giantWrap"),open=w.hidden;w.hidden=!open;this.setAttribute("aria-expanded",String(open));this.textContent=open?"➖ Fechar a maior palavra":"➕ A maior palavra do português — em números"});
+ }catch(err){}
+})();
+
+/* ---------- X. ROMANOS (isolado) ---------- */
+(function(){
+ try{
+  var grid=$("romanGrid");if(!grid)return;
+  [["I",1],["V",5],["X",10],["L",50],["C",100]].forEach(function(r){var cell=document.createElement("div");cell.className="roman-cell";var a=document.createElement("div");a.className="rl";a.textContent=r[0];var b=document.createElement("div");b.className="rn2";b.textContent="= "+r[1];cell.appendChild(a);cell.appendChild(b);grid.appendChild(cell)});
+  var quiz=$("romanQuiz");
+  [["X + V","XV",15],["V + I + I","VII",7],["X − I","IX",9],["L + X","LX",60],["C − X","XC",90]].forEach(function(q){
+   var wrap=document.createElement("div");var p=document.createElement("p");p.style.cssText="font-weight:900;font-size:1.1rem;margin:12px 0 4px";p.textContent=q[0]+" = ?";
+   var btn=document.createElement("button");btn.type="button";btn.textContent="Ver a resposta";
+   var ans=document.createElement("p");ans.className="small";ans.style.cssText="font-weight:700;color:var(--ink);margin:6px 0 0";ans.hidden=true;ans.textContent="Resposta: "+q[0]+" = "+q[1]+" — o número "+q[2]+".";
+   btn.addEventListener("click",function(){ans.hidden=!ans.hidden;btn.textContent=ans.hidden?"Ver a resposta":"Esconder a resposta"});
+   wrap.appendChild(p);wrap.appendChild(btn);wrap.appendChild(ans);quiz.appendChild(wrap)});
+ }catch(err){}
+})();
+
+/* ---------- XI. FRANCÊS (isolado) ---------- */
+(function(){
+ try{
+  var grid=$("frGrid");if(!grid)return;
+  [["jaune","amarelo","fala mais ou menos “jône”","rgb(255,204,0)"],["noir","preto","fala mais ou menos “noár”","rgb(25,25,30)"],["rouge","vermelho","fala mais ou menos “ruje”","rgb(214,58,47)"],["bleu","azul","fala mais ou menos “blê”","rgb(43,80,200)"],["vert","verde","fala mais ou menos “vér”","rgb(46,139,58)"],["blanc","branco","fala mais ou menos “blã”","rgb(255,255,255)"]].forEach(function(f){
+   var card=document.createElement("div");card.className="fr-card";
+   var col=document.createElement("div");col.className="fr-color";col.style.background=f[3];
+   var body=document.createElement("div");body.className="fr-body";
+   var w=document.createElement("div");w.className="fr-word";w.textContent=f[0];
+   var s=document.createElement("div");s.className="fr-say";s.textContent=f[2];
+   var pt=document.createElement("div");pt.style.fontWeight="800";pt.textContent="= "+f[1];
+   var b=document.createElement("button");b.type="button";b.textContent="Ouvir";b.style.cssText="margin-top:8px;min-height:44px";b.setAttribute("aria-label","Ouvir a palavra "+f[0]+" em francês");
+   b.addEventListener("click",function(){try{var u=new SpeechSynthesisUtterance(f[0]);u.lang="fr-FR";u.rate=0.85;window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}catch(e){}});
+   body.appendChild(w);body.appendChild(s);body.appendChild(pt);body.appendChild(b);
+   card.appendChild(col);card.appendChild(body);grid.appendChild(card)});
+ }catch(err){}
+})();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+</body>
+</html>
