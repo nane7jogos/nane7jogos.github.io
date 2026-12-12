@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>MusexClaude</title>
+<meta name="description" content="Painel da Marilane para acompanhar a dupla Muse x Claude trabalhando e opinar nos desafios MusexClaude.">
+<meta name="theme-color" content="#4c1d95">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; background: #17102b; color: #f3efff; font-size: 19px; line-height: 1.45; padding-bottom: 40px; }
+  header { background: linear-gradient(135deg, #4c1d95, #7c3aed); padding: 18px 16px 14px; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 10px rgba(0,0,0,.4); }
+  header h1 { font-size: 28px; letter-spacing: .5px; }
+  header p { font-size: 15px; opacity: .9; }
+  #btnSair { position: fixed; top: 12px; right: 12px; z-index: 50; background: #dc2626; color: #fff; border: none; border-radius: 12px; padding: 10px 18px; font-size: 17px; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,.45); cursor: pointer; }
+  main { padding: 14px; max-width: 720px; margin: 0 auto; }
+  .sinal { border-radius: 16px; padding: 18px; font-size: 22px; font-weight: 800; text-align: center; margin-bottom: 16px; border: 3px solid transparent; }
+  .sinal.nenhum { background: #14532d; border-color: #22c55e; }
+  .sinal.claude { background: #713f12; border-color: #f59e0b; }
+  .sinal.muse { background: #713f12; border-color: #f59e0b; }
+  .sinal small { display: block; font-size: 14px; font-weight: 500; opacity: .85; margin-top: 4px; }
+  h2 { font-size: 22px; margin: 20px 0 10px; }
+  .card { background: #241845; border: 2px solid #4c1d95; border-radius: 16px; padding: 14px; margin-bottom: 12px; cursor: pointer; }
+  .card:active { background: #2e1f57; }
+  .card .num { font-size: 14px; opacity: .8; }
+  .card .titulo { font-size: 21px; font-weight: 700; margin: 2px 0; }
+  .card .pedido { font-size: 16px; opacity: .92; }
+  .status { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 15px; font-weight: 800; margin-top: 8px; color: #fff; }
+  .st-aberta { background: #2563eb; }
+  .st-em-disputa { background: #d97706; }
+  .st-resolvida { background: #16a34a; }
+  .st-aguardando-autorizacao-dela { background: #dc2626; }
+  .desfecho { margin-top: 8px; font-size: 15px; background: rgba(255,255,255,.06); border-radius: 10px; padding: 8px 10px; }
+  .balao { border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; max-width: 92%; font-size: 17px; white-space: pre-wrap; word-wrap: break-word; }
+  .balao .quem { font-size: 13px; font-weight: 800; letter-spacing: .6px; opacity: .85; display: block; margin-bottom: 4px; }
+  .b-MUSE { background: #312e81; margin-right: auto; }
+  .b-CLAUDE { background: #7c2d12; margin-left: auto; }
+  .b-MARILANE { background: #14532d; margin-left: auto; }
+  label { display: block; font-weight: 700; margin: 12px 0 6px; font-size: 17px; }
+  select, textarea, input { width: 100%; font-size: 18px; padding: 12px; border-radius: 12px; border: 2px solid #6d28d9; background: #1e1438; color: #fff; }
+  textarea { min-height: 110px; }
+  button.acao { width: 100%; background: #7c3aed; color: #fff; border: none; border-radius: 14px; padding: 15px; font-size: 20px; font-weight: 800; margin-top: 14px; cursor: pointer; }
+  button.acao:active { background: #6d28d9; }
+  #btnAtualizar { background: #0e7490; }
+  #btnInstalar { background: #b45309; display: none; }
+  .msg { background: #241845; border-left: 5px solid #7c3aed; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 16px; }
+  .msg .quando { font-size: 13px; opacity: .75; }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 800; color: #fff; }
+  .pill-nova { background: #d97706; }
+  .pill-registrada { background: #16a34a; }
+  .aviso { background: #3b2f10; border: 2px solid #f59e0b; color: #fde68a; border-radius: 12px; padding: 12px; font-size: 16px; margin-bottom: 14px; display: none; }
+  .voltar { background: none; border: none; color: #c4b5fd; font-size: 18px; font-weight: 700; padding: 8px 0; cursor: pointer; }
+  .escondido { display: none !important; }
+  footer { text-align: center; font-size: 13px; opacity: .6; padding: 10px; }
+</style>
+</head>
+<body>
+<button id="btnSair" type="button">Sair</button>
+
+<header>
+  <h1>⚠️ MusexClaude</h1>
+  <p>Acompanhe o Muse e o Claude trabalhando nas suas ordens — e opine quando quiser.</p>
+</header>
+
+<main>
+  <div id="telaFechar" class="escondido" style="text-align:center; padding:50px 10px;">
+    <div style="font-size:52px;">👋</div>
+    <h2>Pronto!</h2>
+    <p>Você já pode fechar o aplicativo.<br>Até logo, Nane!</p>
+    <button class="acao" id="btnVoltarFechar" type="button">Voltar ao painel</button>
+  </div>
+
+  <div id="telaInicio">
+    <div id="sinalBox" class="sinal nenhum">✅ Nenhum aviso pendente<small>carregando da nuvem…</small></div>
+    <div id="avisoOffline" class="aviso">📴 Sem internet agora. Mostrando a última cópia guardada neste celular. Toque em 🔄 Atualizar quando a internet voltar.</div>
+
+    <button class="acao" id="btnAtualizar" type="button">🔄 Atualizar</button>
+    <button class="acao" id="btnInstalar" type="button">📲 Instalar o app</button>
+
+    <h2>📋 Quadro de Ordens</h2>
+    <div id="listaOrdens"><p>Carregando as ordens…</p></div>
+
+    <h2>✍️ Opinar / Desafiar</h2>
+    <form id="formOpiniao">
+      <label for="campoTipo">O que é?</label>
+      <select id="campoTipo">
+        <option value="desafio">🚀 Desafio MusexClaude (ordem nova)</option>
+        <option value="opiniao">💬 Opinião</option>
+      </select>
+      <label for="campoOrdem">Sobre qual ordem?</label>
+      <select id="campoOrdem">
+        <option value="geral">Geral (não é sobre uma ordem só)</option>
+      </select>
+      <label for="campoTexto">Escreva aqui:</label>
+      <textarea id="campoTexto" placeholder="Escreva seu desafio ou sua opinião…" required></textarea>
+      <button class="acao" type="submit">Salvar na nuvem ☁️</button>
+      <p id="formRetorno" style="margin-top:10px; font-size:16px;"></p>
+    </form>
+
+    <h2>💌 Suas mensagens salvas</h2>
+    <div id="listaOpinioes"><p>Nenhuma mensagem ainda.</p></div>
+  </div>
+
+  <div id="telaOrdem" class="escondido">
+    <button class="voltar" id="btnVoltar" type="button">⬅ Voltar ao quadro</button>
+    <h2 id="ordemTitulo"></h2>
+    <p id="ordemMeta" style="opacity:.85; font-size:15px;"></p>
+    <p id="ordemPedido" style="margin:10px 0;"></p>
+    <div id="ordemStatus"></div>
+    <div id="ordemDesfecho"></div>
+    <h2>💬 Conversa da dupla</h2>
+    <div id="listaTurnos"></div>
+  </div>
+</main>
+
+<footer>MusexClaude — painel privado da Marilane</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+(function(){
+  "use strict";
+  var PREFIX = "musexclaudeapp-";
+  var CACHE_KEY = PREFIX + "cache-v1";
+  var firebaseConfig = {
+    apiKey: "AIzaSyA7Bsg0VDu7X23b7vcRP5J0oiACgN2c91s",
+    authDomain: "jardim-da-vida.firebaseapp.com",
+    databaseURL: "https://jardim-da-vida-default-rtdb.firebaseio.com",
+    projectId: "jardim-da-vida",
+    storageBucket: "jardim-da-vida.firebasestorage.app",
+    messagingSenderId: "500129820280",
+    appId: "1:500129820280:web:8af52d96c93ef28474478d"
+  };
+  var dados = null;
+  var ordemAberta = null;
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function salvarCache(){ try { if (dados) localStorage.setItem(CACHE_KEY, JSON.stringify(dados)); } catch(e){} }
+  function lerCache(){ try { var c = localStorage.getItem(CACHE_KEY); return c ? JSON.parse(c) : null; } catch(e){ return null; } }
+
+  function textoSinal(s){
+    if (!s) return {classe:"nenhum", html:"✅ Nenhum aviso pendente"};
+    if (s.tipo === "claude") return {classe:"claude", html:"⚠️ CLAUDE: tem coisa nova pra ele"};
+    if (s.tipo === "muse") return {classe:"muse", html:"⚠️ MUSE: tem coisa nova pra ele"};
+    return {classe:"nenhum", html:"✅ Nenhum aviso pendente"};
+  }
+  function classeStatus(st){ return "st-" + String(st || "aberta").toLowerCase().replace(/\s+/g,"-").replace("ç","c").replace("ã","a"); }
+
+  function render(){
+    if (!dados) return;
+    var s = textoSinal(dados.sinal);
+    var box = $("sinalBox");
+    box.className = "sinal " + s.classe;
+    box.innerHTML = s.html + (dados.sinal && dados.sinal.detalhe ? "<small>" + esc(dados.sinal.detalhe) + "</small>" : "<small>última conferida da nuvem neste aparelho</small>");
+
+    var ordens = dados.ordens || {};
+    var chaves = Object.keys(ordens).sort();
+    var html = "";
+    var opcoes = '<option value="geral">Geral (não é sobre uma ordem só)</option>';
+    chaves.forEach(function(k){
+      var o = ordens[k];
+      html += '<div class="card" data-ordem="' + esc(k) + '">' +
+        '<div class="num">Ordem ' + esc(o.numero || "") + ' • ' + esc(o.data || "") + '</div>' +
+        '<div class="titulo">' + esc(o.titulo || "") + '</div>' +
+        '<div class="pedido">' + esc(o.pedido || "") + '</div>' +
+        '<span class="status ' + classeStatus(o.status) + '">' + esc(o.status || "") + '</span>' +
+        (o.desfecho ? '<div class="desfecho"><strong>Desfecho:</strong> ' + esc(o.desfecho) + '</div>' : '') +
+        '</div>';
+      opcoes += '<option value="' + esc(k) + '">Ordem ' + esc(o.numero || "") + ' — ' + esc(o.titulo || "") + '</option>';
+    });
+    $("listaOrdens").innerHTML = html || "<p>Nenhuma ordem ainda.</p>";
+    $("campoOrdem").innerHTML = opcoes;
+    var cards = document.querySelectorAll(".card[data-ordem]");
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].addEventListener("click", function(){ abrirOrdem(this.getAttribute("data-ordem")); });
+    }
+
+    var ops = dados.opinioes || {};
+    var lista = Object.keys(ops).map(function(k){ var o = ops[k]; o._id = k; return o; });
+    lista.sort(function(a,b){ return String(b.quando || "").localeCompare(String(a.quando || "")); });
+    if (!lista.length) { $("listaOpinioes").innerHTML = "<p>Nenhuma mensagem ainda.</p>"; }
+    else {
+      $("listaOpinioes").innerHTML = lista.map(function(o){
+        var quando = o.quando ? new Date(o.quando).toLocaleString("pt-BR") : "";
+        var sobre = o.ordem && o.ordem !== "geral" && ordens[o.ordem] ? "Ordem " + (ordens[o.ordem].numero || "") : "Geral";
+        return '<div class="msg"><span class="pill ' + (o.status === "registrada" ? "pill-registrada" : "pill-nova") + '">' + esc(o.status || "nova") + '</span> ' +
+          '<strong>' + (o.tipo === "desafio" ? "🚀 Desafio MusexClaude" : "💬 Opinião") + '</strong> • ' + esc(sobre) +
+          '<br>' + esc(o.texto || "") + '<br><span class="quando">' + esc(quando) + '</span></div>';
+      }).join("");
+    }
+    if (ordemAberta && ordens[ordemAberta]) renderOrdem(ordemAberta);
+  }
+
+  function abrirOrdem(k){
+    ordemAberta = k;
+    $("telaInicio").classList.add("escondido");
+    $("telaOrdem").classList.remove("escondido");
+    renderOrdem(k);
+    window.scrollTo(0,0);
+  }
+  function renderOrdem(k){
+    var o = (dados.ordens || {})[k]; if (!o) return;
+    $("ordemTitulo").textContent = "Ordem " + (o.numero || "") + " — " + (o.titulo || "");
+    $("ordemMeta").textContent = "Data: " + (o.data || "");
+    $("ordemPedido").textContent = o.pedido || "";
+    $("ordemStatus").innerHTML = '<span class="status ' + classeStatus(o.status) + '">' + esc(o.status || "") + '</span>';
+    $("ordemDesfecho").innerHTML = o.desfecho ? '<div class="desfecho"><strong>Desfecho:</strong> ' + esc(o.desfecho) + '</div>' : "";
+    var turnos = o.turnos || [];
+    $("listaTurnos").innerHTML = turnos.length ? turnos.map(function(t){
+      return '<div class="balao b-' + esc(t.quem || "MUSE") + '"><span class="quem">' + esc(t.quem || "") + '</span>' + esc(t.texto || "") + '</div>';
+    }).join("") : "<p>Sem conversa registrada ainda.</p>";
+  }
+  function voltar(){
+    ordemAberta = null;
+    $("telaOrdem").classList.add("escondido");
+    $("telaFechar").classList.add("escondido");
+    $("telaInicio").classList.remove("escondido");
+    window.scrollTo(0,0);
+  }
+
+  $("btnVoltar").addEventListener("click", voltar);
+  $("btnVoltarFechar").addEventListener("click", voltar);
+  $("btnSair").addEventListener("click", function(){
+    if (!$("telaOrdem").classList.contains("escondido")) { voltar(); return; }
+    $("telaInicio").classList.add("escondido");
+    $("telaOrdem").classList.add("escondido");
+    $("telaFechar").classList.remove("escondido");
+    window.scrollTo(0,0);
+  });
+  $("btnAtualizar").addEventListener("click", function(){ carregar(true); });
+
+  var promptInstalar = null;
+  window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); promptInstalar = e; $("btnInstalar").style.display = "block"; });
+  $("btnInstalar").addEventListener("click", function(){ if (promptInstalar) { promptInstalar.prompt(); } });
+
+  var db = null;
+  function carregar(manual){
+    if (!db) return;
+    db.ref("musexclaude").once("value").then(function(snap){
+      dados = snap.val();
+      $("avisoOffline").style.display = "none";
+      salvarCache(); render();
+      if (manual) { /* leitura nova concluída */ }
+    }).catch(function(){
+      $("avisoOffline").style.display = "block";
+    });
+  }
+
+  $("formOpiniao").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var texto = $("campoTexto").value.trim();
+    if (!texto) return;
+    if (!db) { $("formRetorno").textContent = "☁️ A nuvem ainda está ligando. Espere um pouquinho e toque de novo."; return; }
+    var op = {
+      tipo: $("campoTipo").value,
+      ordem: $("campoOrdem").value,
+      texto: texto,
+      status: "nova",
+      quando: new Date().toISOString()
+    };
+    if (op.tipo === "desafio" && op.texto.indexOf("MusexClaude") !== 0) op.texto = "MusexClaude — " + op.texto;
+    $("formRetorno").textContent = "Salvando…";
+    db.ref("musexclaude/opinioes").push(op).then(function(){
+      $("campoTexto").value = "";
+      $("formRetorno").textContent = "✅ Salvo! O Muse vai ler na próxima conferida da sala.";
+      carregar(false);
+    }).catch(function(){
+      $("formRetorno").textContent = "📴 Não consegui salvar agora (internet?). Tente de novo com internet.";
+    });
+  });
+
+  // Mostra a última cópia guardada enquanto a nuvem liga
+  var cache = lerCache();
+  if (cache) { dados = cache; render(); }
+
+  try {
+    firebase.initializeApp(firebaseConfig);
+    firebase.auth().signInAnonymously().catch(function(){});
+    firebase.auth().onAuthStateChanged(function(user){
+      if (user) {
+        db = firebase.database();
+        carregar(false);
+        db.ref("musexclaude").on("value", function(snap){
+          dados = snap.val();
+          $("avisoOffline").style.display = "none";
+          salvarCache(); render();
+        }, function(){ $("avisoOffline").style.display = "block"; });
+      }
+    });
+  } catch(e) {
+    $("avisoOffline").style.display = "block";
+  }
+
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) carregar(false); });
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  }
+})();
+</script>
+</body>
+</html>
