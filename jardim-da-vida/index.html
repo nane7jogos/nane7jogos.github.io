@@ -75,6 +75,13 @@ h1,h2,h3{margin:.2em 0;}
 /* ---------- Cartões ---------- */
 .card{background:var(--surface); border:1.5px solid var(--border); border-radius:var(--radius);
   padding:1rem; margin:.7rem 0;}
+/* ---------- Cartões recolhíveis (só o título; um toque abre) ---------- */
+.collapse-head{display:flex; align-items:center; justify-content:space-between; gap:.6rem; cursor:pointer;}
+.collapse-head h3{flex:1 1 auto; min-width:0;}
+.collapse-chev{flex:0 0 auto; font-size:1rem; color:var(--dim); transition:transform .25s;}
+.card.collapsible.open .collapse-chev{transform:rotate(180deg);}
+.card.collapsible .collapse-body{display:none; margin-top:.6rem;}
+.card.collapsible.open .collapse-body{display:block;}
 .action-card{display:flex; gap:.8rem; align-items:center; background:var(--surface);
   border:1.5px solid var(--border); border-radius:var(--radius); padding:.75rem .85rem; margin:.55rem 0;}
 .sticker{flex:0 0 auto; width:3.7rem; height:3.7rem; border-radius:16px; display:flex; flex-direction:column;
@@ -758,7 +765,7 @@ window.PAMMusic = Music;
 
 <script>
 /* ============================ DECK DE SLIDES ============================ */
-var ui = { daughterId: "maria", slide: 0 };
+var ui = { daughterId: "maria", slide: 0, openCards: {} };
 /* Visão travada: o slide sempre mostra a pessoa do vínculo, e só ela. */
 if(personLock.memberId) ui.daughterId = personLock.memberId;
 var SLIDE_NAMES = ["inicio","w1","w2","w3","w4","w5","potinho","premios","perfil","memorias"];
@@ -907,11 +914,6 @@ function slideInicio(d){
         '<button class="btn" data-cheer="quero_ajudar">Quero ajudar!</button>' +
       '</div></div>' +
     myClaimsHTML(d) +
-    '<div class="card"><h3>Tenha o app no seu celular 📱</h3>' +
-      '<p class="dim small">Instale para abrir em tela cheia, com ícone próprio, mesmo sem internet.</p>' +
-      '<button class="btn primary" id="installBtn">Instalar o app</button> ' +
-      '<button class="btn" id="downloadBtn">Baixar o jogo</button>' +
-      '<p class="dim small">No Chrome: menu ⋮ → “Instalar app”. Cada celular guarda o seu próprio jardim.</p></div>' +
     /* Na visão travada NÃO há botão de administrador: a única porta é o
        cadeado discreto no slide Meu perfil, com a senha. */
     (locked ? '' : '<button class="btn" id="momEntryBtn" style="margin:.4rem 0 1rem">🔒 Modo Administrador</button>') +
@@ -924,14 +926,30 @@ function claimStatusLabel(c){
   if(st === "visto") return "👀 O administrador viu";
   return "⏳ Esperando o administrador ver";
 }
+/* Cartão recolhível: nasce fechado, mostrando só o título (e um selo
+   opcional); tocar no título abre/fecha. O estado aberto fica guardado
+   em ui.openCards (na memória), então uma atualização vinda da nuvem —
+   que redesenha a tela — não fecha o que a pessoa acabou de abrir. */
+function collapsibleCard(id, title, bodyHTML, badgeHTML){
+  var open = !!(ui.openCards && ui.openCards[id]);
+  return '<div class="card collapsible' + (open ? ' open' : '') + '" data-collapse-card="' + id + '">' +
+    '<div class="collapse-head" data-collapse-toggle="' + id + '" role="button" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+      '<h3>' + title + '</h3>' +
+      '<span style="display:inline-flex; align-items:center; gap:.45rem">' + (badgeHTML || '') + '<span class="collapse-chev">▾</span></span>' +
+    '</div>' +
+    '<div class="collapse-body">' + bodyHTML + '</div></div>';
+}
 function myClaimsHTML(d){
   var mine = state.cheers.filter(function(c){ return c.daughterId === d.id; });
   if(!mine.length) return "";
-  return '<div class="card"><h3>Meus avisinhos 💌</h3>' + mine.slice(-6).reverse().map(function(c){
+  var pending = mine.filter(function(c){ return (c.status || "pendente") === "pendente"; }).length;
+  var badge = pending ? '<span class="badge gold">⏳ ' + pending + ' esperando</span>' : '';
+  var body = mine.slice(-6).reverse().map(function(c){
     var a = c.actionId ? actionById(c.actionId) : null;
     return '<div class="list-row"><span>' + esc(CHEERS[c.kind] || "Avisinho") + (a ? ' — <strong>' + esc(a.title) + '</strong>' : '') +
       '<div class="dim small">' + claimStatusLabel(c) + '</div></span><span class="dim small">' + fmtDate(c.at) + '</span></div>';
-  }).join("") + '</div>';
+  }).join("");
+  return collapsibleCard("avisinhos", "Meus avisinhos 💌", body, badge);
 }
 function slideWorld(d, w){
   var acts = memberRoundActions(d).filter(function(a){ return a.worldId===w.id; });
@@ -987,12 +1005,12 @@ function slidePremios(d){
   } else if(!done){
     html += '<div class="card dim">Complete o Álbum nº ' + round + ' para liberar as raspadinhas de prêmio.</div>' + albumProgressHTML(d);
   }
-  html += '<div class="card"><h3>🗝️ Cofre de Sonhos</h3>' +
+  html += collapsibleCard("cofre", "🗝️ Cofre de Sonhos",
     (d.vault.length ? d.vault.map(function(pid){
       var p = state.prizes.find(function(x){ return x.id===pid; });
       return p ? '<div>💭 ' + esc(p.title) + ' <span class="dim small">— meta do próximo álbum</span></div>' : '';
-    }).join("") : '<p class="dim small">Os prêmios não escolhidos ficam guardados aqui como sonhos para o próximo álbum.</p>') +
-    '</div></div>';
+    }).join("") : '<p class="dim small">Os prêmios não escolhidos ficam guardados aqui como sonhos para o próximo álbum.</p>')) +
+    '</div>';
   return html;
 }
 function slidePerfil(d){
@@ -1022,19 +1040,19 @@ function slideMemorias(d){
   var locked = isLockedView();
   var html = '<div class="slide-inner"><h2 style="margin-top:1.6rem">💌 ' + (locked ? 'Minhas memórias e cartas' : 'Memórias e Cartas da Mamãe') + '</h2>' +
     '<div style="display:flex; gap:.5rem; flex-wrap:wrap">' + daughterChips() + '</div>';
-  html += '<div class="card"><h3>' + (locked ? 'Cartas para mim' : 'Cartas da Mamãe') + '</h3>' + state.worlds.map(function(w){
+  html += collapsibleCard("cartas", (locked ? 'Cartas para mim' : 'Cartas da Mamãe'), state.worlds.map(function(w){
     var open = worldComplete(d, w.id), body = state.letters[w.id] || "";
     if(open) return '<div style="margin:.5rem 0"><strong>' + esc(w.name) + '</strong><div class="dim" style="white-space:pre-wrap">' + (body ? esc(body) : (locked ? 'Ainda vai chegar uma carta aqui…' : 'A mamãe ainda vai escrever esta carta…')) + '</div></div>';
     return '<div style="margin:.5rem 0" class="dim">🔒 Complete o mundo <strong>' + esc(w.name) + '</strong> para abrir a carta.</div>';
-  }).join("") + '</div>';
-  html += '<div class="card"><h3>Flores que já floresceram</h3>' +
+  }).join(""));
+  html += collapsibleCard("flores", "Flores que já floresceram",
     (d.awards.length ? d.awards.slice(0,30).map(function(aw){
       var a = actionById(aw.actionId); if(!a) return "";
       return '<div class="list-row"><span>' + (ICONS[a.icon]||"🌷") + ' <strong>' + esc(a.title) + '</strong>' +
         (aw.credit ? ' <span class="badge gold">virou crédito</span>' : ' <span class="badge">' + (tierOf({bronze:1,prata:2,ouro:3,diamante:4}[aw.tier]||0).label) + '</span>') +
         (aw.phrase ? '<div class="dim small">“' + esc(aw.phrase) + '”</div>' : '') +
         '</span><span class="dim small">' + fmtDate(aw.at) + '</span></div>';
-    }).join("") : '<p class="dim small">Nenhuma flor ainda — a primeira está a caminho.</p>') + '</div></div>';
+    }).join("") : '<p class="dim small">Nenhuma flor ainda — a primeira está a caminho.</p>')) + '</div>';
   return html;
 }
 function renderDeck(){
@@ -1084,8 +1102,16 @@ function bindDeckEvents(){
   var oa = $("#openAlbumBtn"); if(oa) oa.addEventListener("click", openAlbum);
   var gs = $("#goScratchBtn"); if(gs) gs.addEventListener("click", function(){ goToSlide(7); });
   var me = $("#momEntryBtn"); if(me) me.addEventListener("click", openMom);
-  var ib = $("#installBtn"); if(ib) ib.addEventListener("click", installApp);
-  var db = $("#downloadBtn"); if(db) db.addEventListener("click", downloadApp);
+  /* Cartões recolhíveis: tocar no título abre/fecha (sem redesenhar). */
+  deck.querySelectorAll("[data-collapse-toggle]").forEach(function(h){
+    h.addEventListener("click", function(){
+      var card = h.closest("[data-collapse-card]"); if(!card) return;
+      var open = card.classList.toggle("open");
+      ui.openCards = ui.openCards || {};
+      ui.openCards[h.getAttribute("data-collapse-toggle")] = open;
+      h.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  });
   var ep = $("#exchPointBtn"); if(ep) ep.addEventListener("click", function(){
     var d = daughter(ui.daughterId), r = state.rules;
     if(d.credits >= r.creditsForPoint){ d.credits -= r.creditsForPoint; d.points += 1; save(); renderDeck(); toast("Trocou " + r.creditsForPoint + " créditos por 1 ponto! ⭐"); }
@@ -1736,25 +1762,6 @@ document.getElementById("sairBtn").addEventListener("click", function(){
 document.getElementById("byeBack").addEventListener("click", function(){
   $("#byeOverlay").classList.remove("open");
 });
-var deferredInstall = null;
-window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferredInstall = e; });
-function installApp(){
-  if(deferredInstall){
-    deferredInstall.prompt();
-    deferredInstall.userChoice.then(function(){ deferredInstall = null; });
-  } else {
-    toast("No Chrome: toque no menu ⋮ e depois em “Instalar app”.");
-  }
-}
-function downloadApp(){
-  fetch(window.location.href).then(function(r){ return r.blob(); }).then(function(blob){
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "jardim-da-vida.html";
-    a.click();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
-  }).catch(function(){ toast("Não consegui baixar agora. Tente pelo menu do Chrome."); });
-}
 var deckEl = document.getElementById("deck");
 deckEl.addEventListener("scroll", function(){
   var idx = Math.round(deckEl.scrollLeft / Math.max(1, deckEl.clientWidth));

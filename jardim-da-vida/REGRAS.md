@@ -117,6 +117,11 @@ Para ninguém precisar preencher um monte de coisas antes de começar, o aplicat
   - **"Quero ajudar!"** — vira um avisinho de oferta de ajuda, sem ação.
   - **"Consegui!"** também aparece em cada ação dos mundos — aí o avisinho já nasce com aquela ação escolhida.
   - Ela acompanha os próprios avisinhos no cartão **"Meus avisinhos"** do slide Início: ⏳ esperando, ⭐ aprovado (ponto dado) ou 🌷 visto.
+- **Cartões recolhíveis (compactos)**: os cartões de lista informativa nascem **fechados, mostrando só o título** — um toque no título abre, outro toque fecha:
+  - **"Meus avisinhos"** (slide Início) — com um selinho **"⏳ N esperando"** no título enquanto houver avisinhos pendentes. Avisinho novo ou aprovado **atualiza a lista e o selinho mesmo com o cartão fechado**.
+  - **"🗝️ Cofre de Sonhos"** (slide Prêmios), **"Cartas da Mamãe"** e **"Flores que já floresceram"** (slide Memórias).
+  - **Nunca recolhem**: os botões de avisinho ("Fiz sozinha! / Consegui! / Quero ajudar!"), o cabeçalho do jardim/pontos, o álbum, a edição de perfil e os controles do administrador.
+  - O cartão aberto **continua aberto** quando a tela redesenha (ex.: chegada de novidade pela nuvem); ao fechar e reabrir o app, todos voltam a nascer fechados.
 - **Perfil individual**: no slide "Meu perfil", cada um muda **só o dele** — nome de carinho, **cor do jardim (8 cores)**, **estilo (6 estilos: Flores, Estrelas, Corações, Lua e noite, Sol, Brilhos)** e o **próprio alvo** — **sem senha** e sem tocar no perfil dos outros nem nas regras do administrador.
 
 ## 9A. Links pessoais e visão travada
@@ -172,8 +177,7 @@ Para ninguém precisar preencher um monte de coisas antes de começar, o aplicat
 ## 12. Aplicativo independente (PWA) e instalação
 
 - É um **aplicativo independente**: abre em tela cheia, com ícone próprio (jardim com flores, fundo verde-jardim até as bordas), e **funciona sem internet** depois de instalado. Não é um aplicativo da Play Store.
-- Na primeira página há a seção **"Tenha o app no seu celular"**, com **"Instalar o app"** e **"Baixar o jogo"**.
-- Para instalar no Android: abrir o endereço no **Chrome** → menu **⋮** → **"Instalar app"**. No iPhone: **Safari** → Compartilhar → "Adicionar à Tela de Início".
+- **O cartão "Tenha o app no seu celular" foi removido** (a família já instalou o app em todos os celulares; o cartão só ocupava espaço na primeira página). A instalação continua possível pelo navegador, quando alguém precisar: no Android, abrir o endereço no **Chrome** → menu **⋮** → **"Instalar app"**. No iPhone: **Safari** → Compartilhar → "Adicionar à Tela de Início".
 - **Cada celular guarda a sua cópia do jardim** e, com internet, **sincroniza com a nuvem da família** (ver seção 9B): pontos, figurinhas, perfis e avisinhos aparecem nos outros celulares. Sem internet, cada aparelho segue com os seus dados locais e sincroniza quando a internet voltar. A cópia manual (**Exportar/Importar cópia** no Modo Administrador → Ajustes) continua existindo como segurança extra.
 
 ## 13. Regras técnicas (nunca quebrar)
@@ -185,7 +189,7 @@ Para ninguém precisar preencher um monte de coisas antes de começar, o aplicat
   - Sessão do administrador: `pontosamadurecimento-momsession` (sessionStorage)
   - Vínculo do link pessoal: `pontosamadurecimento-personlock` (localStorage) — ver seção 9A
   - Metadados da nuvem (carimbos e últimas versões sincronizadas por seção): `pontosamadurecimento-syncmeta` (localStorage) — ver seção 9B. A **senha do administrador nunca entra** nesse arquivo nem vai para a nuvem.
-  - Cache do service worker: `pontosamadurecimento-v5`
+  - Cache do service worker: `pontosamadurecimento-v7`
   - Prefixo conferido contra todos os jogos existentes (qgd-, setecraft, pulapula3d/parkourstar-, vidaCidadeRP/vidacidaderp-, rachanitro-, fabrica-, bichinhos3d/corrida-dos-bichinhos-, ilhafusao-): **não colide com nenhum**.
 - **Nunca** usar `localStorage.clear()` e **nunca** apagar chaves ou caches de outro jogo/app. O service worker, ao ativar, apaga **só** os caches com o prefixo `pontosamadurecimento-`.
 - **Manifesto** (`manifest.webmanifest`) na raiz do app:
