@@ -896,9 +896,12 @@ function slideInicio(d){
       ? '<p class="dim">O <strong>seu</strong> jardim-álbum 🌷<br>Neste celular, só a sua parte — o seu jardim, o seu álbum e as suas figurinhas.</p>'
       : '<p class="dim">O jardim-álbum da <strong>família inteira</strong> 🌳<br>Cada um com o seu jardim; o administrador comanda e todos acompanham e comemoram.</p>') +
     '<div class="names-strip" style="margin:.8rem 0">' + daughterChips() + '</div>' +
-    '<div class="card" style="border-color:' + d.color + '">' +
-      '<div style="font-size:1.6rem">' + styleEmoji(d.style) + ' <strong>' + esc(d.nickname) + '</strong> <span class="badge">' + esc(ROLE_LABELS[d.role] || '') + '</span></div>' +
-      '<div class="small" style="margin-top:.35rem">🎯 <strong>Meu alvo:</strong> ' + esc(d.target || '') + '</div>' +
+    /* Cartão da pessoa: recolhível como todos os assuntos — o nome, o
+       papel e os pontos ficam na linha do título; alvo, progresso e os
+       botões do álbum ficam no corpo, num toque. */
+    collapsibleCard("resumo",
+      '<span style="font-size:1.25rem">' + styleEmoji(d.style) + ' <strong>' + esc(d.nickname) + '</strong></span>',
+      '<div class="small">🎯 <strong>Meu alvo:</strong> ' + esc(d.target || '') + '</div>' +
       '<div style="display:flex; gap:1rem; margin:.5rem 0; flex-wrap:wrap">' +
         '<span>⭐ <strong>' + d.points + '</strong> pontos</span>' +
         '<span>🫙 <strong>' + d.credits + '</strong> créditos no potinho</span>' +
@@ -907,7 +910,9 @@ function slideInicio(d){
       '<div style="display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.8rem">' +
         '<button class="btn primary" id="openAlbumBtn">📖 Meu álbum</button>' +
         '<button class="btn gold" id="goScratchBtn">✦ Raspadinhas de prêmio</button>' +
-      '</div></div>' +
+      '</div>',
+      '<span class="badge">' + esc(ROLE_LABELS[d.role] || '') + '</span><span class="badge gold">⭐ ' + d.points + '</span>',
+      'border-color:' + d.color) +
     /* Nuvem da família: cartão recolhível — o status da ligação fica
        SEMPRE visível na linha do título (span[data-cloud-status], que o
        paintCloudStatus() atualiza ao vivo); o botão Atualizar, a hora da
@@ -917,13 +922,13 @@ function slideInicio(d){
       '<p class="dim small" data-cloud-last style="margin-top:.5rem">' + (window.cloudLastText ? cloudLastText() : "Ainda não atualizou neste aparelho — toque em 🔄 Atualizar para buscar as novidades da família.") + '</p>' +
       '<p class="dim small" style="margin-top:.5rem">Com internet, os pontos, as figurinhas e os avisinhos aparecem nos outros celulares da família — e as novidades deles aparecem aqui.</p>',
       '<span class="head-note" data-cloud-status>' + (window.cloudStatusText ? cloudStatusText() : "☁️ Sem internet — guardando no aparelho") + '</span>') +
-    '<div class="card"><h3>Avisinhos para o administrador 💌</h3>' +
+    collapsibleCard("avisar", "Avisinhos para o administrador 💌",
       '<p class="dim small">Conte o que você fez! O administrador vê o avisinho, confirma — e aí o ponto e a figurinha aparecem aqui. 💌</p>' +
       '<div style="display:flex; gap:.5rem; flex-wrap:wrap">' +
         '<button class="btn" data-cheer="fiz_sozinha">Fiz sozinha!</button>' +
         '<button class="btn" data-cheer="consegui">Consegui!</button>' +
         '<button class="btn" data-cheer="quero_ajudar">Quero ajudar!</button>' +
-      '</div></div>' +
+      '</div>') +
     myClaimsHTML(d) +
     /* Na visão travada NÃO há botão de administrador: a única porta é o
        cadeado discreto no slide Meu perfil, com a senha. */
@@ -937,13 +942,18 @@ function claimStatusLabel(c){
   if(st === "visto") return "👀 O administrador viu";
   return "⏳ Esperando o administrador ver";
 }
-/* Cartão recolhível: nasce fechado, mostrando só o título (e um selo
-   opcional); tocar no título abre/fecha. O estado aberto fica guardado
-   em ui.openCards (na memória), então uma atualização vinda da nuvem —
-   que redesenha a tela — não fecha o que a pessoa acabou de abrir. */
-function collapsibleCard(id, title, bodyHTML, badgeHTML){
+/* Cartão recolhível — REGRA UNIVERSAL do aplicativo (pedido da Marilane):
+   TODO assunto/título, em todos os slides e em todas as abas do Modo
+   Administrador, é um cartão recolhível: nasce fechado, mostrando só a
+   linha do título (e um selo opcional); tocar no título abre/fecha.
+   Exceções: o cabeçalho/navegação do baralho, o álbum em tela cheia
+   (é um livro), os diálogos (seletor de ação) e a faixa de nomes.
+   O estado aberto fica guardado em ui.openCards (na memória), então
+   uma atualização vinda da nuvem — que redesenha a tela — não fecha
+   o que a pessoa acabou de abrir. */
+function collapsibleCard(id, title, bodyHTML, badgeHTML, extraStyle){
   var open = !!(ui.openCards && ui.openCards[id]);
-  return '<div class="card collapsible' + (open ? ' open' : '') + '" data-collapse-card="' + id + '">' +
+  return '<div class="card collapsible' + (open ? ' open' : '') + '" data-collapse-card="' + id + '"' + (extraStyle ? ' style="' + extraStyle + '"' : '') + '>' +
     '<div class="collapse-head" data-collapse-toggle="' + id + '" role="button" aria-expanded="' + (open ? 'true' : 'false') + '">' +
       '<h3>' + title + '</h3>' +
       '<span style="display:inline-flex; align-items:center; gap:.45rem">' + (badgeHTML || '') + '<span class="collapse-chev">▾</span></span>' +
@@ -962,6 +972,9 @@ function wireCollapseToggles(scope){
       ui.openCards = ui.openCards || {};
       ui.openCards[h.getAttribute("data-collapse-toggle")] = open;
       h.setAttribute("aria-expanded", open ? "true" : "false");
+      /* Raspadinhas de prêmio dentro de um cartão que acabou de abrir:
+         elas só são preparadas quando visíveis (tamanho real da tela). */
+      if(open && card.querySelector(".prize-scratch")) initPrizeScratches(daughter(ui.daughterId));
     });
   });
 }
@@ -991,10 +1004,13 @@ function slidePotinho(d){
   var r = state.rules;
   return '<div class="slide-inner"><h2 style="margin-top:1.6rem">🫙 Potinho de créditos</h2>' +
     '<div class="names-strip">' + daughterChips() + '</div>' +
-    '<div class="card center"><div style="font-size:2.4rem">🫙</div>' +
-    '<div style="font-size:1.6rem"><strong>' + d.credits + '</strong> créditos</div>' +
-    '<p class="dim small">Quando uma figurinha já é Diamante, cada repetição da ação vira 1 crédito aqui.</p></div>' +
-    '<div class="card"><h3>Trocar créditos (regras da mamãe)</h3>' +
+    /* Potinho: recolhível — a contagem de créditos fica no selo do título. */
+    collapsibleCard("potinho", "🫙 Potinho de créditos",
+      '<div class="center"><div style="font-size:2.4rem">🫙</div>' +
+      '<div style="font-size:1.6rem"><strong>' + d.credits + '</strong> créditos</div></div>' +
+      '<p class="dim small">Quando uma figurinha já é Diamante, cada repetição da ação vira 1 crédito aqui.</p>',
+      '<span class="badge gold">🫙 ' + d.credits + ' créditos</span>') +
+    collapsibleCard("trocar", "Trocar créditos (regras da mamãe)",
     '<button class="btn primary" id="exchPointBtn" ' + (d.credits>=r.creditsForPoint?'':'disabled') + '>Trocar ' + r.creditsForPoint + ' créditos por 1 ponto válido</button>' +
     '<p class="dim small">Faltam ' + Math.max(0, r.creditsForPoint - d.credits) + ' créditos para essa troca.</p>' +
     /* Na visão travada não aparece ninguém mais: some a troca de "ajudar
@@ -1003,30 +1019,31 @@ function slidePotinho(d){
     '<label class="lbl" for="helpWho">Ajudar quem?</label><select id="helpWho">' +
     state.daughters.filter(function(x){ return x.id!==d.id; }).map(function(x){ return '<option value="' + x.id + '">' + esc(x.nickname) + '</option>'; }).join("") + '</select>' +
     '<div style="margin-top:.6rem"><button class="btn" id="exchHelpBtn" ' + (d.credits>=r.creditsToHelpSister?'':'disabled') + '>Usar ' + r.creditsToHelpSister + ' créditos para ajudar</button></div>' +
-    '<p class="dim small">Ajudar outra pessoa da família coloca 1 crédito de presente no potinho dela.</p>') + '</div></div>';
+    '<p class="dim small">Ajudar outra pessoa da família coloca 1 crédito de presente no potinho dela.</p>')) + '</div>';
 }
 function slidePremios(d){
   var round = d.currentRound, done = d.prizeDone[String(round)];
   var html = '<div class="slide-inner"><h2 style="margin-top:1.6rem">🎁 Prêmios do álbum</h2>' +
     '<div class="names-strip">' + daughterChips() + '</div>';
   if(d.chosen.length){
-    html += '<div class="card"><h3>Prêmio já escolhido 🏆</h3>' + d.chosen.map(function(c){
+    html += collapsibleCard("premioescolhido", "Prêmio já escolhido 🏆", d.chosen.map(function(c){
       var p = state.prizes.find(function(x){ return x.id===c.prizeId; });
       return '<div>' + (p ? '🎉 <strong>' + esc(p.title) + '</strong> <span class="dim small">(Álbum nº ' + c.round + ')</span>' : '') + '</div>';
-    }).join("") + '</div>';
+    }).join(""));
   }
   if(albumComplete(d) && !done){
     if(state.prizes.length === 0){
       html += '<div class="card dim">O álbum está completo! A mamãe ainda não cadastrou os prêmios escondidos — quando ela cadastrar, as raspadinhas aparecem aqui.</div>';
     } else {
-      html += '<div class="card"><h3>Álbum completo! 🎉</h3><p class="dim small">Raspe uma raspadinha para revelar um prêmio. Você escolhe <strong>1</strong>; os outros vão para o Cofre de Sonhos.</p><div id="prizeScratchList">' +
+      html += collapsibleCard("premiosraspadinhas", "Álbum completo! 🎉",
+        '<p class="dim small">Raspe uma raspadinha para revelar um prêmio. Você escolhe <strong>1</strong>; os outros vão para o Cofre de Sonhos.</p><div id="prizeScratchList">' +
         state.prizes.map(function(p){
           return '<div class="prize-scratch" data-prize="' + p.id + '"><div class="prize-inside">' +
             '<div style="font-size:1.8rem">🎁</div><strong>' + esc(p.title) + '</strong>' +
             (p.detail ? '<div class="small">' + esc(p.detail) + '</div>' : '') +
             '<div style="margin-top:.5rem"><button class="btn gold small" data-choose-prize="' + p.id + '">Escolher este prêmio</button></div></div>' +
             '<canvas></canvas></div>';
-        }).join("") + '</div></div>';
+        }).join("") + '</div>');
     }
   } else if(!done){
     html += '<div class="card dim">Complete o Álbum nº ' + round + ' para liberar as raspadinhas de prêmio.</div>' + albumProgressHTML(d);
@@ -1043,7 +1060,8 @@ function slidePerfil(d){
   var html = '<div class="slide-inner"><h2 style="margin-top:1.6rem">' + styleEmoji(d.style) + ' Meu perfil</h2>' +
     '<p class="dim small">Aqui cada um muda <strong>só o próprio jardim</strong> — sem senha, sem mexer no perfil dos outros nem nas regras do administrador.</p>' +
     '<div class="names-strip">' + daughterChips() + '</div>' +
-    '<div class="card"><label class="lbl" for="pfNick">Nome de carinho</label>' +
+    collapsibleCard("perfil", styleEmoji(d.style) + ' Meu perfil',
+    '<label class="lbl" for="pfNick">Nome de carinho</label>' +
     '<input id="pfNick" type="text" maxlength="24" value="' + esc(d.nickname) + '">' +
     '<label class="lbl" for="pfTarget">Meu alvo</label>' +
     '<input id="pfTarget" type="text" maxlength="90" value="' + esc(d.target || '') + '" placeholder="O que eu quero alcançar no meu jardim">' +
@@ -1051,7 +1069,7 @@ function slidePerfil(d){
     PROFILE_COLORS.map(function(c){ return '<button class="swatch' + (d.color===c?' sel':'') + '" data-color="' + c + '" style="background:' + c + '" aria-label="Cor ' + c + '"></button>'; }).join("") +
     '</div><label class="lbl">Meu estilo</label><div class="styles">' +
     PROFILE_STYLES.map(function(s){ return '<button class="style-opt' + (d.style===s.key?' sel':'') + '" data-style="' + s.key + '">' + s.emoji + ' ' + s.label + '</button>'; }).join("") +
-    '</div><div style="margin-top:1rem"><button class="btn primary" id="pfSave">Salvar o meu perfil</button></div></div>' +
+    '</div><div style="margin-top:1rem"><button class="btn primary" id="pfSave">Salvar o meu perfil</button></div>') +
     /* Porta discreta do administrador — só existe na visão travada.
        Pede a senha: certa, destrava para a visão geral neste aparelho;
        errada, nada acontece. */
@@ -1237,6 +1255,12 @@ function setupScratch(canvas, cover, onReveal){
 }
 function initPrizeScratches(d){
   document.querySelectorAll(".prize-scratch").forEach(function(box){
+    if(box.dataset.scratchReady) return;
+    /* Dentro de um cartão recolhível FECHADO a raspadinha está escondida
+       (largura 0): preparar agora desenharia a capa torta. Ela é preparada
+       quando o cartão abre (ver wireCollapseToggles). */
+    if(box.closest(".collapsible:not(.open)")) return;
+    box.dataset.scratchReady = "1";
     setupScratch(box.querySelector("canvas"), "#c9a227", null);
   });
 }
@@ -1505,13 +1529,17 @@ function momPontosHTML(){
   state.worlds.forEach(function(w){
     var acts = memberRoundActions(d).filter(function(a){ return a.worldId===w.id; });
     if(!acts.length) return;
-    html += '<h3 style="margin-top:1rem">' + esc(w.name) + '</h3>';
+    /* Cada mundo é um assunto recolhível: só o título; as ações com o
+       botão "Dar ponto" ficam no corpo, num toque. */
+    var group = '';
     acts.forEach(function(a){
       var st = stickerOf(d, a.id), tier = tierOf(st.count);
-      html += '<div class="action-card">' + stickerBadgeHTML(a, st) +
+      group += '<div class="action-card">' + stickerBadgeHTML(a, st) +
         '<div class="grow"><strong>' + esc(a.title) + '</strong><div class="small dim">' + (st.count ? st.count + 'x · ' + tier.label : 'Semente') + (kindLabel(a) ? ' · ' + kindLabel(a) : '') + '</div></div>' +
         '<button class="btn primary small" data-give="' + a.id + '">Dar ponto</button></div>';
     });
+    html += collapsibleCard("mompontos-" + w.id, esc(w.name), group,
+      '<span class="badge">' + acts.length + ' ações</span>');
   });
   return html;
 }
@@ -1544,23 +1572,23 @@ function momAvisinhosHTML(){
   });
   html += collapsibleCard("momavisinhos", "Avisinhos esperando ⏳", pendBody, momBadge);
   if(done.length){
-    html += '<h3 style="margin-top:1rem">Já resolvidos</h3>' + done.slice(0, 20).map(function(c){
+    html += collapsibleCard("momresolvidos", "Já resolvidos", done.slice(0, 20).map(function(c){
       var d = daughter(c.daughterId), a = c.actionId ? actionById(c.actionId) : null;
       var badge = c.status === "aprovado" ? '<span class="badge gold">⭐ aprovado — ponto dado</span>' : '<span class="badge">visto pelo administrador</span>';
       return '<div class="card" style="opacity:.7"><strong>' + esc(d.nickname) + '</strong>: ' + esc(CHEERS[c.kind] || c.kind) +
         (a ? '<div class="small dim">' + esc(a.title) + '</div>' : '') +
         '<div class="small dim">' + claimWhen(c) + '</div><div style="margin-top:.35rem">' + badge + '</div></div>';
-    }).join("");
+    }).join(""));
   }
   return html;
 }
 function momFamiliaHTML(){
-  var html = '<div class="card"><h3>Adicionar pessoa da família</h3>' +
+  var html = collapsibleCard("momfamiliaadd", "Adicionar pessoa da família",
     '<label class="lbl" for="fmName">Nome</label><input id="fmName" type="text" maxlength="40" placeholder="Ex.: Vovó, Tio Paulo, Ana…">' +
     '<label class="lbl" for="fmRole">Papel na família</label><select id="fmRole">' + roleOptions("crianca") + '</select>' +
     '<div style="margin-top:.7rem"><button class="btn primary" id="fmAdd">Adicionar pessoa</button></div>' +
-    '<p class="dim small">A pessoa entra com jardim, álbum, pontos, créditos e alvo próprios — tudo conectado, mas separado.</p></div>';
-  html += '<div class="card"><h3>Pessoas da família</h3>' + state.daughters.map(function(d){
+    '<p class="dim small">A pessoa entra com jardim, álbum, pontos, créditos e alvo próprios — tudo conectado, mas separado.</p>');
+  html += collapsibleCard("momfamilialist", "Pessoas da família", state.daughters.map(function(d){
     return '<div style="margin:.7rem 0"><label class="lbl">' + esc(d.name) + ' — papel</label>' +
       '<select data-member-role="' + d.id + '">' + roleOptions(d.role) + '</select>' +
       '<label class="lbl">Link pessoal de ' + esc(d.nickname) + '</label>' +
@@ -1568,16 +1596,16 @@ function momFamiliaHTML(){
       '<button class="eye-btn" type="button" data-copy-link="' + d.id + '" aria-label="Copiar o link pessoal de ' + esc(d.nickname) + '">📋</button></div></div>';
   }).join("") + '<button class="btn" id="fmSaveRoles">Salvar papéis</button>' +
     '<p class="dim small">Trocar o papel muda quais ações valem para a pessoa (o público de cada faixa tem as suas figurinhas).</p>' +
-    '<p class="dim small">🔗 <strong>Link pessoal:</strong> mande o link de cada pessoa para ela. Quem abrir esse link num celular vê <strong>só a parte dela</strong> — sem a parte da mãe, do pai, dos irmãos ou de qualquer outra pessoa — e o celular fica travado na parte dela. Para destravar naquele aparelho, só com a <strong>senha do administrador</strong> (cadeado discreto no slide Meu perfil).</p></div>';
+    '<p class="dim small">🔗 <strong>Link pessoal:</strong> mande o link de cada pessoa para ela. Quem abrir esse link num celular vê <strong>só a parte dela</strong> — sem a parte da mãe, do pai, dos irmãos ou de qualquer outra pessoa — e o celular fica travado na parte dela. Para destravar naquele aparelho, só com a <strong>senha do administrador</strong> (cadeado discreto no slide Meu perfil).</p>');
   return html;
 }
 function momAcoesHTML(){
   var r = state.rules;
-  var html = '<div class="card"><h3>Regras dos créditos</h3>' +
+  var html = collapsibleCard("momregras", "Regras dos créditos",
     '<label class="lbl" for="rulePoint">Créditos para trocar por 1 ponto válido</label><input id="rulePoint" type="number" min="1" max="999" value="' + r.creditsForPoint + '">' +
     '<label class="lbl" for="ruleHelp">Créditos para ajudar outra pessoa da família</label><input id="ruleHelp" type="number" min="1" max="999" value="' + r.creditsToHelpSister + '">' +
-    '<div style="margin-top:.7rem"><button class="btn primary" id="rulesSave">Salvar regras</button></div></div>';
-  html += '<div class="card"><h3>Nova ação / nova rodada</h3>' +
+    '<div style="margin-top:.7rem"><button class="btn primary" id="rulesSave">Salvar regras</button></div>');
+  html += collapsibleCard("momnovaacao", "Nova ação / nova rodada",
     '<label class="lbl" for="naTitle">Título da ação</label><input id="naTitle" type="text" maxlength="90">' +
     '<label class="lbl" for="naWorld">Mundo</label><select id="naWorld">' + state.worlds.map(function(w){ return '<option value="' + w.id + '">' + esc(w.name) + '</option>'; }).join("") + '</select>' +
     '<label class="lbl" for="naRound">Rodada (álbum)</label><select id="naRound">' +
@@ -1587,27 +1615,31 @@ function momAcoesHTML(){
     '<label class="lbl" for="naAudience">Público (para ações individuais)</label><select id="naAudience">' + audienceOptions("crianca") + '</select>' +
     '<label class="lbl" for="naIcon">Desenho</label><select id="naIcon">' + Object.keys(ICONS).map(function(k){ return '<option value="' + k + '">' + ICONS[k] + ' ' + k + '</option>'; }).join("") + '</select>' +
     '<div style="margin-top:.7rem"><button class="btn primary" id="naAdd">Adicionar ação</button></div>' +
-    '<p class="dim small">Para uma rodada nova, cadastre 7 ações inéditas no álbum novo — nenhuma figurinha se repete entre álbuns.</p></div>';
+    '<p class="dim small">Para uma rodada nova, cadastre 7 ações inéditas no álbum novo — nenhuma figurinha se repete entre álbuns.</p>');
   for(var round=1; round<=maxRound(); round++){
     var acts = state.actions.filter(function(a){ return a.round===round; });
     if(!acts.length) continue;
-    html += '<h3>Álbum nº ' + round + '</h3>';
+    /* Cada álbum é um assunto recolhível: só o título; os cartões de
+       edição de cada ação ficam no corpo, num toque. */
+    var group = '';
     acts.forEach(function(a){
-      html += '<div class="card"><label class="lbl">Título</label><input type="text" maxlength="90" value="' + esc(a.title) + '" data-act-title="' + a.id + '">' +
+      group += '<div class="card"><label class="lbl">Título</label><input type="text" maxlength="90" value="' + esc(a.title) + '" data-act-title="' + a.id + '">' +
         '<div style="display:flex; gap:.5rem; flex-wrap:wrap"><span style="flex:1; min-width:7rem"><label class="lbl">Pontos</label><input type="number" min="1" max="9" value="' + a.points + '" data-act-points="' + a.id + '"></span>' +
         '<span style="flex:1; min-width:9rem"><label class="lbl">Tipo</label><select data-act-kind="' + a.id + '"><option value="solo"' + (a.kind==="solo"?" selected":"") + '>Individual</option><option value="duo"' + (a.kind==="duo"?" selected":"") + '>Entre irmãos</option><option value="familia"' + (a.kind==="familia"?" selected":"") + '>Em família</option><option value="casal"' + (a.kind==="casal"?" selected":"") + '>Do casal</option></select></span>' +
         '<span style="flex:1; min-width:9rem"><label class="lbl">Público</label><select data-act-audience="' + a.id + '">' + audienceOptions(a.audience || "crianca") + '</select></span></div>' +
         '<label style="display:flex; gap:.5rem; align-items:center; margin:.6rem 0"><input type="checkbox" style="width:auto" data-act-active="' + a.id + '"' + (a.active?" checked":"") + '> Ação valendo neste álbum</label>' +
         '<button class="btn small" data-act-save="' + a.id + '">Salvar ação</button></div>';
     });
+    html += collapsibleCard("momacoesalbum" + round, 'Álbum nº ' + round, group,
+      '<span class="badge">' + acts.length + ' ações</span>');
   }
   return html;
 }
 function momPremiosHTML(){
   var html = '<p class="dim small">Cadastre aqui as surpresas, escondidas das meninas. Quando uma delas completar o álbum, ela raspa as raspadinhas, escolhe 1 — e as outras vão para o Cofre de Sonhos dela.</p>' +
-    '<div class="card"><h3>Novo prêmio</h3><label class="lbl" for="npTitle">Prêmio</label><input id="npTitle" type="text" maxlength="80">' +
+    collapsibleCard("momnovopremio", "Novo prêmio", '<label class="lbl" for="npTitle">Prêmio</label><input id="npTitle" type="text" maxlength="80">' +
     '<label class="lbl" for="npDetail">Detalhe (opcional)</label><input id="npDetail" type="text" maxlength="120">' +
-    '<div style="margin-top:.7rem"><button class="btn primary" id="npAdd">Adicionar prêmio</button></div></div>';
+    '<div style="margin-top:.7rem"><button class="btn primary" id="npAdd">Adicionar prêmio</button></div>');
   if(!state.prizes.length) html += '<div class="card dim">Nenhum prêmio cadastrado ainda. Cadastre pelo menos um para a escolha aparecer quando o álbum fechar.</div>';
   state.prizes.forEach(function(p){
     html += '<div class="card"><label class="lbl">Prêmio</label><input type="text" maxlength="80" value="' + esc(p.title) + '" data-prize-title="' + p.id + '">' +
@@ -1620,20 +1652,20 @@ function momPremiosHTML(){
 function momCartasHTML(){
   return '<p class="dim small">Escreva uma carta secreta para cada mundo. Ela abre quando a filha completar todas as ações daquele mundo no álbum atual.</p>' +
     state.worlds.map(function(w){
-      return '<div class="card"><h3>' + esc(w.name) + '</h3><textarea rows="4" data-letter="' + w.id + '" placeholder="Sua carta para este mundo…">' + esc(state.letters[w.id]||"") + '</textarea></div>';
-    }).join("") + '<button class="btn primary" id="lettersSave">Salvar cartas</button>';
+      return collapsibleCard("momcarta-" + w.id, esc(w.name), '<textarea rows="4" data-letter="' + w.id + '" placeholder="Sua carta para este mundo…">' + esc(state.letters[w.id]||"") + '</textarea>');
+    }).join("") + '<button class="btn primary" id="lettersSave" style="margin-top:.8rem">Salvar cartas</button>';
 }
 function momAjustesHTML(){
-  var html = '<div class="card"><h3>Trocar a senha do administrador</h3>' +
+  var html = collapsibleCard("mompin", "Trocar a senha do administrador",
     pinField("pinCurrent","Senha atual") + pinField("pinNewA","Nova senha") + pinField("pinNewB","Repita a nova senha") +
-    '<div style="margin-top:.7rem"><button class="btn primary" id="pinChange">Trocar senha</button></div></div>';
-  html += '<div class="card"><h3>Nomes das pessoas</h3>' + state.daughters.map(function(d){
+    '<div style="margin-top:.7rem"><button class="btn primary" id="pinChange">Trocar senha</button></div>');
+  html += collapsibleCard("momnomes", "Nomes das pessoas", state.daughters.map(function(d){
     return '<label class="lbl">Nome completo</label><input type="text" maxlength="40" value="' + esc(d.name) + '" data-dname="' + d.id + '">' +
            '<label class="lbl">Nome curto</label><input type="text" maxlength="20" value="' + esc(d.short) + '" data-dshort="' + d.id + '">';
-  }).join("") + '<div style="margin-top:.7rem"><button class="btn" id="namesSave">Salvar nomes</button></div></div>';
-  html += '<div class="card"><h3>Cópia de segurança</h3><p class="dim small">Cada celular guarda o seu próprio jardim. Exporte a cópia deste aparelho e importe em outro para levar os dados junto.</p>' +
+  }).join("") + '<div style="margin-top:.7rem"><button class="btn" id="namesSave">Salvar nomes</button></div>');
+  html += collapsibleCard("mombackup", "Cópia de segurança", '<p class="dim small">Cada celular guarda o seu próprio jardim. Exporte a cópia deste aparelho e importe em outro para levar os dados junto.</p>' +
     '<div style="display:flex; gap:.5rem; flex-wrap:wrap"><button class="btn" id="exportBtn">Exportar cópia</button>' +
-    '<label class="btn" for="importFile">Importar cópia</label><input id="importFile" type="file" accept="application/json" class="hidden"></div></div>';
+    '<label class="btn" for="importFile">Importar cópia</label><input id="importFile" type="file" accept="application/json" class="hidden"></div>');
   return html;
 }
 function bindMomEvents(){
