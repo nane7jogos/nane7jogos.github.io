@@ -82,6 +82,12 @@ h1,h2,h3{margin:.2em 0;}
 .card.collapsible.open .collapse-chev{transform:rotate(180deg);}
 .card.collapsible .collapse-body{display:none; margin-top:.6rem;}
 .card.collapsible.open .collapse-body{display:block;}
+.collapse-head .head-note{flex:0 1 auto; min-width:0; text-align:right; font-size:.85rem; font-weight:700;}
+/* ---------- Nomes da família: uma linha só, rolando de lado ---------- */
+.names-strip{display:flex; gap:.5rem; flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden;
+  -webkit-overflow-scrolling:touch; scrollbar-width:none; padding:.1rem .05rem .3rem;}
+.names-strip::-webkit-scrollbar{display:none;}
+.names-strip .chip{flex:0 0 auto; white-space:nowrap;}
 .action-card{display:flex; gap:.8rem; align-items:center; background:var(--surface);
   border:1.5px solid var(--border); border-radius:var(--radius); padding:.75rem .85rem; margin:.55rem 0;}
 .sticker{flex:0 0 auto; width:3.7rem; height:3.7rem; border-radius:16px; display:flex; flex-direction:column;
@@ -889,7 +895,7 @@ function slideInicio(d){
     (locked
       ? '<p class="dim">O <strong>seu</strong> jardim-álbum 🌷<br>Neste celular, só a sua parte — o seu jardim, o seu álbum e as suas figurinhas.</p>'
       : '<p class="dim">O jardim-álbum da <strong>família inteira</strong> 🌳<br>Cada um com o seu jardim; o administrador comanda e todos acompanham e comemoram.</p>') +
-    '<div style="display:flex; gap:.5rem; flex-wrap:wrap; margin:.8rem 0">' + daughterChips() + '</div>' +
+    '<div class="names-strip" style="margin:.8rem 0">' + daughterChips() + '</div>' +
     '<div class="card" style="border-color:' + d.color + '">' +
       '<div style="font-size:1.6rem">' + styleEmoji(d.style) + ' <strong>' + esc(d.nickname) + '</strong> <span class="badge">' + esc(ROLE_LABELS[d.role] || '') + '</span></div>' +
       '<div class="small" style="margin-top:.35rem">🎯 <strong>Meu alvo:</strong> ' + esc(d.target || '') + '</div>' +
@@ -902,10 +908,15 @@ function slideInicio(d){
         '<button class="btn primary" id="openAlbumBtn">📖 Meu álbum</button>' +
         '<button class="btn gold" id="goScratchBtn">✦ Raspadinhas de prêmio</button>' +
       '</div></div>' +
-    '<div class="card"><h3>☁️ Nuvem da família</h3>' +
-      '<p class="small" data-cloud-status>' + (window.cloudStatusText ? cloudStatusText() : "☁️ Sem internet — guardando no aparelho") + '</p>' +
+    /* Nuvem da família: cartão recolhível — o status da ligação fica
+       SEMPRE visível na linha do título (span[data-cloud-status], que o
+       paintCloudStatus() atualiza ao vivo); o botão Atualizar, a hora da
+       última atualização e a explicação ficam no corpo, num toque. */
+    collapsibleCard("nuvem", "☁️ Nuvem da família",
       '<button class="btn primary" id="syncNowBtn">🔄 Atualizar</button>' +
-      '<p class="dim small" style="margin-top:.5rem">Com internet, os pontos, as figurinhas e os avisinhos aparecem nos outros celulares da família — e as novidades deles aparecem aqui.</p></div>' +
+      '<p class="dim small" data-cloud-last style="margin-top:.5rem">' + (window.cloudLastText ? cloudLastText() : "Ainda não atualizou neste aparelho — toque em 🔄 Atualizar para buscar as novidades da família.") + '</p>' +
+      '<p class="dim small" style="margin-top:.5rem">Com internet, os pontos, as figurinhas e os avisinhos aparecem nos outros celulares da família — e as novidades deles aparecem aqui.</p>',
+      '<span class="head-note" data-cloud-status>' + (window.cloudStatusText ? cloudStatusText() : "☁️ Sem internet — guardando no aparelho") + '</span>') +
     '<div class="card"><h3>Avisinhos para o administrador 💌</h3>' +
       '<p class="dim small">Conte o que você fez! O administrador vê o avisinho, confirma — e aí o ponto e a figurinha aparecem aqui. 💌</p>' +
       '<div style="display:flex; gap:.5rem; flex-wrap:wrap">' +
@@ -939,6 +950,21 @@ function collapsibleCard(id, title, bodyHTML, badgeHTML){
     '</div>' +
     '<div class="collapse-body">' + bodyHTML + '</div></div>';
 }
+/* Liga o toque no título de todos os cartões recolhíveis dentro de um
+   recipiente (o baralho ou a vista do administrador): abre/fecha sem
+   redesenhar e guarda o estado em ui.openCards. */
+function wireCollapseToggles(scope){
+  if(!scope) return;
+  scope.querySelectorAll("[data-collapse-toggle]").forEach(function(h){
+    h.addEventListener("click", function(){
+      var card = h.closest("[data-collapse-card]"); if(!card) return;
+      var open = card.classList.toggle("open");
+      ui.openCards = ui.openCards || {};
+      ui.openCards[h.getAttribute("data-collapse-toggle")] = open;
+      h.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  });
+}
 function myClaimsHTML(d){
   var mine = state.cheers.filter(function(c){ return c.daughterId === d.id; });
   if(!mine.length) return "";
@@ -956,7 +982,7 @@ function slideWorld(d, w){
   var done = acts.filter(function(a){ return stickerOf(d,a.id).count>0; }).length;
   var html = '<div class="slide-inner"><h2 style="margin-top:1.6rem"><span class="dot" style="background:' + w.color + '"></span> ' + esc(w.name) + '</h2>' +
     '<p class="dim">' + esc(w.tagline) + ' · ' + done + ' de ' + acts.length + ' florescendo</p>' +
-    '<div style="display:flex; gap:.5rem; flex-wrap:wrap">' + daughterChips() + '</div>';
+    '<div class="names-strip">' + daughterChips() + '</div>';
   if(!acts.length) html += '<div class="card dim">Nenhuma ação neste mundo no Álbum nº ' + d.currentRound + '.</div>';
   acts.forEach(function(a){ html += stickerHTML(d, a, true); });
   return html + '</div>';
@@ -964,7 +990,7 @@ function slideWorld(d, w){
 function slidePotinho(d){
   var r = state.rules;
   return '<div class="slide-inner"><h2 style="margin-top:1.6rem">🫙 Potinho de créditos</h2>' +
-    '<div style="display:flex; gap:.5rem; flex-wrap:wrap">' + daughterChips() + '</div>' +
+    '<div class="names-strip">' + daughterChips() + '</div>' +
     '<div class="card center"><div style="font-size:2.4rem">🫙</div>' +
     '<div style="font-size:1.6rem"><strong>' + d.credits + '</strong> créditos</div>' +
     '<p class="dim small">Quando uma figurinha já é Diamante, cada repetição da ação vira 1 crédito aqui.</p></div>' +
@@ -982,7 +1008,7 @@ function slidePotinho(d){
 function slidePremios(d){
   var round = d.currentRound, done = d.prizeDone[String(round)];
   var html = '<div class="slide-inner"><h2 style="margin-top:1.6rem">🎁 Prêmios do álbum</h2>' +
-    '<div style="display:flex; gap:.5rem; flex-wrap:wrap">' + daughterChips() + '</div>';
+    '<div class="names-strip">' + daughterChips() + '</div>';
   if(d.chosen.length){
     html += '<div class="card"><h3>Prêmio já escolhido 🏆</h3>' + d.chosen.map(function(c){
       var p = state.prizes.find(function(x){ return x.id===c.prizeId; });
@@ -1016,7 +1042,7 @@ function slidePremios(d){
 function slidePerfil(d){
   var html = '<div class="slide-inner"><h2 style="margin-top:1.6rem">' + styleEmoji(d.style) + ' Meu perfil</h2>' +
     '<p class="dim small">Aqui cada um muda <strong>só o próprio jardim</strong> — sem senha, sem mexer no perfil dos outros nem nas regras do administrador.</p>' +
-    '<div style="display:flex; gap:.5rem; flex-wrap:wrap">' + daughterChips() + '</div>' +
+    '<div class="names-strip">' + daughterChips() + '</div>' +
     '<div class="card"><label class="lbl" for="pfNick">Nome de carinho</label>' +
     '<input id="pfNick" type="text" maxlength="24" value="' + esc(d.nickname) + '">' +
     '<label class="lbl" for="pfTarget">Meu alvo</label>' +
@@ -1039,7 +1065,7 @@ function slidePerfil(d){
 function slideMemorias(d){
   var locked = isLockedView();
   var html = '<div class="slide-inner"><h2 style="margin-top:1.6rem">💌 ' + (locked ? 'Minhas memórias e cartas' : 'Memórias e Cartas da Mamãe') + '</h2>' +
-    '<div style="display:flex; gap:.5rem; flex-wrap:wrap">' + daughterChips() + '</div>';
+    '<div class="names-strip">' + daughterChips() + '</div>';
   html += collapsibleCard("cartas", (locked ? 'Cartas para mim' : 'Cartas da Mamãe'), state.worlds.map(function(w){
     var open = worldComplete(d, w.id), body = state.letters[w.id] || "";
     if(open) return '<div style="margin:.5rem 0"><strong>' + esc(w.name) + '</strong><div class="dim" style="white-space:pre-wrap">' + (body ? esc(body) : (locked ? 'Ainda vai chegar uma carta aqui…' : 'A mamãe ainda vai escrever esta carta…')) + '</div></div>';
@@ -1103,15 +1129,7 @@ function bindDeckEvents(){
   var gs = $("#goScratchBtn"); if(gs) gs.addEventListener("click", function(){ goToSlide(7); });
   var me = $("#momEntryBtn"); if(me) me.addEventListener("click", openMom);
   /* Cartões recolhíveis: tocar no título abre/fecha (sem redesenhar). */
-  deck.querySelectorAll("[data-collapse-toggle]").forEach(function(h){
-    h.addEventListener("click", function(){
-      var card = h.closest("[data-collapse-card]"); if(!card) return;
-      var open = card.classList.toggle("open");
-      ui.openCards = ui.openCards || {};
-      ui.openCards[h.getAttribute("data-collapse-toggle")] = open;
-      h.setAttribute("aria-expanded", open ? "true" : "false");
-    });
-  });
+  wireCollapseToggles(deck);
   var ep = $("#exchPointBtn"); if(ep) ep.addEventListener("click", function(){
     var d = daughter(ui.daughterId), r = state.rules;
     if(d.credits >= r.creditsForPoint){ d.credits -= r.creditsForPoint; d.points += 1; save(); renderDeck(); toast("Trocou " + r.creditsForPoint + " créditos por 1 ponto! ⭐"); }
@@ -1479,7 +1497,7 @@ function momPontosHTML(){
   var d = daughter(momDaughter);
   var html = '<label class="lbl" for="momPhrase">Frase de parabéns (fica guardada na memória da flor)</label>' +
     '<input id="momPhrase" type="text" maxlength="120" placeholder="Ex.: Que orgulho de você!">' +
-    '<div style="display:flex; gap:.5rem; flex-wrap:wrap; margin:.7rem 0">' +
+    '<div class="names-strip" style="margin:.7rem 0">' +
     state.daughters.map(function(dd){
       return '<button class="chip' + (momDaughter===dd.id?' sel':'') + '" data-momdaughter="' + dd.id + '"><span class="dot" style="background:' + dd.color + '"></span>' + esc(dd.nickname) + '</button>';
     }).join("") + '</div>' +
@@ -1505,11 +1523,16 @@ function momAvisinhosHTML(){
   var pend = state.cheers.filter(function(c){ return (c.status || "pendente") === "pendente"; }).slice().reverse();
   var done = state.cheers.filter(function(c){ return (c.status || "pendente") !== "pendente"; }).slice().reverse();
   var html = '<p class="dim small">Aqui chegam os avisinhos de todos os celulares da família (pela nuvem ☁️). <strong>Aprovar</strong> dá o ponto naquela ação para aquela pessoa — a figurinha floresce no aparelho dela na próxima atualização. <strong>Recusar</strong> só marca como visto: sem ponto e sem punição.</p>';
-  html += '<h3 style="margin-top:.6rem">Avisinhos esperando ⏳</h3>';
-  if(!pend.length) html += '<div class="card dim">Nenhum avisinho esperando. Quando alguém tocar em “Fiz sozinha!”, “Consegui!” ou “Quero ajudar!”, o avisinho aparece aqui.</div>';
+  /* "Avisinhos esperando" recolhível, como o "Meus avisinhos": nasce
+     fechado, só o título — com um selo bem visível de quantos esperam.
+     O estado aberto vive em ui.openCards, então a atualização da nuvem
+     (que redesenha esta vista) não fecha o que a administradora abriu. */
+  var momBadge = pend.length ? '<span class="badge gold">⏳ ' + pend.length + ' esperando</span>' : '';
+  var pendBody = '';
+  if(!pend.length) pendBody = '<div class="dim">Nenhum avisinho esperando. Quando alguém tocar em “Fiz sozinha!”, “Consegui!” ou “Quero ajudar!”, o avisinho aparece aqui.</div>';
   pend.forEach(function(c){
     var d = daughter(c.daughterId), a = c.actionId ? actionById(c.actionId) : null;
-    html += '<div class="card"><strong>' + esc(d.nickname) + '</strong>: ' + esc(CHEERS[c.kind] || c.kind) +
+    pendBody += '<div class="card"><strong>' + esc(d.nickname) + '</strong>: ' + esc(CHEERS[c.kind] || c.kind) +
       (a ? '<div class="small dim">' + esc(a.title) + '</div>' : '<div class="small dim">Um avisinho sem ação específica (oferta de ajuda 💌).</div>') +
       '<div class="small dim">' + claimWhen(c) + '</div>' +
       '<div style="display:flex; gap:.5rem; margin-top:.5rem; flex-wrap:wrap">' +
@@ -1519,6 +1542,7 @@ function momAvisinhosHTML(){
         : '<button class="btn small" data-cheer-seen="' + c.id + '">Marcar como visto</button>') +
       '</div></div>';
   });
+  html += collapsibleCard("momavisinhos", "Avisinhos esperando ⏳", pendBody, momBadge);
   if(done.length){
     html += '<h3 style="margin-top:1rem">Já resolvidos</h3>' + done.slice(0, 20).map(function(c){
       var d = daughter(c.daughterId), a = c.actionId ? actionById(c.actionId) : null;
@@ -1614,6 +1638,7 @@ function momAjustesHTML(){
 }
 function bindMomEvents(){
   var v = $("#momView");
+  wireCollapseToggles(v);
   $("#momExit").addEventListener("click", exitMom);
   v.querySelectorAll("[data-momtab]").forEach(function(b){ b.addEventListener("click", function(){ momTab = b.getAttribute("data-momtab"); renderMomHome(); }); });
   v.querySelectorAll("[data-momdaughter]").forEach(function(b){ b.addEventListener("click", function(){ momDaughter = b.getAttribute("data-momdaughter"); renderMomHome(); }); });
@@ -1816,6 +1841,17 @@ function cloudStatusText(){
 }
 function paintCloudStatus(){
   document.querySelectorAll("[data-cloud-status]").forEach(function(el){ el.textContent = cloudStatusText(); });
+}
+/* Texto "Última atualização" do corpo do cartão da nuvem. */
+function cloudLastText(){
+  try{
+    var t = (window.PAMCloud && PAMCloud.lastRefresh) ? PAMCloud.lastRefresh() : 0;
+    if(!t) return "Ainda não atualizou neste aparelho — toque em 🔄 Atualizar para buscar as novidades da família.";
+    return "Última atualização: " + new Intl.DateTimeFormat("pt-BR",{hour:"2-digit",minute:"2-digit"}).format(new Date(t)) + " ✓";
+  }catch(e){ return ""; }
+}
+function paintCloudLast(){
+  document.querySelectorAll("[data-cloud-last]").forEach(function(el){ el.textContent = cloudLastText(); });
 }
 
 var CloudSync = (function(){
@@ -2105,6 +2141,7 @@ var CloudSync = (function(){
     lastRefreshAt = Date.now();
     return rootRef.once("value").then(function(snap){
       if(mergeRoot(snap.val())) afterRemoteChange();
+      paintCloudLast();
       if(manual) toast("Atualizado agora ✓ " + timeNow());
       return true;
     }).catch(function(){
@@ -2140,6 +2177,7 @@ var CloudSync = (function(){
   start();
 
   return { refresh: refresh, status: cloudStatusText, familyCode: familyCode,
+           lastRefresh: function(){ return lastRefreshAt; },
            isReady: function(){ return cloudReady; }, isOnline: function(){ return cloudOnline; },
            pushNow: pushDirty, meta: function(){ return meta; } };
 })();

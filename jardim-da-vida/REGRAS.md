@@ -101,7 +101,7 @@ Para ninguém precisar preencher um monte de coisas antes de começar, o aplicat
 - Depois de entrar, a **sessão fica aberta na aba**: ela pode maratonar os slides, adicionar coisas, trocar de tela e até a página recarregar, que **continua no Modo Administrador, na mesma seção**. A senha só é pedida de novo quando ela mesma toca em **"Voltar ao jardim"**.
 - No Modo Administrador ela:
   - **Dá pontos** (com frase de parabéns opcional, que fica na memória da flor)
-  - Vê e responde os **avisinhos** (pode dar o ponto a partir do avisinho)
+  - Vê e responde os **avisinhos** (pode dar o ponto a partir do avisinho). A secção **"Avisinhos esperando ⏳"** da aba Avisinhos é **recolhível** como os outros cartões de lista: nasce **fechada, só o título**, com um selo dourado bem visível **"⏳ N esperando"** no título enquanto houver avisinhos pendentes — um toque no título abre/fecha. Aprovar/recusar continua igual, e a lista e o selo **atualizam ao vivo** quando um avisinho chega pela nuvem, mesmo com a secção fechada.
   - Na aba **Família**: **adiciona pessoas**, escolhe/troca o **papel** de cada uma e vê o **link pessoal** de cada membro, pronto para copiar e mandar (ver seção 9A)
   - Cria, edita e desativa **ações** (com **público** e **tipo**: individual, entre irmãos, em família, do casal), ajusta as **regras dos créditos** e cria **rodadas novas**
   - Cadastra e edita os **prêmios** escondidos
@@ -119,9 +119,12 @@ Para ninguém precisar preencher um monte de coisas antes de começar, o aplicat
   - Ela acompanha os próprios avisinhos no cartão **"Meus avisinhos"** do slide Início: ⏳ esperando, ⭐ aprovado (ponto dado) ou 🌷 visto.
 - **Cartões recolhíveis (compactos)**: os cartões de lista informativa nascem **fechados, mostrando só o título** — um toque no título abre, outro toque fecha:
   - **"Meus avisinhos"** (slide Início) — com um selinho **"⏳ N esperando"** no título enquanto houver avisinhos pendentes. Avisinho novo ou aprovado **atualiza a lista e o selinho mesmo com o cartão fechado**.
+  - **"☁️ Nuvem da família"** (slide Início) — recolhível também, mas o **estado da ligação fica sempre visível na linha do título** ("☁️ Nuvem ligada" / "Sem internet — guardando no aparelho", atualizado ao vivo). No corpo do cartão ficam o botão **"🔄 Atualizar"**, a **hora da última atualização** e a explicação.
+  - **"Avisinhos esperando ⏳"** no Modo Administrador (ver seção 8) segue o mesmo padrão, com o selo de pendentes no título.
   - **"🗝️ Cofre de Sonhos"** (slide Prêmios), **"Cartas da Mamãe"** e **"Flores que já floresceram"** (slide Memórias).
   - **Nunca recolhem**: os botões de avisinho ("Fiz sozinha! / Consegui! / Quero ajudar!"), o cabeçalho do jardim/pontos, o álbum, a edição de perfil e os controles do administrador.
   - O cartão aberto **continua aberto** quando a tela redesenha (ex.: chegada de novidade pela nuvem); ao fechar e reabrir o app, todos voltam a nascer fechados.
+- **Nomes da família numa linha só**: o seletor de pessoas (os botõezinhos com os nomes — Maria, Giovanna, Papai, Mamãe…) fica **numa única linha horizontal** em todos os slides e na aba "Dar pontos" do administrador: **nunca quebra para uma segunda linha**; com muita gente, a linha **rola de lado** (para a direita e para a esquerda) com o dedo. Cada nome fica inteiro, legível e tocável, e o destaque de quem está selecionado continua igual. Os nomes e a ordem **não mudam** — é só o formato da faixa (classe `names-strip`: `flex-wrap:nowrap` + `overflow-x:auto`).
 - **Perfil individual**: no slide "Meu perfil", cada um muda **só o dele** — nome de carinho, **cor do jardim (8 cores)**, **estilo (6 estilos: Flores, Estrelas, Corações, Lua e noite, Sol, Brilhos)** e o **próprio alvo** — **sem senha** e sem tocar no perfil dos outros nem nas regras do administrador.
 
 ## 9A. Links pessoais e visão travada
@@ -143,7 +146,7 @@ Para ninguém precisar preencher um monte de coisas antes de começar, o aplicat
 
 - O app é ligado a uma **nuvem da família** (Firebase Realtime Database, projeto "Jardim da Vida", na conta da Marilane): os celulares **sincronizam entre si** — o que um faz aparece nos outros.
 - **O que sincroniza**: o catálogo (ações, prêmios, regras dos créditos, Cartas e mundos — quem escreve é o administrador), o **perfil** de cada pessoa (nome de carinho, cor, estilo, papel e alvo — escreve a própria pessoa ou o administrador), o **progresso** de cada pessoa (pontos, créditos, figurinhas e evolução, álbum, raspadinhas, Cofre de Sonhos e prêmios escolhidos — quem escreve é o administrador, ao dar pontos/aprovar avisinhos, e o sistema ao evoluir/trocar créditos) e os **avisinhos** (pedidos de cada pessoa).
-- **Como sincroniza**: login anônimo automático ao abrir com internet; **escuta em tempo real** das seções (as novidades chegam em segundos, com o app aberto), **botão "🔄 Atualizar"** no slide Início (força a releitura e confirma "Atualizado agora ✓" com a hora), releitura ao **abrir o app**, ao **voltar para a aba** e uma **releitura de segurança a cada 5 minutos**. No slide Início, um indicador discreto mostra **☁️ "Nuvem ligada"** ou **"Sem internet — guardando no aparelho"**.
+- **Como sincroniza**: login anônimo automático ao abrir com internet; **escuta em tempo real** das seções (as novidades chegam em segundos, com o app aberto), **botão "🔄 Atualizar"** no cartão da nuvem do slide Início (dentro do cartão recolhível — um toque no título abre; força a releitura e confirma "Atualizado agora ✓" com a hora), releitura ao **abrir o app**, ao **voltar para a aba** e uma **releitura de segurança a cada 5 minutos**. O cartão **"☁️ Nuvem da família"** do slide Início é recolhível, mas o estado da ligação (**"☁️ Nuvem ligada"** ou **"Sem internet — guardando no aparelho"**) fica **sempre visível na linha do título**, atualizado ao vivo; a hora da última atualização aparece no corpo do cartão.
 - **Sem internet, o app funciona 100% local**, como sempre funcionou — nada se perde: as mudanças ficam guardadas no aparelho e sobem para a nuvem quando a internet voltar (a fila é do próprio SDK do Firebase).
 - **Semeadura e mesclagem** (nunca apaga dados, nem locais nem da nuvem):
   - Nuvem vazia + aparelho com dados → o aparelho **semeia** a nuvem com os seus dados (uma transação garante que dois aparelhos não semeiem ao mesmo tempo).
@@ -189,7 +192,7 @@ Para ninguém precisar preencher um monte de coisas antes de começar, o aplicat
   - Sessão do administrador: `pontosamadurecimento-momsession` (sessionStorage)
   - Vínculo do link pessoal: `pontosamadurecimento-personlock` (localStorage) — ver seção 9A
   - Metadados da nuvem (carimbos e últimas versões sincronizadas por seção): `pontosamadurecimento-syncmeta` (localStorage) — ver seção 9B. A **senha do administrador nunca entra** nesse arquivo nem vai para a nuvem.
-  - Cache do service worker: `pontosamadurecimento-v7`
+  - Cache do service worker: `pontosamadurecimento-v8`
   - Prefixo conferido contra todos os jogos existentes (qgd-, setecraft, pulapula3d/parkourstar-, vidaCidadeRP/vidacidaderp-, rachanitro-, fabrica-, bichinhos3d/corrida-dos-bichinhos-, ilhafusao-): **não colide com nenhum**.
 - **Nunca** usar `localStorage.clear()` e **nunca** apagar chaves ou caches de outro jogo/app. O service worker, ao ativar, apaga **só** os caches com o prefixo `pontosamadurecimento-`.
 - **Manifesto** (`manifest.webmanifest`) na raiz do app:

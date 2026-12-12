@@ -2,7 +2,7 @@
    Cache próprio, com prefixo "pontosamadurecimento-": ao ativar, apaga SÓ os
    caches deste aplicativo. Arquivos próprios: rede primeiro, cache como
    reserva para funcionar sem internet. */
-var CACHE_NAME = "pontosamadurecimento-v7";
+var CACHE_NAME = "pontosamadurecimento-v8";
 var CACHE_PREFIX = "pontosamadurecimento-";
 var CORE_FILES = [
   "./",
