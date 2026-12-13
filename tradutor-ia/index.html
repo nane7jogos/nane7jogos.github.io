@@ -12,10 +12,6 @@
 <link rel="apple-touch-icon" href="Ícone 192 (3).png">
 <link rel="icon" href="Ícone 192 (3).png">
 <title>Tradutor IA</title>
-<meta property="og:title" content="Tradutor IA">
-<meta property="og:description" content="Traduza português para a linguagem da IA: palavras e letras em números e cores em códigos. Toque para abrir e instalar grátis.">
-<meta property="og:image" content="https://nane7jogos.github.io/tradutor-ia/%C3%8Dcone%20512%20%282%29.png">
-<meta property="og:type" content="website">
 <style>
 :root{
   --bg:#eef0ff; --bg2:#e3e6ff; --surface:#ffffff; --surface2:#f6f5ff; --ink:#161638; --muted:#55557a; --line:#c9c6ee;
@@ -125,6 +121,20 @@ img.photo,video.vid{width:100%;border-radius:12px;border:2px solid var(--line);b
 .note-btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
 .note-btns button{min-height:48px;min-width:60px}
 .note-btns small{display:block;font-size:.72rem;font-weight:700;opacity:.85}
+.voice-presets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+@media(max-width:520px){.voice-presets{grid-template-columns:1fr}}
+.voice-preset{border:2px solid var(--line);border-radius:14px;background:var(--surface);padding:10px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.voice-preset.on{border-color:var(--lilac);background:var(--lilac-soft)}
+.voice-preset .vp-name{font-weight:900;font-size:1rem}
+.voice-preset .vp-nums{font-family:var(--mono);color:var(--cyan);font-weight:700;font-size:.88rem}
+.voice-preset .vp-play{margin-top:6px;align-self:flex-start;min-height:44px}
+.voice-current{background:var(--cyan-bg);border-radius:12px;padding:10px 12px;font-weight:700;margin-top:10px}
+.device-list,.saved-list{display:grid;gap:8px;margin-top:8px}
+.device-row,.saved-row{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;background:var(--surface);padding:8px 10px;flex-wrap:wrap}
+.device-row .dv-info,.saved-row .sv-info{flex:1 1 160px;min-width:0}
+.device-row .dv-name,.saved-row .sv-name{font-weight:800;word-break:break-word}
+.device-row .dv-lang,.saved-row .sv-nums{font-family:var(--mono);color:var(--cyan);font-size:.85rem;font-weight:700}
+.device-row.on{border-color:var(--lilac);background:var(--lilac-soft)}
 .heart-stage{height:150px;display:flex;align-items:center;justify-content:center;background:var(--surface2);border:2px solid var(--line);border-radius:14px;margin-top:8px;overflow:hidden}
 .roman-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:8px}
 @media(max-width:520px){.roman-grid{grid-template-columns:repeat(3,1fr)}}
@@ -219,7 +229,7 @@ img.photo,video.vid{width:100%;border-radius:12px;border:2px solid var(--line);b
     </div>
     <p class="part-label">PARTE 2 — COMO A IA ENTENDE · descobrir e brincar</p>
     <div class="mode-list">
-      <button class="mode-row" data-goto="6"><span class="rn">VI · 06</span> Som vira números <span class="go">›</span></button>
+      <button class="mode-row" data-goto="6"><span class="rn">VI · 06</span> Som vira números · Vozes <span class="go">›</span></button>
       <button class="mode-row" data-goto="7"><span class="rn">VII · 07</span> Pontinhos — demonstração <span class="go">›</span></button>
       <button class="mode-row" data-goto="8"><span class="rn">VIII · 08</span> Tamanho — chute × número <span class="go">›</span></button>
       <button class="mode-row" data-goto="9"><span class="rn">IX · 09</span> Código secreto — jogos <span class="go">›</span></button>
@@ -453,6 +463,51 @@ img.photo,video.vid{width:100%;border-radius:12px;border:2px solid var(--line);b
   <div class="note-btns" id="noteBtns"></div>
   <div class="wave" id="wave" aria-hidden="true"></div>
   <p class="seq" id="samples" style="margin-top:8px">Os números do som vão aparecer aqui.</p>
+
+  <h3 style="font-family:inherit;font-size:1.05rem;margin-top:18px">Vozes — ouvir e ajustar até acertar</h3>
+  <p class="sub" style="margin-bottom:8px">Escolha uma amostra já identificada para partir dela, ouça, mexa nos controles e ouça de novo — até chegar na voz que você quer. Depois compare com as vozes reais do seu aparelho.</p>
+
+  <label for="voicePhrase">Frase de teste — escreva a sua, se quiser</label>
+  <input type="text" id="voicePhrase" value="Olá! Que bom te ver por aqui." maxlength="120">
+
+  <h3 style="font-family:inherit;font-size:1rem;margin-top:14px">1) Amostras já identificadas — toque em Ouvir</h3>
+  <div class="voice-presets" id="voicePresets"></div>
+  <p class="voice-current" id="voiceCurrent" aria-live="polite">Amostra escolhida: Mulher adulta</p>
+
+  <h3 style="font-family:inherit;font-size:1rem;margin-top:14px">2) Ajuste até acertar — mude e ouça de novo</h3>
+  <div class="slider-row">
+    <label for="voicePitch">Altura (pitch)</label>
+    <input type="range" id="voicePitch" min="0.5" max="2" step="0.05" value="1">
+    <input type="number" id="voicePitchNum" min="0.5" max="2" step="0.05" value="1" aria-label="Altura em número">
+  </div>
+  <p class="small" style="margin:0 0 6px">Baixo (0,5) = voz grossa · 1,0 = normal · Alto (2,0) = voz fininha</p>
+  <div class="slider-row">
+    <label for="voiceRate">Velocidade</label>
+    <input type="range" id="voiceRate" min="0.5" max="1.5" step="0.05" value="1">
+    <input type="number" id="voiceRateNum" min="0.5" max="1.5" step="0.05" value="1" aria-label="Velocidade em número">
+  </div>
+  <p class="small" style="margin:0">0,5 = bem devagar · 1,0 = normal · 1,5 = bem rápido</p>
+  <div class="copyrow">
+    <button class="btn-lilac" id="voicePlayAgain" type="button">▶ Ouvir de novo</button>
+    <button id="voiceStop" type="button">⏹ Parar</button>
+  </div>
+
+  <h3 style="font-family:inherit;font-size:1rem;margin-top:16px">3) Vozes reais do seu aparelho — para comparar</h3>
+  <p class="small" style="margin:0">Estas são as vozes que já vêm no seu celular (vozes humanas / neurais do próprio aparelho). Toque em Ouvir na mesma frase e compare o tom com as amostras de cima. Ao ouvir uma delas, ela fica marcada como a voz de comparação escolhida.</p>
+  <p class="warn" id="noVoicesMsg" hidden>Este aparelho não mostrou nenhuma voz agora. Toque em “Ouvir de novo” uma vez e volte aqui — alguns celulares só liberam a lista depois do primeiro som. Se continuar vazio, este aparelho não oferece lista de vozes para a página.</p>
+  <div class="device-list" id="deviceVoices"></div>
+
+  <h3 style="font-family:inherit;font-size:1rem;margin-top:16px">4) Guardar a voz que você gostou</h3>
+  <label for="voiceSaveName">Dê um nome para esta voz</label>
+  <input type="text" id="voiceSaveName" placeholder="Ex.: Voz da narradora, Voz da menina" maxlength="40">
+  <div class="copyrow">
+    <button class="btn-primary" id="voiceSaveBtn" type="button">💾 Salvar esta voz</button>
+    <span class="copied" id="voiceSavedMsg" hidden>Salva! ✓</span>
+  </div>
+  <p class="small">Fica guardada só neste aparelho, nesta página — com o nome, a altura, a velocidade e a voz do aparelho, se você tiver escolhido uma.</p>
+  <div class="saved-list" id="savedVoices"></div>
+  <p class="small" id="noSavedMsg">Nenhuma voz guardada ainda. Ajuste uma amostra, dê um nome e toque em Salvar.</p>
+
   <p class="closing">Sua voz, uma música, o barulho da máquina de costura — tudo vira uma lista enorme de números, um atrás do outro.</p>
   </div>
 </section>
@@ -1041,6 +1096,157 @@ function sampleScene(w,h){
    b.addEventListener("click",function(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();var o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.value=nt[1];g.gain.setValueAtTime(0.0001,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.25,actx.currentTime+0.03);g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+0.8);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+0.85)}catch(e){}drawWave(nt[1])});
    cont.appendChild(b)});
   drawWave(440);
+ }catch(err){}
+})();
+
+/* ---------- VIb. VOZES — ouvir e ajustar (isolado) ---------- */
+(function(){
+ try{
+  if(!$("voicePresets"))return;
+  var PRESETS=[
+   {name:"Menina infantil",pitch:1.6,rate:1.05,desc:"Fininha e animada, jeito de criança"},
+   {name:"Menina jovem",pitch:1.35,rate:1.0,desc:"Jovem, leve e clara"},
+   {name:"Mulher adulta",pitch:1.0,rate:1.0,desc:"Voz adulta comum — ponto de partida"},
+   {name:"Mulher calma",pitch:0.9,rate:0.9,desc:"Adulta, calma e devagar"},
+   {name:"Homem adulto calmo",pitch:0.55,rate:0.95,desc:"Grossa e calma, jeito de narrador"},
+   {name:"Idoso",pitch:0.7,rate:0.85,desc:"Mais grave e bem devagar"}
+  ];
+  var LS_KEY="tradutoria-vozes";
+  var state={preset:"Mulher adulta",pitch:1.0,rate:1.0,voiceURI:"",voiceName:""};
+  function phrase(){var v=($("voicePhrase").value||"").trim();return v||"Olá! Que bom te ver por aqui."}
+  function fmt(n){return (Math.round(n*100)/100).toString().replace(".",",")}
+  function findVoice(uri){
+   if(!uri||!window.speechSynthesis)return null;
+   var vs=window.speechSynthesis.getVoices();
+   for(var i=0;i<vs.length;i++){if(vs[i].voiceURI===uri)return vs[i]}
+   return null;
+  }
+  function speakWith(pitch,rate,voiceURI){
+   try{
+    if(!window.speechSynthesis){$("noVoicesMsg").hidden=false;return}
+    window.speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(phrase());
+    u.lang="pt-BR";u.pitch=Math.max(0.5,Math.min(2,pitch));u.rate=Math.max(0.5,Math.min(1.5,rate));
+    var v=findVoice(voiceURI);
+    if(v){u.voice=v;u.lang=v.lang||"pt-BR"}
+    else{
+     var all=window.speechSynthesis.getVoices();
+     for(var i=0;i<all.length;i++){if((all[i].lang||"").toLowerCase().indexOf("pt")===0){u.voice=all[i];u.lang=all[i].lang;break}}
+    }
+    window.speechSynthesis.speak(u);
+    loadDeviceVoices();
+   }catch(e){}
+  }
+  function speakCurrent(){speakWith(state.pitch,state.rate,state.voiceURI)}
+  function updateCurrent(){
+   var txt="Amostra escolhida: "+state.preset+" · Altura "+fmt(state.pitch)+" · Velocidade "+fmt(state.rate);
+   if(state.voiceName)txt+=" · Voz do aparelho: "+state.voiceName;
+   $("voiceCurrent").textContent=txt;
+   $("voicePitch").value=state.pitch;$("voicePitchNum").value=state.pitch;
+   $("voiceRate").value=state.rate;$("voiceRateNum").value=state.rate;
+   var btns=$("voicePresets").querySelectorAll(".voice-preset");
+   for(var i=0;i<btns.length;i++){btns[i].classList.toggle("on",PRESETS[i]&&PRESETS[i].name===state.preset&&!state.voiceURI)}
+  }
+  /* Presets */
+  PRESETS.forEach(function(p){
+   var card=document.createElement("div");card.className="voice-preset";
+   var nm=document.createElement("span");nm.className="vp-name";nm.textContent=p.name;
+   var nums=document.createElement("span");nums.className="vp-nums";nums.textContent="Altura "+fmt(p.pitch)+" · Velocidade "+fmt(p.rate);
+   var desc=document.createElement("span");desc.className="small";desc.textContent=p.desc;
+   var btn=document.createElement("button");btn.type="button";btn.className="vp-play";btn.textContent="▶ Ouvir";
+   btn.setAttribute("aria-label","Ouvir a amostra "+p.name);
+   btn.addEventListener("click",function(){
+    state.preset=p.name;state.pitch=p.pitch;state.rate=p.rate;state.voiceURI="";state.voiceName="";
+    updateCurrent();speakCurrent();
+   });
+   card.appendChild(nm);card.appendChild(nums);card.appendChild(desc);card.appendChild(btn);
+   $("voicePresets").appendChild(card);
+  });
+  /* Sliders */
+  function onPitch(v){state.pitch=Math.max(0.5,Math.min(2,+v||1));updateCurrent()}
+  function onRate(v){state.rate=Math.max(0.5,Math.min(1.5,+v||1));updateCurrent()}
+  on($("voicePitch"),"input",function(){onPitch(this.value)});
+  on($("voicePitchNum"),"input",function(){onPitch(this.value)});
+  on($("voicePitchNum"),"change",function(){onPitch(this.value)});
+  on($("voiceRate"),"input",function(){onRate(this.value)});
+  on($("voiceRateNum"),"input",function(){onRate(this.value)});
+  on($("voiceRateNum"),"change",function(){onRate(this.value)});
+  on($("voicePlayAgain"),"click",speakCurrent);
+  on($("voiceStop"),"click",function(){try{window.speechSynthesis.cancel()}catch(e){}});
+  /* Vozes reais do aparelho */
+  function loadDeviceVoices(){
+   var box=$("deviceVoices");if(!box)return;
+   if(!window.speechSynthesis){$("noVoicesMsg").hidden=false;box.innerHTML="";return}
+   var vs=[];
+   try{vs=window.speechSynthesis.getVoices()||[]}catch(e){vs=[]}
+   if(!vs.length){$("noVoicesMsg").hidden=false;box.innerHTML="";return}
+   $("noVoicesMsg").hidden=true;
+   var sorted=vs.slice().sort(function(a,b){
+    var ap=(a.lang||"").toLowerCase().indexOf("pt")===0?0:1;
+    var bp=(b.lang||"").toLowerCase().indexOf("pt")===0?0:1;
+    if(ap!==bp)return ap-bp;
+    return (a.name||"").localeCompare(b.name||"");
+   });
+   box.innerHTML="";
+   sorted.forEach(function(v){
+    var row=document.createElement("div");row.className="device-row"+(state.voiceURI===v.voiceURI?" on":"");
+    var info=document.createElement("div");info.className="dv-info";
+    var nm=document.createElement("div");nm.className="dv-name";nm.textContent=v.name||"Voz sem nome";
+    var lg=document.createElement("div");lg.className="dv-lang";lg.textContent=(v.lang||"")+( (v.lang||"").toLowerCase().indexOf("pt")===0?" · português":"");
+    info.appendChild(nm);info.appendChild(lg);
+    var btn=document.createElement("button");btn.type="button";btn.textContent="▶ Ouvir";
+    btn.setAttribute("aria-label","Ouvir a voz "+(v.name||"do aparelho"));
+    btn.addEventListener("click",function(){
+     state.voiceURI=v.voiceURI;state.voiceName=v.name||"Voz do aparelho";state.preset="Voz do aparelho";
+     updateCurrent();loadDeviceVoices();speakCurrent();
+    });
+    row.appendChild(info);row.appendChild(btn);box.appendChild(row);
+   });
+  }
+  if(window.speechSynthesis){
+   try{window.speechSynthesis.addEventListener("voiceschanged",loadDeviceVoices)}catch(e){}
+   try{window.speechSynthesis.onvoiceschanged=loadDeviceVoices}catch(e){}
+  }
+  /* Salvar / listar */
+  function loadSaved(){
+   try{var raw=localStorage.getItem(LS_KEY);if(!raw)return[];var arr=JSON.parse(raw);return Array.isArray(arr)?arr:[]}catch(e){return[]}
+  }
+  function storeSaved(arr){try{localStorage.setItem(LS_KEY,JSON.stringify(arr))}catch(e){}}
+  function renderSaved(){
+   var arr=loadSaved(),box=$("savedVoices");box.innerHTML="";
+   $("noSavedMsg").hidden=arr.length>0;
+   arr.forEach(function(item,idx){
+    var row=document.createElement("div");row.className="saved-row";
+    var info=document.createElement("div");info.className="sv-info";
+    var nm=document.createElement("div");nm.className="sv-name";nm.textContent=item.name||"Minha voz";
+    var nums=document.createElement("div");nums.className="sv-nums";
+    nums.textContent="Altura "+fmt(item.pitch||1)+" · Velocidade "+fmt(item.rate||1)+(item.voiceName?" · "+item.voiceName:"");
+    info.appendChild(nm);info.appendChild(nums);
+    var play=document.createElement("button");play.type="button";play.textContent="▶ Ouvir";
+    play.setAttribute("aria-label","Ouvir a voz salva "+(item.name||""));
+    play.addEventListener("click",function(){
+     state.preset=item.name||"Minha voz";state.pitch=item.pitch||1;state.rate=item.rate||1;
+     state.voiceURI=item.voiceURI||"";state.voiceName=item.voiceName||"";
+     updateCurrent();loadDeviceVoices();speakWith(state.pitch,state.rate,state.voiceURI);
+    });
+    var del=document.createElement("button");del.type="button";del.textContent="Apagar";
+    del.setAttribute("aria-label","Apagar a voz salva "+(item.name||""));
+    del.addEventListener("click",function(){
+     var a=loadSaved();a.splice(idx,1);storeSaved(a);renderSaved();
+    });
+    row.appendChild(info);row.appendChild(play);row.appendChild(del);box.appendChild(row);
+   });
+  }
+  on($("voiceSaveBtn"),"click",function(){
+   var name=($("voiceSaveName").value||"").trim()||state.preset||"Minha voz";
+   var arr=loadSaved();
+   arr.push({name:name,pitch:state.pitch,rate:state.rate,voiceURI:state.voiceURI||"",voiceName:state.voiceName||"",preset:state.preset||""});
+   storeSaved(arr);renderSaved();
+   $("voiceSaveName").value="";
+   var msg=$("voiceSavedMsg");msg.hidden=false;setTimeout(function(){msg.hidden=true},2200);
+  });
+  updateCurrent();loadDeviceVoices();renderSaved();
+  setTimeout(loadDeviceVoices,600);setTimeout(loadDeviceVoices,1600);
  }catch(err){}
 })();
 
