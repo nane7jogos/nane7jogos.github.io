@@ -590,6 +590,14 @@ function applyAward(daughterId, action, phrase){
    senha, não existe caminho da visão travada para os dados de outra pessoa.
    Aparelho sem vínculo continua na visão geral, como sempre foi. */
 var LOCK_KEY = PREFIX + "personlock";
+/* Código da família da nuvem: fica guardado SÓ neste aparelho (chave
+   pontosamadurecimento-familycode). O arquivo do app NÃO traz o código:
+   traz só o hash SHA-256 de conferência (ver a secção da nuvem). */
+var FAMILY_CODE_KEY = PREFIX + "familycode";
+function storedFamilyCode(){
+  try{ return localStorage.getItem(FAMILY_CODE_KEY) || ""; }catch(e){ return ""; }
+}
+function hasStoredFamilyCode(){ return !!storedFamilyCode(); }
 var APP_BASE_URL = "https://nane7jogos.github.io/jardim-da-vida/";
 function slugOf(d){
   if(!d) return "";
@@ -918,10 +926,20 @@ function slideInicio(d){
        paintCloudStatus() atualiza ao vivo); o botão Atualizar, a hora da
        última atualização e a explicação ficam no corpo, num toque. */
     collapsibleCard("nuvem", "☁️ Nuvem da família",
-      '<button class="btn primary" id="syncNowBtn">🔄 Atualizar</button>' +
-      '<p class="dim small" data-cloud-last style="margin-top:.5rem">' + (window.cloudLastText ? cloudLastText() : "Ainda não atualizou neste aparelho — toque em 🔄 Atualizar para buscar as novidades da família.") + '</p>' +
-      '<p class="dim small" style="margin-top:.5rem">Com internet, os pontos, as figurinhas e os avisinhos aparecem nos outros celulares da família — e as novidades deles aparecem aqui.</p>',
-      '<span class="head-note" data-cloud-status>' + (window.cloudStatusText ? cloudStatusText() : "☁️ Sem internet — guardando no aparelho") + '</span>') +
+      (hasStoredFamilyCode()
+        ? '<button class="btn primary" id="syncNowBtn">🔄 Atualizar</button>' +
+          '<p class="dim small" data-cloud-last style="margin-top:.5rem">' + (window.cloudLastText ? cloudLastText() : "Ainda não atualizou neste aparelho — toque em 🔄 Atualizar para buscar as novidades da família.") + '</p>' +
+          '<p class="dim small" style="margin-top:.5rem">Com internet, os pontos, as figurinhas e os avisinhos aparecem nos outros celulares da família — e as novidades deles aparecem aqui.</p>'
+        : '<p class="dim small">Para este celular ver e receber as novidades da família (pontos, figurinhas e avisinhos), ele precisa do <strong>código da família</strong>. Digite o código <strong>uma única vez</strong> neste aparelho e pronto. Sem o código, o jardim continua funcionando aqui, só neste celular.</p>' +
+          '<button class="btn primary" id="cloudGateOpenBtn" type="button">Ligar a nuvem da família</button>' +
+          '<div id="cloudGateForm" class="hidden">' +
+            '<label class="lbl" for="familyCodeInput">Código da família</label>' +
+            '<div class="eye-row"><input id="familyCodeInput" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Digite o código da família">' +
+            '<button class="eye-btn" id="familyCodeEye" type="button" aria-label="Mostrar ou esconder o código">👁</button></div>' +
+            '<p class="small hidden" id="familyCodeError" role="alert" style="color:#ffb3ad; margin:.55rem 0 0"></p>' +
+            '<button class="btn primary" id="cloudConnectBtn" type="button" style="margin-top:.65rem">Ligar</button>' +
+          '</div>'),
+      '<span class="head-note" data-cloud-status>' + (window.cloudStatusText ? cloudStatusText() : (hasStoredFamilyCode() ? "☁️ Ligando a nuvem da família…" : "☁️ Sem o código da família — só neste aparelho")) + '</span>') +
     collapsibleCard("avisar", "Avisinhos para o administrador 💌",
       '<p class="dim small">Conte o que você fez! O administrador vê o avisinho, confirma — e aí o ponto e a figurinha aparecem aqui. 💌</p>' +
       '<div style="display:flex; gap:.5rem; flex-wrap:wrap">' +
@@ -1142,6 +1160,60 @@ function bindDeckEvents(){
     if(window.PAMCloud) PAMCloud.refresh(true);
     else toast("Sem internet agora — está tudo guardado no aparelho 🌷");
   });
+  /* Portão da nuvem: sem o código da família guardado, o cartão da nuvem
+     mostra o botão "Ligar a nuvem da família", que abre o campinho do
+     código. O código é conferido pelo hash (PAMCloud.connectWithCode):
+     conferiu → guarda neste aparelho e a nuvem liga; não conferiu →
+     aviso simpático, nada é guardado e nada liga. */
+  var gateOpen = $("#cloudGateOpenBtn");
+  var gateForm = $("#cloudGateForm");
+  var codeInput = $("#familyCodeInput");
+  var codeError = $("#familyCodeError");
+  var codeEye = $("#familyCodeEye");
+  var codeConnect = $("#cloudConnectBtn");
+  function showCodeError(msg){
+    if(!codeError) return;
+    codeError.textContent = msg;
+    codeError.classList.remove("hidden");
+  }
+  function connectFamilyCloud(){
+    if(!codeInput || !codeConnect) return;
+    if(!window.PAMCloud || !PAMCloud.connectWithCode){
+      showCodeError("A nuvem não conseguiu começar agora — tente de novo em instantes.");
+      return;
+    }
+    codeConnect.disabled = true;
+    codeConnect.textContent = "Conferindo…";
+    if(codeError) codeError.classList.add("hidden");
+    PAMCloud.connectWithCode(codeInput.value).then(function(res){
+      if(res && res.ok){
+        toast("☁️ Nuvem da família ligada!");
+        renderDeck();
+      } else {
+        showCodeError("Código não conferiu — confira e tente de novo");
+        codeConnect.disabled = false;
+        codeConnect.textContent = "Ligar";
+        codeInput.focus();
+        codeInput.select();
+      }
+    }).catch(function(){
+      showCodeError("Não consegui conferir o código agora — tente de novo em instantes.");
+      codeConnect.disabled = false;
+      codeConnect.textContent = "Ligar";
+    });
+  }
+  if(gateOpen && gateForm) gateOpen.addEventListener("click", function(){
+    gateForm.classList.remove("hidden");
+    gateOpen.classList.add("hidden");
+    if(codeInput) codeInput.focus();
+  });
+  if(codeEye && codeInput) codeEye.addEventListener("click", function(){
+    codeInput.type = codeInput.type === "password" ? "text" : "password";
+    codeEye.textContent = codeInput.type === "password" ? "👁" : "🙈";
+    codeInput.focus();
+  });
+  if(codeConnect) codeConnect.addEventListener("click", connectFamilyCloud);
+  if(codeInput) codeInput.addEventListener("keydown", function(ev){ if(ev.key === "Enter") connectFamilyCloud(); });
   var door = $("#adminDoorBtn"); if(door) door.addEventListener("click", openAdminDoor);
   var oa = $("#openAlbumBtn"); if(oa) oa.addEventListener("click", openAlbum);
   var gs = $("#goScratchBtn"); if(gs) gs.addEventListener("click", function(){ goToSlide(7); });
@@ -1848,13 +1920,15 @@ renderDeck();
    - A SENHA do administrador NÃO vai para a nuvem: continua só local,
      guardada em cada aparelho.
    - Os dados vivem em /familias/<código da família>/ — o código é o
-     segredo da família e só quem tem o app tem o código.
+     segredo da família, NÃO fica escrito neste arquivo e é digitado uma
+     única vez em cada aparelho. Este arquivo guarda só o HASH SHA-256
+     de conferência do código.
    - Seções: catalog (ações, prêmios, regras, cartas, mundos),
      members/<id> (perfil), progress/<id> (pontos, créditos, figurinhas),
      claims/<id> (avisinhos). Mesclagem por seção com carimbo updatedAt:
      o mais novo vence; avisinhos são sempre união por id; nada é apagado.
    ===================================================================== */
-var FAMILY_CODE_PROD = "fam-b5S6KurUgaMT2wWeJs5YAZmXIu0RS3";
+var FAMILY_HASH = "0e956973aa9b6462e316f572fa53d35faa1c5dbe2cdaeb5dcc21d590b5205b03";
 var FIREBASE_CONFIG = {
   apiKey: "AIzaSyA7Bsg0VDu7X23b7vcRP5J0oiACgN2c91s",
   authDomain: "jardim-da-vida.firebaseapp.com",
@@ -1866,6 +1940,7 @@ var FIREBASE_CONFIG = {
 };
 var cloudOnline = false, cloudReady = false;
 function cloudStatusText(){
+  if(!hasStoredFamilyCode()) return "☁️ Sem o código da família — só neste aparelho";
   if(!window.firebase) return "☁️ Sem internet — guardando no aparelho";
   if(cloudOnline && cloudReady) return "☁️ Nuvem ligada";
   if(cloudOnline) return "☁️ Ligando a nuvem da família…";
@@ -1887,25 +1962,66 @@ function paintCloudLast(){
 }
 
 var CloudSync = (function(){
-  var familyCode = FAMILY_CODE_PROD;
-  try{ var fp = window.__JDV_PARAMS && window.__JDV_PARAMS.get("familia"); if(fp) familyCode = fp; }catch(e){}
+  var familyCode = storedFamilyCode();
+  var codeValidated = false;
+  var codeValidationPromise = null;
   var META_KEY = PREFIX + "syncmeta";
   var PROFILE_FIELDS = ["name","short","nickname","color","style","role","target"];
   var PROGRESS_FIELDS = ["points","credits","currentRound","stickers","awards","albumSpots","scratchedPages","prizeDone","vault","chosen"];
   var db = null, rootRef = null, uid = null, listenersAttached = false, bootstrapping = false;
+  var firebaseStarted = false;
   var dirty = { catalog:false, members:{}, progress:{}, claims:{} };
   var pushTimer = null, lastRefreshAt = 0;
 
+  function freshMeta(){
+    return { familyHash:FAMILY_HASH, bootstrapped:false,
+             ts:{ catalog:0, members:{}, progress:{} },
+             last:{ catalog:null, members:{}, progress:{}, claims:{} } };
+  }
   function loadMeta(){
     try{
-      var m = JSON.parse(localStorage.getItem(META_KEY) || "null");
-      if(m && m.ts && m.last) return m;
-    }catch(e){}
-    return { bootstrapped:false, ts:{ catalog:0, members:{}, progress:{} },
-             last:{ catalog:null, members:{}, progress:{}, claims:{} } };
+      var raw = localStorage.getItem(META_KEY);
+      var m = JSON.parse(raw || "null");
+      if(m && m.familyHash === FAMILY_HASH && m.ts && m.last) return m;
+      /* Syncmeta de outra época/código (inclusive o da versão antiga, que
+         não tinha a marca do hash) é só metadado de sincronização: ele é
+         limpo aqui. O save do app — pontos, figurinhas, perfis e a senha
+         local — NÃO é tocado. */
+      if(raw) localStorage.removeItem(META_KEY);
+    }catch(e){
+      try{ localStorage.removeItem(META_KEY); }catch(e2){}
+    }
+    return freshMeta();
   }
   var meta = loadMeta();
   function persistMeta(){ try{ localStorage.setItem(META_KEY, JSON.stringify(meta)); }catch(e){} }
+  function clearStoredFamilyCode(){
+    familyCode = "";
+    codeValidated = false;
+    rootRef = null;
+    listenersAttached = false;
+    cloudReady = false;
+    try{ localStorage.removeItem(FAMILY_CODE_KEY); }catch(e){}
+    meta = freshMeta();
+    try{ localStorage.removeItem(META_KEY); }catch(e){}
+    paintCloudStatus();
+  }
+  function sha256Hex(text){
+    if(!window.crypto || !crypto.subtle || !crypto.subtle.digest){
+      return Promise.reject(new Error("sha256-indisponivel"));
+    }
+    var bytes = new TextEncoder().encode(text);
+    return crypto.subtle.digest("SHA-256", bytes).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf), function(b){
+        return ("0" + b.toString(16)).slice(-2);
+      }).join("");
+    });
+  }
+  function validateFamilyCode(candidate){
+    return sha256Hex(String(candidate || "")).then(function(hex){
+      return hex.toLowerCase() === FAMILY_HASH;
+    });
+  }
   function findMember(id){ return state.daughters.find(function(d){ return d.id === id; }) || null; }
   function pickOf(obj, fields){ var o = {}; fields.forEach(function(f){ o[f] = obj[f]; }); return o; }
   function catalogData(){ return { actions: state.actions, prizes: state.prizes, rules: state.rules, letters: state.letters, worlds: state.worlds }; }
@@ -2151,7 +2267,7 @@ var CloudSync = (function(){
     });
   }
   function maybeBootstrap(){
-    if(!uid) return;
+    if(!uid || !rootRef || !codeValidated) return;
     if(meta.bootstrapped){ cloudReady = true; attachListeners(); paintCloudStatus(); pushDirty(); return; }
     if(bootstrapping) return;
     bootstrapping = true;
@@ -2166,7 +2282,11 @@ var CloudSync = (function(){
     catch(e){ return ""; }
   }
   function refresh(manual){
-    if(!db || !uid || !meta.bootstrapped){
+    if(!familyCode || !codeValidated){
+      if(manual) toast("☁️ Digite o código da família para ligar a nuvem neste aparelho.");
+      return Promise.resolve(false);
+    }
+    if(!db || !rootRef || !uid || !meta.bootstrapped){
       if(manual) toast(cloudOnline ? "☁️ A nuvem ainda está ligando — tente de novo em instantes." : "Sem internet agora — está tudo guardado no aparelho 🌷");
       return Promise.resolve(false);
     }
@@ -2182,24 +2302,88 @@ var CloudSync = (function(){
     });
   }
 
+  /* ---------- código da família: ligar e validar ---------- */
+  function activateRoot(){
+    if(!db || !familyCode || !codeValidated) return;
+    if(!rootRef) rootRef = db.ref("familias/" + familyCode);
+    maybeBootstrap();
+    pushDirty();
+  }
+  function ensureStoredCodeValid(){
+    if(!familyCode){ codeValidated = false; return Promise.resolve(false); }
+    /* Já conferido: garante a ligação da raiz — a conferência pode ter
+       terminado antes de o login anônimo chegar, e é a chegada dele que
+       chama esta função de novo. activateRoot() é idempotente. */
+    if(codeValidated){ activateRoot(); return Promise.resolve(true); }
+    if(codeValidationPromise) return codeValidationPromise;
+    codeValidationPromise = validateFamilyCode(familyCode).then(function(ok){
+      codeValidationPromise = null;
+      if(ok){
+        codeValidated = true;
+        activateRoot();
+      } else {
+        /* Código guardado que não confere com o hash (ex.: código antigo
+           digitado numa versão anterior): sai do caminho da nuvem, sem
+           tocar no save do app, e o portão volta a aparecer. */
+        clearStoredFamilyCode();
+        if(document.getElementById("deck")) renderDeck();
+      }
+      paintCloudStatus();
+      return ok;
+    }, function(){
+      codeValidationPromise = null;
+      /* Sem conseguir conferir agora, não liga a nuvem — mas também não
+         apaga nada: numa próxima abertura a conferência tenta de novo. */
+      paintCloudStatus();
+      return false;
+    });
+    return codeValidationPromise;
+  }
+  function connectWithCode(candidate){
+    var code = String(candidate || "").trim();
+    if(!code) return Promise.resolve({ ok:false, reason:"vazio" });
+    return validateFamilyCode(code).then(function(ok){
+      if(!ok) return { ok:false, reason:"codigo-nao-confere" };
+      familyCode = code;
+      codeValidated = true;
+      try{ localStorage.setItem(FAMILY_CODE_KEY, code); }catch(e){}
+      /* Se o syncmeta era de outra época/código, ele já foi limpo na
+         abertura; se restou algum de outro hash, começa do zero aqui —
+         de novo: só metadado, nunca o save do app. */
+      if(!meta || meta.familyHash !== FAMILY_HASH){ meta = freshMeta(); persistMeta(); }
+      start();
+      activateRoot();
+      paintCloudStatus();
+      return { ok:true };
+    });
+  }
+
   /* ---------- partida ---------- */
-  window.__jdvAfterSave = function(){ detectChanges(); schedulePush(); };
+  window.__jdvAfterSave = function(){
+    if(!familyCode || !codeValidated) return;
+    detectChanges(); schedulePush();
+  };
   function start(){
     paintCloudStatus();
+    /* A conferência do código guardado é local (só o hash): roda mesmo
+       sem o SDK do Firebase e mesmo sem internet. */
+    ensureStoredCodeValid();
+    if(firebaseStarted) { activateRoot(); return; }
     if(!window.firebase || !window.firebase.database) return;
     try{
       if(!(firebase.apps && firebase.apps.length)) firebase.initializeApp(FIREBASE_CONFIG);
       db = firebase.database();
-      rootRef = db.ref("familias/" + familyCode);
+      firebaseStarted = true;
       db.ref(".info/connected").on("value", function(s){
         cloudOnline = s.val() === true;
         paintCloudStatus();
-        if(cloudOnline){ maybeBootstrap(); pushDirty(); }
+        if(cloudOnline){ ensureStoredCodeValid(); pushDirty(); }
       });
       firebase.auth().onAuthStateChanged(function(user){
-        if(user){ uid = user.uid; maybeBootstrap(); }
+        if(user){ uid = user.uid; ensureStoredCodeValid(); }
         else { uid = null; firebase.auth().signInAnonymously().catch(function(){}); }
       });
+      ensureStoredCodeValid();
     }catch(e){ /* sem nuvem, o app segue 100% local */ }
   }
   document.addEventListener("visibilitychange", function(){
@@ -2208,7 +2392,11 @@ var CloudSync = (function(){
   setInterval(function(){ refresh(false); }, 5 * 60 * 1000);
   start();
 
-  return { refresh: refresh, status: cloudStatusText, familyCode: familyCode,
+  return { refresh: refresh, status: cloudStatusText,
+           connectWithCode: connectWithCode,
+           hasFamilyCode: function(){ return !!familyCode; },
+           isCodeValidated: function(){ return codeValidated; },
+           familyHash: function(){ return FAMILY_HASH; },
            lastRefresh: function(){ return lastRefreshAt; },
            isReady: function(){ return cloudReady; }, isOnline: function(){ return cloudOnline; },
            pushNow: pushDirty, meta: function(){ return meta; } };
