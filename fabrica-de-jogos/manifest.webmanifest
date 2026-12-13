@@ -1,1 +1,33 @@
-{"background_color":"#fff4e4","description":"Crie e ajuste jogos para jogar no celular.","display":"fullscreen","icons":[{"purpose":"any","sizes":"192x192","src":"icon-192.png","type":"image/png"},{"purpose":"any","sizes":"512x512","src":"icon-512.png","type":"image/png"},{"purpose":"maskable","sizes":"512x512","src":"icon-maskable-512.png","type":"image/png"}],"id":"/fabrica-de-jogos/","lang":"pt-BR","name":"Fábrica de Jogos","orientation":"any","scope":"./","short_name":"Fábrica","start_url":"./","theme_color":"#ff5b3a"}
+{
+  "background_color": "#fff4e4",
+  "description": "Crie e ajuste jogos para jogar no celular.",
+  "display": "fullscreen",
+  "icons": [
+    {
+      "src": "Ícone 192 (6).png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "Ícone 512 (5).png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "Ícone maskable (5).png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "/fabrica-de-jogos/",
+  "lang": "pt-BR",
+  "name": "Fábrica de Jogos",
+  "orientation": "any",
+  "scope": "./",
+  "short_name": "Fábrica",
+  "start_url": "./",
+  "theme_color": "#ff5b3a"
+}
