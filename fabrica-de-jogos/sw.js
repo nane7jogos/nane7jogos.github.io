@@ -3,9 +3,9 @@
    no activate apaga SÓ caches com o próprio prefixo. Nunca toca em caches de outros jogos.
    Ao mudar qualquer arquivo importante, subir o número de VERSION. */
 const PREFIX = 'fabrica-';
-const VERSION = 'v4';
+const VERSION = 'v5';
 const CACHE = PREFIX + VERSION;
-const CORE = ['./', './index.html', './manifest.webmanifest', './Ícone 192 (6).png', './Ícone 512 (5).png', './Ícone maskable (5).png'];
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {}));
