@@ -4,19 +4,19 @@
   "display": "fullscreen",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "Ícone 192 (6).png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "Ícone 512 (5).png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-maskable-512.png",
+      "src": "Ícone maskable (5).png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
