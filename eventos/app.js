@@ -1,0 +1,576 @@
+// Eventos — v1
+// Dados: Firebase Realtime Database, nó "familia-app" (regras em regras-banco.json).
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, onValue, update, push, set, remove, get, off } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const RAIZ = "familia-app";
+const LETRAS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sem 0/O e 1/I, para não confundir
+const DIAS_LIXEIRA = 30;
+
+const app = initializeApp(window.CONFIG_FIREBASE);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+const estado = {
+  uid: null,
+  grupo: localStorage.getItem("encontrosfam-grupo"),
+  pessoa: null,
+  dados: null,
+  aba: "encontros",
+  tela: null,      // null = lista da aba; ou { tipo: "encontro", id } etc.
+  ouvindo: null,
+};
+
+const $ = (s) => document.querySelector(s);
+const tela = $("#tela");
+
+// ---------- utilidades ----------
+function esc(t) {
+  return String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function sorteia(n) {
+  const v = new Uint32Array(n);
+  crypto.getRandomValues(v);
+  return Array.from(v, (x) => LETRAS[x % LETRAS.length]).join("");
+}
+function avisa(texto) {
+  const m = $("#msg");
+  m.textContent = texto;
+  m.hidden = false;
+  clearTimeout(avisa.t);
+  avisa.t = setTimeout(() => (m.hidden = true), 2600);
+}
+function caminho(p = "") {
+  return `${RAIZ}/grupos/${estado.grupo}${p ? "/" + p : ""}`;
+}
+function nomeDe(p) {
+  return estado.dados?.membros?.[p]?.nome || "Alguém";
+}
+function quando(txt) {
+  if (!txt) return "Data a combinar";
+  const d = new Date(txt);
+  if (isNaN(d)) return esc(txt);
+  return d.toLocaleString("pt-BR", { weekday: "long", day: "2-digit", month: "long", hour: "2-digit", minute: "2-digit" });
+}
+function formataCodigo(c) {
+  return c.replace(/(.{4})(?=.)/g, "$1-");
+}
+function limpaCodigo(c) {
+  return (c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+async function erroAmigavel(promessa, ok) {
+  try {
+    await promessa;
+    if (ok) avisa(ok);
+  } catch (e) {
+    console.error(e);
+    avisa("Não deu certo. Confira a internet e tente de novo.");
+  }
+}
+
+// ---------- entrada ----------
+onAuthStateChanged(auth, async (u) => {
+  if (!u) {
+    signInAnonymously(auth).catch(() => (tela.innerHTML = `<p class="vazio">Sem internet. Abra de novo quando tiver conexão.</p>`));
+    return;
+  }
+  estado.uid = u.uid;
+  if (!estado.grupo) return telaInicio();
+  ouvirGrupo();
+});
+
+function telaInicio() {
+  $("#abas").hidden = true;
+  $("#quem").textContent = "";
+  tela.innerHTML = `
+    <div class="cartao">
+      <h2>Bem-vindo! 👋</h2>
+      <p>Aqui a família combina os encontros, as festas e as reuniões. Todo mundo pode opinar e anotar.</p>
+      <label>Recebeu o código da família?</label>
+      <input id="cod" placeholder="Ex.: ABCD-EFGH-JK" autocomplete="off" autocapitalize="characters">
+      <button class="grande" id="entrar">Entrar na família</button>
+    </div>
+    <div class="cartao">
+      <h3>Ainda não tem grupo?</h3>
+      <p class="miudo">Crie um e mande o código para os outros. Quem cria não vira chefe: todos têm os mesmos direitos.</p>
+      <button class="grande sec" id="criar">Criar o grupo da família</button>
+    </div>`;
+  $("#entrar").onclick = async () => {
+    const c = limpaCodigo($("#cod").value);
+    if (c.length < 10) return avisa("O código tem 10 letras e números.");
+    const existe = await get(ref(db, `${RAIZ}/grupos/${c}/info`)).catch(() => null);
+    if (!existe || !existe.exists()) return avisa("Não achei esse código. Confira com quem te mandou.");
+    estado.grupo = c;
+    localStorage.setItem("encontrosfam-grupo", c);
+    ouvirGrupo();
+  };
+  $("#criar").onclick = async () => {
+    const c = sorteia(10);
+    await erroAmigavel(set(ref(db, `${RAIZ}/grupos/${c}/info`), { criadoEm: Date.now() }));
+    estado.grupo = c;
+    localStorage.setItem("encontrosfam-grupo", c);
+    ouvirGrupo();
+  };
+}
+
+function ouvirGrupo() {
+  if (estado.ouvindo) off(estado.ouvindo);
+  estado.ouvindo = ref(db, caminho());
+  onValue(estado.ouvindo, (snap) => {
+    estado.dados = snap.val() || {};
+    estado.pessoa = estado.dados.uids?.[estado.uid] || null;
+    if (!estado.pessoa) return telaQuemSou();
+    $("#abas").hidden = false;
+    $("#quem").textContent = `Olá, ${nomeDe(estado.pessoa)}!`;
+    atualizaSinal();
+    desenha();
+  }, () => {
+    tela.innerHTML = `<p class="vazio">Não consegui abrir este grupo. Confira o código.</p>
+      <button class="grande sec" id="trocar">Usar outro código</button>`;
+    $("#trocar").onclick = sairDoAparelho;
+  });
+}
+
+function telaQuemSou() {
+  $("#abas").hidden = true;
+  const membros = Object.entries(estado.dados.membros || {});
+  tela.innerHTML = `
+    <div class="cartao">
+      <h2>Qual é o seu nome?</h2>
+      <p class="miudo">É assim que a família vai ver você.</p>
+      <input id="nome" maxlength="40" placeholder="Ex.: Tia Rosa">
+      <button class="grande ok" id="sou-novo">Pronto, entrar</button>
+    </div>
+    ${membros.length ? `
+    <div class="cartao">
+      <h3>Já usava em outro celular?</h3>
+      <p class="miudo">Escolha o seu nome e digite o seu código pessoal.</p>
+      ${membros.map(([p, m]) => `<button class="sec" data-p="${esc(p)}" style="margin:4px">${esc(m.nome)}</button>`).join("")}
+    </div>` : ""}`;
+  $("#sou-novo").onclick = async () => {
+    const nome = $("#nome").value.trim();
+    if (!nome) return avisa("Escreva o seu nome.");
+    const u = estado.uid;
+    await erroAmigavel(update(ref(db, caminho()), {
+      [`uids/${u}`]: u,
+      [`membros/${u}`]: { nome, desde: Date.now() },
+    }));
+    await criaCodigoPessoal(u);
+  };
+  tela.querySelectorAll("[data-p]").forEach((b) => (b.onclick = () => recuperar(b.dataset.p)));
+}
+
+async function recuperar(p) {
+  const s = limpaCodigo(prompt(`Código pessoal de ${nomeDe(p)}:`));
+  if (!s) return;
+  const u = estado.uid;
+  try {
+    // A prova (código digitado) vai para "provas", FORA do grupo: lá ninguém
+    // consegue ler (nem outro membro), e a regra de "uids" confere a prova
+    // contra "recuperacao" na mesma gravação. Dentro do grupo, a leitura é
+    // aberta aos membros e vazaria o código pessoal de todos (achado 4a).
+    await update(ref(db, RAIZ), {
+      [`provas/${estado.grupo}/${u}`]: s,
+      [`grupos/${estado.grupo}/uids/${u}`]: p,
+    });
+    localStorage.setItem("encontrosfam-segredo", s);
+    avisa("Pronto! Este celular agora é seu.");
+  } catch {
+    avisa("Código pessoal errado. Confira e tente de novo.");
+  }
+}
+
+async function criaCodigoPessoal(p) {
+  const s = sorteia(12);
+  await set(ref(db, `${RAIZ}/recuperacao/${estado.grupo}/${s}`), p).catch(() => null);
+  localStorage.setItem("encontrosfam-segredo", s);
+  return s;
+}
+
+function sairDoAparelho() {
+  if (estado.pessoa && !confirm("Antes de sair, anote o seu código pessoal (em Família → Mudar de celular). Sair agora?")) return;
+  if (estado.ouvindo) off(estado.ouvindo);
+  localStorage.removeItem("encontrosfam-grupo");
+  localStorage.removeItem("encontrosfam-segredo");
+  Object.assign(estado, { grupo: null, pessoa: null, dados: null, tela: null, ouvindo: null });
+  telaInicio();
+}
+
+// ---------- abas ----------
+document.querySelectorAll("#abas button").forEach((b) => {
+  b.onclick = () => {
+    estado.aba = b.dataset.aba;
+    estado.tela = null;
+    document.querySelectorAll("#abas button").forEach((x) => x.classList.toggle("ativa", x === b));
+    desenha();
+  };
+});
+
+function desenha() {
+  if (!estado.dados || !estado.pessoa) return;
+  const t = estado.tela;
+  if (t?.tipo === "encontro") return telaEncontro(t.id);
+  if (t?.tipo === "novo-encontro") return telaFormEncontro(t.id);
+  if (t?.tipo === "lixeira") return telaLixeira();
+  if (t?.tipo === "aviso") return telaFormAviso(t.id);
+  if (estado.aba === "avisos") return telaAvisos();
+  if (estado.aba === "familia") return telaFamilia();
+  return telaEncontros();
+}
+function vai(t) {
+  estado.tela = t;
+  window.scrollTo(0, 0);
+  desenha();
+}
+
+// ---------- encontros ----------
+function listaEncontros(apagados) {
+  const tudo = Object.entries(estado.dados.encontros || {}).filter(([, e]) => e.dados);
+  const limite = Date.now() - DIAS_LIXEIRA * 864e5;
+  return tudo
+    .filter(([, e]) => (apagados ? e.dados.apagadoEm && e.dados.apagadoEm > limite : !e.dados.apagadoEm))
+    .sort(([, a], [, b]) => (a.dados.quando || "9999").localeCompare(b.dados.quando || "9999"));
+}
+
+function telaEncontros() {
+  const lista = listaEncontros(false);
+  const lixo = listaEncontros(true).length;
+  tela.innerHTML = `
+    <h2>📅 Encontros</h2>
+    ${lista.length ? lista.map(([id, e]) => {
+      const pres = Object.values(e.presenca || {});
+      const vou = pres.filter((x) => x === "vou").length;
+      return `<div class="cartao clica" data-id="${esc(id)}">
+        <div class="titulo-cartao">${esc(e.dados.titulo)}</div>
+        <div>🗓️ ${quando(e.dados.quando)}</div>
+        ${e.dados.lugar ? `<div>📍 ${esc(e.dados.lugar)}</div>` : ""}
+        <div class="miudo">✅ ${vou} vão</div>
+      </div>`;
+    }).join("") : `<p class="vazio">Nenhum encontro ainda. Toque no ➕ para criar o primeiro!</p>`}
+    ${lixo ? `<button class="sec grande" id="lixeira">🗑️ Lixeira (${lixo})</button>` : ""}
+    <button class="flutuante" id="novo" aria-label="Novo encontro">➕</button>`;
+  tela.querySelectorAll("[data-id]").forEach((c) => (c.onclick = () => vai({ tipo: "encontro", id: c.dataset.id })));
+  $("#novo").onclick = () => vai({ tipo: "novo-encontro" });
+  if (lixo) $("#lixeira").onclick = () => vai({ tipo: "lixeira" });
+}
+
+function telaFormEncontro(id) {
+  const e = id ? estado.dados.encontros?.[id]?.dados || {} : {};
+  tela.innerHTML = `
+    <button class="voltar" id="voltar">← Voltar</button>
+    <h2>${id ? "Editar encontro" : "Novo encontro 🎉"}</h2>
+    <div class="cartao">
+      <label>O que é?</label>
+      <input id="f-titulo" maxlength="80" placeholder="Ex.: Aniversário da vó" value="${esc(e.titulo)}">
+      <label>Quando? <span class="miudo">(pode deixar em branco e votar depois)</span></label>
+      <input id="f-quando" type="datetime-local" value="${esc(e.quando)}">
+      <label>Onde?</label>
+      <input id="f-lugar" maxlength="120" placeholder="Ex.: Casa da tia Rosa" value="${esc(e.lugar)}">
+      <label>Anotações</label>
+      <textarea id="f-notas" maxlength="2000" placeholder="Qualquer coisa que a família precise saber">${esc(e.notas)}</textarea>
+      <button class="grande ok" id="salvar">Salvar</button>
+    </div>`;
+  $("#voltar").onclick = () => vai(id ? { tipo: "encontro", id } : null);
+  $("#salvar").onclick = async () => {
+    const titulo = $("#f-titulo").value.trim();
+    if (!titulo) return avisa("Escreva o que é o encontro.");
+    const novo = {
+      ...e,
+      titulo,
+      quando: $("#f-quando").value || "",
+      lugar: $("#f-lugar").value.trim(),
+      notas: $("#f-notas").value.trim(),
+      criadoEm: e.criadoEm || Date.now(),
+      criadoPor: e.criadoPor || estado.pessoa,
+      mudadoPor: estado.pessoa,
+      mudadoEm: Date.now(),
+    };
+    const chave = id || push(ref(db, caminho("encontros"))).key;
+    await erroAmigavel(set(ref(db, caminho(`encontros/${chave}/dados`)), novo), "Salvo!");
+    vai({ tipo: "encontro", id: chave });
+  };
+}
+
+function telaEncontro(id) {
+  const e = estado.dados.encontros?.[id];
+  if (!e?.dados) return vai(null);
+  const d = e.dados;
+  const eu = estado.pessoa;
+  const pres = e.presenca || {};
+  const conta = (v) => Object.values(pres).filter((x) => x === v).length;
+  const nomesCom = (v) => Object.entries(pres).filter(([, x]) => x === v).map(([p]) => esc(nomeDe(p))).join(", ");
+  const opcoes = Object.entries(e.opcoes || {}).filter(([, o]) => o.info);
+  const blocoEnquete = (tipo, titulo) => {
+    const lista = opcoes.filter(([, o]) => o.info.tipo === tipo);
+    const max = Math.max(0, ...lista.map(([, o]) => Object.keys(o.votos || {}).length));
+    return `<h3>${titulo}</h3>
+      ${lista.map(([oid, o]) => {
+        const n = Object.keys(o.votos || {}).length;
+        const votei = !!o.votos?.[eu];
+        return `<div class="voto ${n && n === max ? "lider" : ""}">
+          <span class="valor">${tipo === "data" ? quando(o.info.valor) : esc(o.info.valor)} <span class="miudo">(${n})</span></span>
+          <button class="${votei ? "marcado" : "sec"}" data-voto="${esc(oid)}">${votei ? "✓ Votei" : "Votar"}</button>
+        </div>`;
+      }).join("") || `<p class="miudo">Ninguém sugeriu ainda.</p>`}
+      <button class="sec" data-sugere="${tipo}">➕ Sugerir ${tipo === "data" ? "data" : "lugar"}</button>`;
+  };
+  const itens = Object.entries(e.itens || {});
+  const coms = Object.entries(e.comentarios || {}).sort(([, a], [, b]) => a.em - b.em);
+
+  tela.innerHTML = `
+    <button class="voltar" id="voltar">← Encontros</button>
+    <div class="cartao">
+      <div class="titulo-cartao">${esc(d.titulo)}</div>
+      <div>🗓️ ${quando(d.quando)}</div>
+      ${d.lugar ? `<div>📍 ${esc(d.lugar)}</div>` : ""}
+      ${d.notas ? `<p>${esc(d.notas).replace(/\n/g, "<br>")}</p>` : ""}
+      <p class="miudo">Última mudança: ${esc(nomeDe(d.mudadoPor || d.criadoPor))}</p>
+      <div class="linha">
+        <button class="sec" id="editar">✏️ Editar</button>
+        ${d.quando ? `<button class="sec" id="agenda">📆 Pôr na minha agenda</button>` : ""}
+      </div>
+    </div>
+
+    <div class="cartao">
+      <h3 style="margin-top:0">Você vai?</h3>
+      <div class="linha presenca">
+        ${[["vou", "✅ Vou"], ["talvez", "🤔 Talvez"], ["nao", "❌ Não vou"]].map(([v, t]) =>
+          `<button data-pres="${v}" class="${pres[eu] === v ? "marcado" : ""}">${t}</button>`).join("")}
+      </div>
+      <div class="contagem"><span>✅ ${conta("vou")}</span><span>🤔 ${conta("talvez")}</span><span>❌ ${conta("nao")}</span></div>
+      ${conta("vou") ? `<p class="miudo">Vão: ${nomesCom("vou")}</p>` : ""}
+    </div>
+
+    <div class="cartao">
+      ${blocoEnquete("data", "🗳️ Qual dia fica melhor?")}
+      ${blocoEnquete("lugar", "🗳️ Onde?")}
+    </div>
+
+    <div class="cartao">
+      <h3 style="margin-top:0">🍰 Quem leva o quê</h3>
+      ${itens.map(([iid, it]) => `<div class="item">
+          <span>${esc(it.nome)} ${it.quem ? `<span class="miudo">— ${esc(nomeDe(it.quem))}</span>` : `<span class="miudo">— ninguém ainda</span>`}</span>
+          <span class="linha">
+            ${!it.quem ? `<button class="ok" data-levo="${esc(iid)}">Eu levo</button>` : ""}
+            ${it.quem === eu ? `<button class="sec" data-desisto="${esc(iid)}">Desistir</button>` : ""}
+            <button class="perigo" data-tira="${esc(iid)}" aria-label="Tirar da lista">✕</button>
+          </span>
+        </div>`).join("") || `<p class="miudo">Lista vazia.</p>`}
+      <div class="linha"><input id="novo-item" maxlength="80" placeholder="Ex.: Refrigerante" style="flex:1"><button id="add-item">➕</button></div>
+    </div>
+
+    <div class="cartao">
+      <h3 style="margin-top:0">💬 Opiniões e recados</h3>
+      ${coms.map(([cid, c]) => `<div class="item"><span><b>${esc(nomeDe(c.autor))}:</b> ${esc(c.texto)}</span>
+        ${c.autor === eu ? `<button class="perigo" data-apaga-com="${esc(cid)}" aria-label="Apagar">✕</button>` : ""}</div>`).join("") || `<p class="miudo">Ninguém opinou ainda.</p>`}
+      <textarea id="novo-com" maxlength="1000" placeholder="Escreva sua opinião…"></textarea>
+      <button id="add-com">Enviar</button>
+    </div>
+
+    <button class="perigo grande" id="apagar">🗑️ Apagar encontro (vai para a lixeira)</button>`;
+
+  const base = `encontros/${id}`;
+  $("#voltar").onclick = () => vai(null);
+  $("#editar").onclick = () => vai({ tipo: "novo-encontro", id });
+  if (d.quando) $("#agenda").onclick = () => baixaAgenda(d);
+  tela.querySelectorAll("[data-pres]").forEach((b) => (b.onclick = () =>
+    erroAmigavel(set(ref(db, caminho(`${base}/presenca/${eu}`)), b.dataset.pres))));
+  tela.querySelectorAll("[data-voto]").forEach((b) => (b.onclick = () => {
+    const r = ref(db, caminho(`${base}/opcoes/${b.dataset.voto}/votos/${eu}`));
+    erroAmigavel(b.classList.contains("marcado") ? remove(r) : set(r, true));
+  }));
+  tela.querySelectorAll("[data-sugere]").forEach((b) => (b.onclick = () => sugere(base, b.dataset.sugere)));
+  tela.querySelectorAll("[data-levo]").forEach((b) => (b.onclick = () =>
+    erroAmigavel(update(ref(db, caminho(`${base}/itens/${b.dataset.levo}`)), { quem: eu }))));
+  tela.querySelectorAll("[data-desisto]").forEach((b) => (b.onclick = () =>
+    erroAmigavel(update(ref(db, caminho(`${base}/itens/${b.dataset.desisto}`)), { quem: null }))));
+  tela.querySelectorAll("[data-tira]").forEach((b) => (b.onclick = () => {
+    if (confirm("Tirar este item da lista?")) erroAmigavel(remove(ref(db, caminho(`${base}/itens/${b.dataset.tira}`))));
+  }));
+  $("#add-item").onclick = () => {
+    const nome = $("#novo-item").value.trim();
+    if (!nome) return;
+    erroAmigavel(push(ref(db, caminho(`${base}/itens`)), { nome }));
+  };
+  $("#add-com").onclick = () => {
+    const texto = $("#novo-com").value.trim();
+    if (!texto) return;
+    erroAmigavel(push(ref(db, caminho(`${base}/comentarios`)), { autor: eu, texto, em: Date.now() }));
+  };
+  tela.querySelectorAll("[data-apaga-com]").forEach((b) => (b.onclick = () => {
+    if (confirm("Apagar a sua opinião?")) erroAmigavel(remove(ref(db, caminho(`${base}/comentarios/${b.dataset.apagaCom}`))));
+  }));
+  $("#apagar").onclick = async () => {
+    if (!confirm(`Mandar "${d.titulo}" para a lixeira? Qualquer pessoa pode trazer de volta em até ${DIAS_LIXEIRA} dias.`)) return;
+    await erroAmigavel(update(ref(db, caminho(`${base}/dados`)), { apagadoEm: Date.now(), apagadoPor: eu }), "Foi para a lixeira.");
+    vai(null);
+  };
+}
+
+function sugere(base, tipo) {
+  const v = prompt(tipo === "data" ? "Que dia e hora? (ex.: 25/12 às 18h)" : "Que lugar?");
+  if (!v || !v.trim()) return;
+  const valor = tipo === "data" ? paraData(v) || v.trim().slice(0, 80) : v.trim().slice(0, 80);
+  // a regra só deixa gravar em opcoes/<id>/info, então grava direto ali
+  const chave = push(ref(db, caminho(`${base}/opcoes`))).key;
+  erroAmigavel(set(ref(db, caminho(`${base}/opcoes/${chave}/info`)), { tipo, valor }));
+}
+
+// "25/12 às 18h" ou "25/12/2027 18:30" -> "2027-12-25T18:30"
+function paraData(t) {
+  const m = t.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\D*(\d{1,2})?(?:[:h](\d{2}))?/i);
+  if (!m) return null;
+  const hoje = new Date();
+  let ano = m[3] ? +m[3] : hoje.getFullYear();
+  if (ano < 100) ano += 2000;
+  const mes = +m[2], dia = +m[1], h = m[4] ? +m[4] : 12, min = m[5] ? +m[5] : 0;
+  if (mes < 1 || mes > 12 || dia < 1 || h > 23 || min > 59) return null;
+  if (new Date(ano, mes - 1, dia).getDate() !== dia) return null; // ex.: 31/02 não existe
+  if (!m[3] && new Date(ano, mes - 1, dia) < new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())) ano++;
+  const z = (n) => String(n).padStart(2, "0");
+  return `${ano}-${z(mes)}-${z(dia)}T${z(h)}:${z(min)}`;
+}
+
+function baixaAgenda(d) {
+  const ini = new Date(d.quando);
+  if (isNaN(ini)) return avisa("A data não está completa.");
+  const fim = new Date(ini.getTime() + 3 * 36e5);
+  const f = (x) => x.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const limpa = (t) => String(t || "").replace(/[\\;,]/g, (c) => "\\" + c).replace(/\n/g, "\\n");
+  const ics = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Eventos//PT-BR", "BEGIN:VEVENT",
+    `UID:${Date.now()}@eventos`, `DTSTAMP:${f(new Date())}`, `DTSTART:${f(ini)}`, `DTEND:${f(fim)}`,
+    `SUMMARY:${limpa(d.titulo)}`, `LOCATION:${limpa(d.lugar)}`, `DESCRIPTION:${limpa(d.notas)}`,
+    "END:VEVENT", "END:VCALENDAR",
+  ].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+  a.download = "encontro.ics";
+  a.click();
+}
+
+function telaLixeira() {
+  const lista = listaEncontros(true);
+  tela.innerHTML = `
+    <button class="voltar" id="voltar">← Encontros</button>
+    <h2>🗑️ Lixeira</h2>
+    <p class="miudo">Ficam aqui por ${DIAS_LIXEIRA} dias. Qualquer pessoa pode trazer de volta.</p>
+    ${lista.map(([id, e]) => `<div class="cartao">
+      <div class="titulo-cartao">${esc(e.dados.titulo)}</div>
+      <div class="miudo">Apagado por ${esc(nomeDe(e.dados.apagadoPor))} em ${new Date(e.dados.apagadoEm).toLocaleDateString("pt-BR")}</div>
+      <button class="ok" data-volta="${esc(id)}">↩️ Trazer de volta</button>
+    </div>`).join("") || `<p class="vazio">A lixeira está vazia.</p>`}`;
+  $("#voltar").onclick = () => vai(null);
+  tela.querySelectorAll("[data-volta]").forEach((b) => (b.onclick = () =>
+    erroAmigavel(update(ref(db, caminho(`encontros/${b.dataset.volta}/dados`)), { apagadoEm: null, apagadoPor: null }), "Voltou!")));
+}
+
+// ---------- avisos ----------
+function avisoNaoLido(id, a) {
+  if (a.autor === estado.pessoa) return false;
+  const lido = estado.dados.lidos?.[id]?.[estado.pessoa] || 0;
+  return lido < (a.editadoEm || a.criadoEm);
+}
+function atualizaSinal() {
+  const n = Object.entries(estado.dados.avisos || {}).filter(([id, a]) => avisoNaoLido(id, a)).length;
+  $("#sinal").hidden = n === 0;
+  if ("setAppBadge" in navigator) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});
+}
+
+function telaAvisos() {
+  const lista = Object.entries(estado.dados.avisos || {}).sort(([, a], [, b]) => (b.editadoEm || b.criadoEm) - (a.editadoEm || a.criadoEm));
+  tela.innerHTML = `
+    <h2>📢 Quadro de avisos</h2>
+    <p class="miudo">Cada um publica o seu. Só quem publicou pode mudar. Toque no aviso com ⚠️ para marcar que leu.</p>
+    ${lista.map(([id, a]) => {
+      const novo = avisoNaoLido(id, a);
+      const meu = a.autor === estado.pessoa;
+      return `<div class="cartao ${novo ? "novo clica" : ""}" data-ler="${novo ? esc(id) : ""}">
+        <div class="linha"><b>${novo ? "⚠️ " : ""}${esc(nomeDe(a.autor))}</b>
+          <span class="miudo">${new Date(a.criadoEm).toLocaleDateString("pt-BR")}${a.editadoEm ? " · editado" : ""}</span></div>
+        <p>${esc(a.texto).replace(/\n/g, "<br>")}</p>
+        ${meu ? `<div class="linha"><button class="sec" data-edita="${esc(id)}">✏️ Editar</button><button class="perigo" data-apaga="${esc(id)}">Apagar</button></div>` : ""}
+      </div>`;
+    }).join("") || `<p class="vazio">Nenhum aviso ainda.</p>`}
+    <button class="flutuante" id="novo" aria-label="Novo aviso">➕</button>`;
+  tela.querySelectorAll("[data-ler]").forEach((c) => {
+    if (!c.dataset.ler) return;
+    c.onclick = () => erroAmigavel(set(ref(db, caminho(`lidos/${c.dataset.ler}/${estado.pessoa}`)), Date.now()));
+  });
+  tela.querySelectorAll("[data-edita]").forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); vai({ tipo: "aviso", id: b.dataset.edita }); }));
+  tela.querySelectorAll("[data-apaga]").forEach((b) => (b.onclick = (ev) => {
+    ev.stopPropagation();
+    if (confirm("Apagar o seu aviso?")) erroAmigavel(remove(ref(db, caminho(`avisos/${b.dataset.apaga}`))), "Apagado.");
+  }));
+  $("#novo").onclick = () => vai({ tipo: "aviso" });
+}
+
+function telaFormAviso(id) {
+  const a = id ? estado.dados.avisos?.[id] : null;
+  tela.innerHTML = `
+    <button class="voltar" id="voltar">← Avisos</button>
+    <h2>${a ? "Editar aviso" : "Novo aviso 📢"}</h2>
+    <div class="cartao">
+      <textarea id="texto" maxlength="2000" placeholder="O que a família precisa saber?">${esc(a?.texto)}</textarea>
+      ${a ? `<p class="miudo">Quando você muda o aviso, o ⚠️ acende de novo para todos.</p>` : ""}
+      <button class="grande ok" id="publicar">${a ? "Salvar" : "Publicar"}</button>
+    </div>`;
+  $("#voltar").onclick = () => vai(null);
+  $("#publicar").onclick = async () => {
+    const texto = $("#texto").value.trim();
+    if (!texto) return avisa("Escreva o aviso.");
+    if (a) {
+      await erroAmigavel(set(ref(db, caminho(`avisos/${id}`)), { ...a, texto, editadoEm: Date.now() }), "Aviso atualizado!");
+    } else {
+      await erroAmigavel(push(ref(db, caminho("avisos")), { autor: estado.pessoa, texto, criadoEm: Date.now() }), "Aviso publicado!");
+    }
+    vai(null);
+  };
+}
+
+// ---------- família ----------
+function telaFamilia() {
+  const membros = Object.entries(estado.dados.membros || {}).sort(([, a], [, b]) => a.nome.localeCompare(b.nome));
+  tela.innerHTML = `
+    <h2>👨‍👩‍👧 Família</h2>
+    <div class="cartao">
+      <h3 style="margin-top:0">Quem está no grupo (${membros.length})</h3>
+      ${membros.map(([p, m]) => `<div>${p === estado.pessoa ? "⭐ " : "• "}${esc(m.nome)}</div>`).join("")}
+    </div>
+    <div class="cartao">
+      <h3 style="margin-top:0">Chamar mais gente</h3>
+      <p class="miudo">Mande este código só para a família. Quem tem o código entra no grupo.</p>
+      <div class="codigo">${formataCodigo(estado.grupo)}</div>
+      <button class="grande sec" id="copiar">📋 Copiar o código</button>
+    </div>
+    <div class="cartao">
+      <h3 style="margin-top:0">Meu nome</h3>
+      <input id="meu-nome" maxlength="40" value="${esc(nomeDe(estado.pessoa))}">
+      <button id="salvar-nome">Salvar nome</button>
+    </div>
+    <div class="cartao">
+      <h3 style="margin-top:0">📱 Mudar de celular</h3>
+      <p class="miudo">Guarde o seu código pessoal. No celular novo, entre com o código da família, toque no seu nome e digite este código. Assim você continua podendo mudar os seus avisos.</p>
+      <button class="grande sec" id="ver-pessoal">Mostrar meu código pessoal</button>
+      <div id="pessoal"></div>
+    </div>
+    <button class="perigo grande" id="sair">Sair deste celular</button>
+    <p class="miudo" style="text-align:center">Neste grupo ninguém é chefe: todos podem criar, mudar e opinar.</p>`;
+  $("#copiar").onclick = () => navigator.clipboard?.writeText(formataCodigo(estado.grupo)).then(() => avisa("Código copiado!"), () => avisa("Copie à mão: " + formataCodigo(estado.grupo)));
+  $("#salvar-nome").onclick = () => {
+    const nome = $("#meu-nome").value.trim();
+    if (!nome) return avisa("Escreva o seu nome.");
+    erroAmigavel(update(ref(db, caminho(`membros/${estado.pessoa}`)), { nome }), "Nome salvo!");
+  };
+  $("#ver-pessoal").onclick = async () => {
+    let s = localStorage.getItem("encontrosfam-segredo");
+    if (!s) s = await criaCodigoPessoal(estado.pessoa);
+    $("#pessoal").innerHTML = `<div class="codigo" style="margin-top:10px">${formataCodigo(s)}</div>
+      <p class="miudo">Anote num papel ou tire um print. Não mande para ninguém.</p>`;
+  };
+  $("#sair").onclick = sairDoAparelho;
+}
+
+// ---------- instalação ----------
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
