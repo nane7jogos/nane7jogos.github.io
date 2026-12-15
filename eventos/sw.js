@@ -1,5 +1,5 @@
 // Guarda a "casca" do app para abrir rápido. Os dados vêm sempre do banco.
-const CACHE = "eventos-v5";
+const CACHE = "eventos-v6";
 const CASCA = ["./", "index.html", "estilo.css", "app.js", "config.js", "manifest.json"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CASCA)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(

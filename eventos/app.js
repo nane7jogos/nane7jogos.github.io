@@ -26,6 +26,28 @@ const estado = {
 const $ = (s) => document.querySelector(s);
 const tela = $("#tela");
 
+// ---------- tema (tela clara / tela escura) ----------
+// Escolha salva só neste aparelho, na chave própria do Eventos
+// ("encontrosfam-tema") — não mexe nos dados de nenhum outro app/jogo.
+// O script no <head> já aplica o tema salvo antes de desenhar;
+// aqui a gente confirma o estado, acerta o botão e liga o toque.
+const TEMA_CHAVE = "encontrosfam-tema";
+function aplicaTema(t) {
+  document.documentElement.dataset.theme = t;
+  const b = $("#tema");
+  if (b) b.textContent = t === "escuro" ? "☀️ Claro" : "🌙 Escuro";
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", t === "escuro" ? "#251a30" : "#ff7a59");
+}
+let temaSalvo = null;
+try { temaSalvo = localStorage.getItem(TEMA_CHAVE); } catch {}
+aplicaTema(temaSalvo === "escuro" || document.documentElement.dataset.theme === "escuro" ? "escuro" : "claro");
+$("#tema").onclick = () => {
+  const novo = document.documentElement.dataset.theme === "escuro" ? "claro" : "escuro";
+  try { localStorage.setItem(TEMA_CHAVE, novo); } catch {}
+  aplicaTema(novo);
+};
+
 // ---------- utilidades ----------
 function esc(t) {
   return String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

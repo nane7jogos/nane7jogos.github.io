@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --fundo: #fff8ef;
   --cartao: #ffffff;
   --texto: #2b2233;
@@ -9,7 +10,41 @@
   --azul: #3a86ff;
   --rosa: #ff5d8f;
   --borda: #f1e4d3;
+  --campo: #ffffff;
+  --sec-fundo: #efe7ff;
+  --perigo-fundo: #ffe1e1;
+  --perigo-texto: #a1222b;
+  --presenca-fundo: #f3eee7;
+  --codigo-fundo: #fff3c4;
+  --codigo-texto: #2b2233;
+  --abas-fundo: #ffffff;
+  --novo-brilho: #ffe9a8;
+  --msg-fundo: #2b2233;
+  --msg-texto: #ffffff;
   --raio: 18px;
+}
+/* Tela escura: roxo quente combinando com o app, contraste conferido.
+   A escolha é salva no aparelho (chave "encontrosfam-tema") e o <head>
+   aplica antes de desenhar, sem piscar o tema errado. */
+:root[data-theme="escuro"] {
+  color-scheme: dark;
+  --verde: #178a4a;
+  --fundo: #251a30;
+  --cartao: #372a47;
+  --texto: #f8f1e7;
+  --suave: #cdbfd8;
+  --borda: #54406e;
+  --campo: #2e2138;
+  --sec-fundo: #4c3a68;
+  --perigo-fundo: #5c2e38;
+  --perigo-texto: #ffb9c0;
+  --presenca-fundo: #453258;
+  --codigo-fundo: #fff3c4;
+  --codigo-texto: #2b2233;
+  --abas-fundo: #2e2138;
+  --novo-brilho: rgba(255, 201, 60, .45);
+  --msg-fundo: #f8f1e7;
+  --msg-texto: #2b2233;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -26,8 +61,24 @@ body {
   color: #fff;
   padding: 18px 16px 14px;
   padding-top: calc(18px + env(safe-area-inset-top));
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
 }
 .topo h1 { margin: 0; font-size: 1.3rem; }
+.tema {
+  background: rgba(255, 255, 255, .22);
+  border: 2px solid rgba(255, 255, 255, .5);
+  color: #fff;
+  border-radius: 999px;
+  padding: 8px 14px;
+  min-height: 44px;
+  font-size: .95rem;
+  font-weight: 700;
+  white-space: nowrap;
+  margin-top: 2px;
+}
 .quem { font-size: .9rem; opacity: .95; }
 main { padding: 16px; max-width: 680px; margin: 0 auto; }
 h2 { font-size: 1.2rem; margin: 8px 0 12px; }
@@ -42,7 +93,7 @@ h3 { font-size: 1.05rem; margin: 18px 0 8px; }
   margin-bottom: 12px;
 }
 .cartao.clica { cursor: pointer; }
-.cartao.novo { border-color: var(--amarelo); box-shadow: 0 0 0 3px #ffe9a8; }
+.cartao.novo { border-color: var(--amarelo); box-shadow: 0 0 0 3px var(--novo-brilho); }
 .linha { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .miudo { color: var(--suave); font-size: .85rem; }
 .titulo-cartao { font-weight: 700; font-size: 1.1rem; }
@@ -58,8 +109,8 @@ button, .botao {
   font-weight: 600;
   cursor: pointer;
 }
-button.sec { background: #efe7ff; color: var(--texto); }
-button.perigo { background: #ffe1e1; color: #a1222b; }
+button.sec { background: var(--sec-fundo); color: var(--texto); }
+button.perigo { background: var(--perigo-fundo); color: var(--perigo-texto); }
 button.ok { background: var(--verde); }
 button.grande { width: 100%; font-size: 1.1rem; margin-top: 8px; }
 button:disabled { opacity: .5; }
@@ -70,13 +121,14 @@ input, textarea {
   padding: 12px;
   border: 2px solid var(--borda);
   border-radius: 12px;
-  background: #fff;
+  background: var(--campo);
+  color: var(--texto);
   margin: 4px 0 10px;
 }
 textarea { min-height: 90px; }
 label { font-weight: 600; font-size: .95rem; }
 
-.presenca button { flex: 1; background: #f3eee7; color: var(--texto); }
+.presenca button { flex: 1; background: var(--presenca-fundo); color: var(--texto); }
 .presenca button.marcado { background: var(--verde); color: #fff; }
 .contagem { display: flex; gap: 14px; font-size: .95rem; margin: 6px 0; }
 
@@ -88,14 +140,14 @@ label { font-weight: 600; font-size: .95rem; }
 .item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--borda); }
 .item button { min-height: 40px; padding: 8px 12px; font-size: .9rem; }
 
-.codigo { font-family: ui-monospace, monospace; font-size: 1.4rem; letter-spacing: 3px; background: #fff3c4; padding: 10px; border-radius: 12px; text-align: center; user-select: all; }
+.codigo { font-family: ui-monospace, monospace; font-size: 1.4rem; letter-spacing: 3px; background: var(--codigo-fundo); color: var(--codigo-texto); padding: 10px; border-radius: 12px; text-align: center; user-select: all; }
 
 .sorteio-valor { font-size: 2.6rem; font-weight: 800; text-align: center; padding: 8px 0; word-break: break-word; }
 
 .abas {
   position: fixed; left: 0; right: 0; bottom: 0;
   display: flex;
-  background: #fff;
+  background: var(--abas-fundo);
   border-top: 2px solid var(--borda);
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -116,7 +168,7 @@ label { font-weight: 600; font-size: .95rem; }
 }
 .msg {
   position: fixed; left: 16px; right: 16px; bottom: calc(100px + env(safe-area-inset-bottom));
-  background: var(--texto); color: #fff; padding: 12px 16px; border-radius: 14px; text-align: center;
+  background: var(--msg-fundo); color: var(--msg-texto); padding: 12px 16px; border-radius: 14px; text-align: center;
 }
 
 /* Sinal central de sucesso/falha: impossível de perder.
@@ -177,7 +229,8 @@ label { font-weight: 600; font-size: .95rem; }
   place-self: center;
   border-radius: 50%;
 }
-.dado .ponto.aceso { background: radial-gradient(circle at 35% 35%, #574b66, var(--texto)); }
+/* Pontos do dado: cor fixa escura, porque o dado é branco nos dois temas. */
+.dado .ponto.aceso { background: radial-gradient(circle at 35% 35%, #574b66, #2b2233); }
 @keyframes dado-rola {
   from { transform: rotate(-9deg) scale(1); }
   50% { transform: rotate(6deg) scale(1.07); }
