@@ -20,6 +20,7 @@ const estado = {
   aba: "encontros",
   tela: null,      // null = lista da aba; ou { tipo: "encontro", id } etc.
   ouvindo: null,
+  sorteioMax: 100, // "de 1 até" da aba Sorteio (só na memória, p/ não perder ao redesenhar)
 };
 
 const $ = (s) => document.querySelector(s);
@@ -63,9 +64,11 @@ async function erroAmigavel(promessa, ok) {
   try {
     await promessa;
     if (ok) avisa(ok);
+    return true;
   } catch (e) {
     console.error(e);
     avisa("Não deu certo. Confira a internet e tente de novo.");
+    return false;
   }
 }
 
@@ -198,14 +201,42 @@ function sairDoAparelho() {
 }
 
 // ---------- abas ----------
+const ABAS_ORDEM = ["encontros", "avisos", "familia", "sorteio"];
+
+function irParaAba(nome) {
+  if (!ABAS_ORDEM.includes(nome) || nome === estado.aba) return;
+  estado.aba = nome;
+  estado.tela = null;
+  document.querySelectorAll("#abas button").forEach((x) => x.classList.toggle("ativa", x.dataset.aba === nome));
+  window.scrollTo(0, 0);
+  desenha();
+}
+
 document.querySelectorAll("#abas button").forEach((b) => {
-  b.onclick = () => {
-    estado.aba = b.dataset.aba;
-    estado.tela = null;
-    document.querySelectorAll("#abas button").forEach((x) => x.classList.toggle("ativa", x === b));
-    desenha();
-  };
+  b.onclick = () => irParaAba(b.dataset.aba);
 });
+
+// Deslize entre as abas principais: direita→esquerda = próxima aba,
+// esquerda→direita = aba anterior; para nas pontas (sem dar a volta).
+// Só nas telas principais (não em formulário nem dentro de um encontro)
+// e só com movimento horizontal claro, pra não brigar com a rolagem.
+let toqueInicio = null;
+tela.addEventListener("touchstart", (e) => {
+  toqueInicio = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+}, { passive: true });
+tela.addEventListener("touchend", (e) => {
+  if (!toqueInicio) return;
+  const dx = e.changedTouches[0].clientX - toqueInicio.x;
+  const dy = e.changedTouches[0].clientY - toqueInicio.y;
+  toqueInicio = null;
+  if (estado.tela || !estado.pessoa || !estado.dados) return; // só nas telas principais das abas
+  if (e.target.closest("input, textarea, select")) return;
+  if (Math.abs(dx) <= 60 || Math.abs(dx) <= Math.abs(dy)) return;
+  const i = ABAS_ORDEM.indexOf(estado.aba);
+  const j = dx < 0 ? i + 1 : i - 1;
+  if (j < 0 || j >= ABAS_ORDEM.length) return; // ponta: para, não dá a volta
+  irParaAba(ABAS_ORDEM[j]);
+}, { passive: true });
 
 function desenha() {
   if (!estado.dados || !estado.pessoa) return;
@@ -216,6 +247,7 @@ function desenha() {
   if (t?.tipo === "aviso") return telaFormAviso(t.id);
   if (estado.aba === "avisos") return telaAvisos();
   if (estado.aba === "familia") return telaFamilia();
+  if (estado.aba === "sorteio") return telaSorteio();
   return telaEncontros();
 }
 function vai(t) {
@@ -287,7 +319,8 @@ function telaFormEncontro(id) {
       mudadoEm: Date.now(),
     };
     const chave = id || push(ref(db, caminho("encontros"))).key;
-    await erroAmigavel(set(ref(db, caminho(`encontros/${chave}/dados`)), novo), "Salvo!");
+    const deu = await erroAmigavel(set(ref(db, caminho(`encontros/${chave}/dados`)), novo), "Salvo!");
+    if (!deu) return; // fica no formulário, com tudo preenchido, p/ tentar de novo
     vai({ tipo: "encontro", id: chave });
   };
 }
@@ -403,7 +436,8 @@ function telaEncontro(id) {
   }));
   $("#apagar").onclick = async () => {
     if (!confirm(`Mandar "${d.titulo}" para a lixeira? Qualquer pessoa pode trazer de volta em até ${DIAS_LIXEIRA} dias.`)) return;
-    await erroAmigavel(update(ref(db, caminho(`${base}/dados`)), { apagadoEm: Date.now(), apagadoPor: eu }), "Foi para a lixeira.");
+    const deu = await erroAmigavel(update(ref(db, caminho(`${base}/dados`)), { apagadoEm: Date.now(), apagadoPor: eu }), "Foi para a lixeira.");
+    if (!deu) return;
     vai(null);
   };
 }
@@ -520,11 +554,13 @@ function telaFormAviso(id) {
   $("#publicar").onclick = async () => {
     const texto = $("#texto").value.trim();
     if (!texto) return avisa("Escreva o aviso.");
+    let deu;
     if (a) {
-      await erroAmigavel(set(ref(db, caminho(`avisos/${id}`)), { ...a, texto, editadoEm: Date.now() }), "Aviso atualizado!");
+      deu = await erroAmigavel(set(ref(db, caminho(`avisos/${id}`)), { ...a, texto, editadoEm: Date.now() }), "Aviso atualizado!");
     } else {
-      await erroAmigavel(push(ref(db, caminho("avisos")), { autor: estado.pessoa, texto, criadoEm: Date.now() }), "Aviso publicado!");
+      deu = await erroAmigavel(push(ref(db, caminho("avisos")), { autor: estado.pessoa, texto, criadoEm: Date.now() }), "Aviso publicado!");
     }
+    if (!deu) return; // fica no formulário, com o texto intacto, p/ tentar de novo
     vai(null);
   };
 }
@@ -570,6 +606,87 @@ function telaFamilia() {
       <p class="miudo">Anote num papel ou tire um print. Não mande para ninguém.</p>`;
   };
   $("#sair").onclick = sairDoAparelho;
+}
+
+// ---------- sorteio ----------
+// Nó "sorteio" dentro do grupo: chega ao vivo em todos pelo mesmo onValue
+// do grupo (sem listener novo). Quem sorteia grava "atual" + "historico"
+// numa única atualização; a família inteira vê na hora.
+function sorteioHistorico() {
+  return Object.entries(estado.dados.sorteio?.historico || {})
+    .sort(([, a], [, b]) => b.em - a.em); // mais novo primeiro
+}
+function nomesQueFaltam() {
+  const jaSairam = new Set(sorteioHistorico().filter(([, h]) => h.tipo === "nome").map(([, h]) => h.valor));
+  return Object.values(estado.dados.membros || {}).map((m) => m.nome).filter((n) => !jaSairam.has(n));
+}
+function horaDe(em) {
+  return new Date(em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+}
+function gravaSorteio(tipo, valor) {
+  const registro = { tipo, valor: String(valor), por: estado.pessoa, em: Date.now() };
+  const chave = push(ref(db, caminho("sorteio/historico"))).key;
+  erroAmigavel(update(ref(db, caminho()), {
+    "sorteio/atual": registro,
+    [`sorteio/historico/${chave}`]: registro,
+  }), "Sorteado! 🎉");
+}
+
+function telaSorteio() {
+  const atual = estado.dados.sorteio?.atual;
+  const hist = sorteioHistorico();
+  const faltam = nomesQueFaltam();
+  const totalMembros = Object.keys(estado.dados.membros || {}).length;
+  tela.innerHTML = `
+    <h2>🎲 Sorteio</h2>
+    <p class="miudo">Para o dia do evento: quem sortear, o resultado aparece na hora no celular de todo mundo.</p>
+    ${atual ? `
+    <div class="cartao novo">
+      <div class="miudo" style="text-align:center">${atual.tipo === "nome" ? "👤 Nome sorteado" : "🔢 Número sorteado"}</div>
+      <div class="sorteio-valor">${esc(atual.valor)}</div>
+      <div class="miudo" style="text-align:center">Sorteado por ${esc(nomeDe(atual.por))} às ${horaDe(atual.em)}</div>
+    </div>` : ""}
+    <div class="cartao">
+      <h3 style="margin-top:0">👤 Sortear um nome</h3>
+      <p class="miudo">${faltam.length
+        ? `Ainda faltam ${faltam.length} de ${totalMembros} nomes. Quem sai, só volta quando recomeçar.`
+        : "Todos os nomes já saíram! Recomece para sortear de novo."}</p>
+      <button class="grande ok" id="sortear-nome" ${faltam.length ? "" : "disabled"}>🎲 Sortear um nome</button>
+    </div>
+    <div class="cartao">
+      <h3 style="margin-top:0">🔢 Sortear um número</h3>
+      <label>De 1 até</label>
+      <input id="s-max" type="number" min="1" max="100000" inputmode="numeric" value="${esc(estado.sorteioMax)}">
+      <button class="grande ok" id="sortear-numero">🎲 Sortear um número</button>
+    </div>
+    <div class="cartao">
+      <h3 style="margin-top:0">📜 Resultados que já saíram (${hist.length})</h3>
+      ${hist.map(([, h]) => `<div class="item"><span>${h.tipo === "nome" ? "👤" : "🔢"} <b>${esc(h.valor)}</b></span>
+        <span class="miudo">${esc(nomeDe(h.por))} · ${horaDe(h.em)}</span></div>`).join("") || `<p class="miudo">Nenhum sorteio ainda.</p>`}
+    </div>
+    ${atual || hist.length ? `<button class="perigo grande" id="recomecar">🔄 Recomeçar o sorteio</button>` : ""}`;
+  const btnNome = $("#sortear-nome");
+  if (btnNome) btnNome.onclick = () => {
+    const pool = nomesQueFaltam();
+    if (!pool.length) return avisa("Todos os nomes já saíram. Recomece o sorteio.");
+    const v = new Uint32Array(1);
+    crypto.getRandomValues(v);
+    gravaSorteio("nome", pool[v[0] % pool.length]);
+  };
+  $("#s-max").addEventListener("input", (e) => { estado.sorteioMax = e.target.value; });
+  $("#sortear-numero").onclick = () => {
+    const max = parseInt($("#s-max").value, 10);
+    if (!max || max < 1 || max > 100000) return avisa("Escreva um número de 1 a 100000.");
+    estado.sorteioMax = max;
+    const v = new Uint32Array(1);
+    crypto.getRandomValues(v);
+    gravaSorteio("numero", (v[0] % max) + 1);
+  };
+  const btnRe = $("#recomecar");
+  if (btnRe) btnRe.onclick = () => {
+    if (!confirm("Recomeçar o sorteio? Some o resultado atual e a lista de resultados, e todos os nomes voltam.")) return;
+    erroAmigavel(remove(ref(db, caminho("sorteio"))), "Sorteio recomeçado!");
+  };
 }
 
 // ---------- instalação ----------

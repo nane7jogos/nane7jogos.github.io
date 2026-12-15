@@ -90,6 +90,8 @@ label { font-weight: 600; font-size: .95rem; }
 
 .codigo { font-family: ui-monospace, monospace; font-size: 1.4rem; letter-spacing: 3px; background: #fff3c4; padding: 10px; border-radius: 12px; text-align: center; user-select: all; }
 
+.sorteio-valor { font-size: 2.6rem; font-weight: 800; text-align: center; padding: 8px 0; word-break: break-word; }
+
 .abas {
   position: fixed; left: 0; right: 0; bottom: 0;
   display: flex;
