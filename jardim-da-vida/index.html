@@ -1760,6 +1760,22 @@ function momPremiosHTML(){
     '<p class="dim small">Quando uma pessoa completar uma página do álbum e raspar a raspadinha dourada da página, ela pode ganhar um destes prêmios — cada pessoa ganha cada um uma vez só, sem repetir para ela (outra pessoa pode ganhar o mesmo no álbum dela). Se ela já ganhou todos, ou não houver nenhum cadastrado, sai a frase de carinho de sempre.</p>' +
     '<label class="lbl" for="ppTitle">Prêmio da página</label><input id="ppTitle" type="text" maxlength="80">' +
     '<div style="margin-top:.7rem"><button class="btn primary" id="ppAdd">Adicionar prêmio da página</button></div>' + ppList);
+  /* Fechar de novo: cobre outra vez as raspadinhas das páginas que a
+     pessoa já raspou (todos os álbuns/páginas dela) e limpa as vitórias
+     dela nos prêmios das páginas — assim, ao raspar de novo, é um sorteio
+     novinho. Pontos, créditos, figurinhas e os prêmios do álbum completo
+     NÃO são tocados. */
+  var recRows = state.daughters.filter(function(d){
+    return d.scratchedPages && Object.keys(d.scratchedPages).length > 0;
+  }).map(function(d){
+    var n = Object.keys(d.scratchedPages).length;
+    return '<div style="display:flex; gap:.5rem; align-items:center; margin-top:.6rem"><span style="flex:1">' +
+      esc(d.nickname) + ' — ' + n + (n === 1 ? ' raspadinha raspada' : ' raspadinhas raspadas') + '</span>' +
+      '<button class="btn small" data-recover-scratch="' + d.id + '">Fechar de novo as de ' + esc(d.nickname) + '</button></div>';
+  }).join("");
+  html += collapsibleCard("momfecharaspadinhas", "Fechar de novo as raspadinhas das páginas",
+    '<p class="dim small">Se alguém já raspou a raspadinha de uma página e você quer que ela possa raspar de novo, feche as raspadinhas dela aqui: os lugares voltam a ficar cobertos (dourados onde a página está completa, com cadeado onde ainda falta figurinha) e ela pode ganhar um prêmio das páginas outra vez. Pontos, créditos e figurinhas não mudam.</p>' +
+    (recRows || '<p class="dim small" style="margin-top:.6rem">Ninguém raspou nenhuma raspadinha das páginas ainda. 🌷</p>'));
   return html;
 }
 function momCartasHTML(){
@@ -1865,6 +1881,24 @@ function bindMomEvents(){
     var id = b.getAttribute("data-pageprize-del");
     state.pagePrizes = (state.pagePrizes || []).filter(function(x){ return x.id!==id; });
     save(); renderMomHome(); toast("Prêmio da página apagado.");
+  });});
+  /* Fechar de novo as raspadinhas das páginas de uma pessoa: dois toques
+     (o primeiro arma o botão, o segundo confirma). Limpa só os lugares
+     raspados e as vitórias nos prêmios das páginas DELA; o save() empurra
+     o progresso limpo para a nuvem pelo mesmo caminho das aprovações. */
+  v.querySelectorAll("[data-recover-scratch]").forEach(function(b){ b.addEventListener("click", function(){
+    var d = state.daughters.find(function(x){ return x.id === b.getAttribute("data-recover-scratch"); });
+    if(!d) return;
+    if(b.getAttribute("data-armed") !== "1"){
+      b.setAttribute("data-armed", "1");
+      b.textContent = "Tem certeza? Toque de novo pra fechar";
+      b.classList.add("danger");
+      return;
+    }
+    d.scratchedPages = {};
+    d.pagePrizeWins = [];
+    save(); renderMomHome();
+    toast("Raspadinhas de " + d.nickname + " fechadas de novo! ✨");
   });});
   var ls = $("#lettersSave"); if(ls) ls.addEventListener("click", function(){
     v.querySelectorAll("[data-letter]").forEach(function(t){ state.letters[t.getAttribute("data-letter")] = t.value; });
