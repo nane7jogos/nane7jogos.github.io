@@ -82,10 +82,10 @@ function formataCodigo(c) {
 function limpaCodigo(c) {
   return (c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 }
-async function erroAmigavel(promessa, ok) {
+async function erroAmigavel(promessa, ok, opcoes) {
   try {
     await promessa;
-    mostrarSucesso(ok);
+    if (!opcoes?.semSucesso) mostrarSucesso(ok);
     return true;
   } catch (e) {
     console.error(e);
@@ -217,6 +217,7 @@ async function criaCodigoPessoal(p) {
 
 function sairDoAparelho() {
   if (estado.pessoa && !confirm("Antes de sair, anote o seu código pessoal (em Família → Mudar de celular). Sair agora?")) return;
+  cancelaSorteioSuspenso();
   if (estado.ouvindo) off(estado.ouvindo);
   localStorage.removeItem("encontrosfam-grupo");
   localStorage.removeItem("encontrosfam-segredo");
@@ -229,6 +230,7 @@ const ABAS_ORDEM = ["encontros", "avisos", "familia", "sorteio"];
 
 function irParaAba(nome) {
   if (!ABAS_ORDEM.includes(nome) || nome === estado.aba) return;
+  cancelaSorteioSuspenso(); // trocou de aba no meio do suspense: não sorteia
   estado.aba = nome;
   estado.tela = null;
   document.querySelectorAll("#abas button").forEach((x) => x.classList.toggle("ativa", x.dataset.aba === nome));
@@ -275,6 +277,7 @@ function desenha() {
   return telaEncontros();
 }
 function vai(t) {
+  cancelaSorteioSuspenso(); // saiu da tela no meio do suspense: não sorteia
   estado.tela = t;
   window.scrollTo(0, 0);
   desenha();
@@ -651,10 +654,145 @@ function horaDe(em) {
 function gravaSorteio(tipo, valor) {
   const registro = { tipo, valor: String(valor), por: estado.pessoa, em: Date.now() };
   const chave = push(ref(db, caminho("sorteio/historico"))).key;
+  // Sem ✅ no sucesso do sorteio (pedido dela): o plim + o resultado
+  // grande na tela já são a confirmação. A falha continua mostrando ❌.
   erroAmigavel(update(ref(db, caminho()), {
     "sorteio/atual": registro,
     [`sorteio/historico/${chave}`]: registro,
-  }), "Sorteado! 🎉");
+  }), "Sorteado! 🎉", { semSucesso: true });
+}
+
+// ---------- suspense do sorteio: dado grande rolando por 3s ----------
+// Pedido dela: dado GRANDE sorteando, com suspense de 3 segundos, e só
+// depois o resultado grande na tela. O dado e o som (chacoalho que
+// desacelera + um "plim" na revelação) acontecem só no celular de quem
+// tocou em Sortear; o resultado grava no fim dos 3s e chega ao vivo aos
+// outros membros pelo onValue, como sempre. Som é enfeite: se o
+// navegador bloquear ou o celular estiver no silencioso, o sorteio
+// segue igual, sem travar nem atrasar.
+const DADO_FACES = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+let sorteioSuspenso = null; // { timerFim, intervalo, somTimers: [] }
+
+function numeroAleatorio(maxExclusivo) {
+  const v = new Uint32Array(1);
+  crypto.getRandomValues(v);
+  return v[0] % maxExclusivo;
+}
+function mostraFaceDado(n) {
+  document.querySelectorAll("#dado .ponto").forEach((p, i) => p.classList.toggle("aceso", DADO_FACES[n].includes(i)));
+}
+
+// ----- som do sorteio (WebAudio, gerado no app, sem arquivo externo) -----
+let ctxSomSorteio = null;
+function contextoSom() {
+  try {
+    if (!ctxSomSorteio) ctxSomSorteio = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctxSomSorteio.state === "suspended") ctxSomSorteio.resume().catch(() => {});
+    return ctxSomSorteio;
+  } catch { return null; }
+}
+function estalinhoDado(ctx) {
+  // Estalinho curto de ruído filtrado = som de dado chacoalhando.
+  try {
+    const dur = 0.03;
+    const buf = ctx.createBuffer(1, Math.max(1, (ctx.sampleRate * dur) | 0), ctx.sampleRate);
+    const dados = buf.getChannelData(0);
+    for (let i = 0; i < dados.length; i++) dados[i] = (Math.random() * 2 - 1) * (1 - i / dados.length);
+    const fonte = ctx.createBufferSource();
+    fonte.buffer = buf;
+    const filtro = ctx.createBiquadFilter();
+    filtro.type = "bandpass";
+    filtro.frequency.value = 1300 + Math.random() * 1100;
+    filtro.Q.value = 1.1;
+    const ganho = ctx.createGain();
+    ganho.gain.setValueAtTime(0.14, ctx.currentTime);
+    ganho.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    fonte.connect(filtro).connect(ganho).connect(ctx.destination);
+    fonte.start();
+  } catch { /* som é enfeite: falhou, segue o sorteio */ }
+}
+function iniciaSomSorteio(s) {
+  const ctx = contextoSom();
+  if (!ctx) return;
+  let atraso = 70; // ms entre estalinhos: começa rápido e desacelera
+  const passo = () => {
+    if (sorteioSuspenso !== s) return; // suspense cancelado: para o som
+    estalinhoDado(ctx);
+    atraso = Math.min(320, atraso * 1.22);
+    s.somTimers.push(setTimeout(passo, atraso));
+  };
+  s.somTimers.push(setTimeout(passo, 0));
+}
+function paraSomSorteio(s) {
+  (s?.somTimers || []).forEach((t) => clearTimeout(t));
+  if (s) s.somTimers = [];
+}
+function tocaPlim() {
+  // "Plim": sinetinha de uma nota só, curta e alegre, na hora da revelação.
+  const ctx = contextoSom();
+  if (!ctx) return;
+  try {
+    const t0 = ctx.currentTime;
+    [[1568, 0.10], [3136, 0.045]].forEach(([freq, vol]) => { // nota + seu brilho (harmônico)
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      const ganho = ctx.createGain();
+      ganho.gain.setValueAtTime(vol, t0);
+      ganho.gain.exponentialRampToValueAtTime(0.001, t0 + 0.45);
+      osc.connect(ganho).connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.5);
+    });
+  } catch { /* sem plim, o resultado aparece do mesmo jeito */ }
+}
+
+function botoesSorteio(travados) {
+  ["#sortear-nome", "#sortear-numero", "#recomecar"].forEach((sel) => {
+    const b = $(sel);
+    if (b) b.disabled = travados;
+  });
+}
+function comecaSorteioSuspenso(tipo, maxNumero) {
+  if (sorteioSuspenso) return; // um suspense de cada vez
+  if (tipo === "nome" && !nomesQueFaltam().length) return avisa("Todos os nomes já saíram. Recomece o sorteio.");
+  const s = { timerFim: null, intervalo: null, somTimers: [] };
+  sorteioSuspenso = s;
+  botoesSorteio(true);
+  mostraFaceDado(1 + numeroAleatorio(6));
+  $("#suspense").hidden = false;
+  s.intervalo = setInterval(() => mostraFaceDado(1 + numeroAleatorio(6)), 90);
+  iniciaSomSorteio(s);
+  s.timerFim = setTimeout(() => fimSorteioSuspenso(tipo, maxNumero), 3000);
+}
+function fimSorteioSuspenso(tipo, maxNumero) {
+  const s = sorteioSuspenso;
+  if (!s) return;
+  sorteioSuspenso = null;
+  clearTimeout(s.timerFim);
+  clearInterval(s.intervalo);
+  paraSomSorteio(s);
+  $("#suspense").hidden = true;
+  // O valor é sorteado e gravado SÓ agora, no fim do suspense.
+  if (tipo === "nome") {
+    const pool = nomesQueFaltam();
+    if (!pool.length) { desenha(); return avisa("Todos os nomes já saíram. Recomece o sorteio."); }
+    gravaSorteio("nome", pool[numeroAleatorio(pool.length)]);
+  } else {
+    gravaSorteio("numero", numeroAleatorio(maxNumero) + 1);
+  }
+  tocaPlim(); // o plim + o resultado grande na tela são a confirmação (sem ✅, pedido dela)
+  desenha(); // redesenha já com os botões destravados (o resultado novo chega pelo onValue)
+}
+function cancelaSorteioSuspenso() {
+  const s = sorteioSuspenso;
+  if (!s) return;
+  sorteioSuspenso = null;
+  clearTimeout(s.timerFim);
+  clearInterval(s.intervalo);
+  paraSomSorteio(s);
+  const caixa = $("#suspense");
+  if (caixa) caixa.hidden = true;
 }
 
 function telaSorteio() {
@@ -691,27 +829,20 @@ function telaSorteio() {
     </div>
     ${atual || hist.length ? `<button class="perigo grande" id="recomecar">🔄 Recomeçar o sorteio</button>` : ""}`;
   const btnNome = $("#sortear-nome");
-  if (btnNome) btnNome.onclick = () => {
-    const pool = nomesQueFaltam();
-    if (!pool.length) return avisa("Todos os nomes já saíram. Recomece o sorteio.");
-    const v = new Uint32Array(1);
-    crypto.getRandomValues(v);
-    gravaSorteio("nome", pool[v[0] % pool.length]);
-  };
+  if (btnNome) btnNome.onclick = () => comecaSorteioSuspenso("nome");
   $("#s-max").addEventListener("input", (e) => { estado.sorteioMax = e.target.value; });
   $("#sortear-numero").onclick = () => {
     const max = parseInt($("#s-max").value, 10);
     if (!max || max < 1 || max > 100000) return avisa("Escreva um número de 1 a 100000.");
     estado.sorteioMax = max;
-    const v = new Uint32Array(1);
-    crypto.getRandomValues(v);
-    gravaSorteio("numero", (v[0] % max) + 1);
+    comecaSorteioSuspenso("numero", max);
   };
   const btnRe = $("#recomecar");
   if (btnRe) btnRe.onclick = () => {
     if (!confirm("Recomeçar o sorteio? Some o resultado atual e a lista de resultados, e todos os nomes voltam.")) return;
     erroAmigavel(remove(ref(db, caminho("sorteio"))), "Sorteio recomeçado!");
   };
+  if (sorteioSuspenso) botoesSorteio(true); // redesenho no meio do suspense não destrava os botões
 }
 
 // ---------- instalação ----------
