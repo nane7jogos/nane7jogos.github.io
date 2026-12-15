@@ -21,6 +21,7 @@ const estado = {
   tela: null,      // null = lista da aba; ou { tipo: "encontro", id } etc.
   ouvindo: null,
   sorteioMax: 100, // "de 1 até" da aba Sorteio (só na memória, p/ não perder ao redesenhar)
+  avulsoNome: "",  // nome avulso sendo digitado na aba Sorteio (só na memória, idem)
 };
 
 const $ = (s) => document.querySelector(s);
@@ -666,15 +667,40 @@ function sorteioHistorico() {
   return Object.entries(estado.dados.sorteio?.historico || {})
     .sort(([, a], [, b]) => b.em - a.em); // mais novo primeiro
 }
-function nomesQueFaltam() {
-  const jaSairam = new Set(sorteioHistorico().filter(([, h]) => h.tipo === "nome").map(([, h]) => h.valor));
-  return Object.values(estado.dados.membros || {}).map((m) => m.nome).filter((n) => !jaSairam.has(n));
+// Refs (ids) dos papeizinhos de nome que já saíram nesta rodada.
+function refsJaSorteados() {
+  return new Set(sorteioHistorico().filter(([, h]) => h.tipo === "nome").map(([, h]) => h.ref).filter(Boolean));
+}
+// Entradas avulsas que ainda estão na urna (as já sorteadas ficam fora).
+function avulsosNaUrna() {
+  const refs = refsJaSorteados();
+  return Object.entries(estado.dados.sorteio?.avulsos || {})
+    .filter(([id]) => !refs.has(id))
+    .sort(([, a], [, b]) => a.em - b.em);
+}
+// A urna do sorteio de nome: um papelzinho para cada membro que ainda
+// não saiu + um para cada nome avulso que ainda não saiu. Cada papel
+// tem seu "ref" (id do membro ou id da entrada avulsa), então o MESMO
+// nome pode estar várias vezes na urna — sortear um papel não tira os
+// outros com o mesmo nome. Histórico antigo (sem ref, da época em que
+// só havia membros) continua valendo pelo nome, como antes.
+function urnaDoSorteio() {
+  const hist = sorteioHistorico().filter(([, h]) => h.tipo === "nome");
+  const refs = refsJaSorteados();
+  const nomesLegados = new Set(hist.filter(([, h]) => !h.ref).map(([, h]) => h.valor));
+  const urna = [];
+  Object.entries(estado.dados.membros || {}).forEach(([id, m]) => {
+    if (!refs.has(id) && !nomesLegados.has(m.nome)) urna.push({ rotulo: m.nome, ref: id, avulso: false });
+  });
+  avulsosNaUrna().forEach(([id, a]) => urna.push({ rotulo: a.nome, ref: id, avulso: true }));
+  return urna;
 }
 function horaDe(em) {
   return new Date(em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 }
-function gravaSorteio(tipo, valor) {
+function gravaSorteio(tipo, valor, refPapel) {
   const registro = { tipo, valor: String(valor), por: estado.pessoa, em: Date.now() };
+  if (refPapel) registro.ref = refPapel; // papel sorteado: id do membro ou da entrada avulsa
   const chave = push(ref(db, caminho("sorteio/historico"))).key;
   // Sem ✅ no sucesso do sorteio (pedido dela): o plim + o resultado
   // grande na tela já são a confirmação. A falha continua mostrando ❌.
@@ -684,24 +710,20 @@ function gravaSorteio(tipo, valor) {
   }), "Sorteado! 🎉", { semSucesso: true });
 }
 
-// ---------- suspense do sorteio: dado grande rolando por 3s ----------
-// Pedido dela: dado GRANDE sorteando, com suspense de 3 segundos, e só
-// depois o resultado grande na tela. O dado e o som (chacoalho que
-// desacelera + um "plim" na revelação) acontecem só no celular de quem
-// tocou em Sortear; o resultado grava no fim dos 3s e chega ao vivo aos
-// outros membros pelo onValue, como sempre. Som é enfeite: se o
-// navegador bloquear ou o celular estiver no silencioso, o sorteio
-// segue igual, sem travar nem atrasar.
-const DADO_FACES = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
-let sorteioSuspenso = null; // { timerFim, intervalo, somTimers: [] }
+// ---------- suspense do sorteio: dado 3D gigante rolando por 5s ----------
+// Pedidos dela: dado bem GRANDE (o dobro do anterior), em 3D, se movendo
+// na tela, com suspense de 5 segundos, e só depois o resultado grande.
+// O dado e o som (chacoalho que desacelera ao longo dos 5s + um "plim"
+// na revelação) acontecem só no celular de quem tocou em Sortear; o
+// resultado grava no fim dos 5s e chega ao vivo aos outros membros pelo
+// onValue, como sempre. Som é enfeite: se o navegador bloquear ou o
+// celular estiver no silencioso, o sorteio segue igual, sem travar.
+let sorteioSuspenso = null; // { timerFim, somTimers: [] }
 
 function numeroAleatorio(maxExclusivo) {
   const v = new Uint32Array(1);
   crypto.getRandomValues(v);
   return v[0] % maxExclusivo;
-}
-function mostraFaceDado(n) {
-  document.querySelectorAll("#dado .ponto").forEach((p, i) => p.classList.toggle("aceso", DADO_FACES[n].includes(i)));
 }
 
 // ----- som do sorteio (WebAudio, gerado no app, sem arquivo externo) -----
@@ -736,11 +758,16 @@ function estalinhoDado(ctx) {
 function iniciaSomSorteio(s) {
   const ctx = contextoSom();
   if (!ctx) return;
-  let atraso = 70; // ms entre estalinhos: começa rápido e desacelera
+  const inicio = Date.now();
   const passo = () => {
     if (sorteioSuspenso !== s) return; // suspense cancelado: para o som
     estalinhoDado(ctx);
-    atraso = Math.min(320, atraso * 1.22);
+    const decorrido = Date.now() - inicio;
+    if (decorrido >= 4800) return; // o chacoalho termina junto com o suspense
+    // O intervalo entre estalinhos cresce junto com o tempo decorrido:
+    // começa rápido (~70ms) e termina devagar (~450ms), desacelerando ao
+    // longo dos 5 segundos inteiros — a curva fecha junto com o suspense.
+    const atraso = 70 + (decorrido / 5000) * 380 + Math.random() * 20;
     s.somTimers.push(setTimeout(passo, atraso));
   };
   s.somTimers.push(setTimeout(passo, 0));
@@ -770,36 +797,34 @@ function tocaPlim() {
 }
 
 function botoesSorteio(travados) {
-  ["#sortear-nome", "#sortear-numero", "#recomecar"].forEach((sel) => {
+  ["#sortear-nome", "#sortear-numero", "#recomecar", "#s-avulso-add"].forEach((sel) => {
     const b = $(sel);
     if (b) b.disabled = travados;
   });
 }
 function comecaSorteioSuspenso(tipo, maxNumero) {
   if (sorteioSuspenso) return; // um suspense de cada vez
-  if (tipo === "nome" && !nomesQueFaltam().length) return avisa("Todos os nomes já saíram. Recomece o sorteio.");
-  const s = { timerFim: null, intervalo: null, somTimers: [] };
+  if (tipo === "nome" && !urnaDoSorteio().length) return avisa("Todos os nomes já saíram. Recomece o sorteio.");
+  const s = { timerFim: null, somTimers: [] };
   sorteioSuspenso = s;
   botoesSorteio(true);
-  mostraFaceDado(1 + numeroAleatorio(6));
   $("#suspense").hidden = false;
-  s.intervalo = setInterval(() => mostraFaceDado(1 + numeroAleatorio(6)), 90);
   iniciaSomSorteio(s);
-  s.timerFim = setTimeout(() => fimSorteioSuspenso(tipo, maxNumero), 3000);
+  s.timerFim = setTimeout(() => fimSorteioSuspenso(tipo, maxNumero), 5000);
 }
 function fimSorteioSuspenso(tipo, maxNumero) {
   const s = sorteioSuspenso;
   if (!s) return;
   sorteioSuspenso = null;
   clearTimeout(s.timerFim);
-  clearInterval(s.intervalo);
   paraSomSorteio(s);
   $("#suspense").hidden = true;
-  // O valor é sorteado e gravado SÓ agora, no fim do suspense.
+  // O papel é sorteado e gravado SÓ agora, no fim do suspense.
   if (tipo === "nome") {
-    const pool = nomesQueFaltam();
-    if (!pool.length) { desenha(); return avisa("Todos os nomes já saíram. Recomece o sorteio."); }
-    gravaSorteio("nome", pool[numeroAleatorio(pool.length)]);
+    const urna = urnaDoSorteio();
+    if (!urna.length) { desenha(); return avisa("Todos os nomes já saíram. Recomece o sorteio."); }
+    const papel = urna[numeroAleatorio(urna.length)];
+    gravaSorteio("nome", papel.rotulo, papel.ref);
   } else {
     gravaSorteio("numero", numeroAleatorio(maxNumero) + 1);
   }
@@ -811,7 +836,6 @@ function cancelaSorteioSuspenso() {
   if (!s) return;
   sorteioSuspenso = null;
   clearTimeout(s.timerFim);
-  clearInterval(s.intervalo);
   paraSomSorteio(s);
   const caixa = $("#suspense");
   if (caixa) caixa.hidden = true;
@@ -820,8 +844,10 @@ function cancelaSorteioSuspenso() {
 function telaSorteio() {
   const atual = estado.dados.sorteio?.atual;
   const hist = sorteioHistorico();
-  const faltam = nomesQueFaltam();
-  const totalMembros = Object.keys(estado.dados.membros || {}).length;
+  const urna = urnaDoSorteio();
+  const papeisDoGrupo = urna.filter((p) => !p.avulso).length;
+  const avulsos = avulsosNaUrna();
+  const avulsosTodos = estado.dados.sorteio?.avulsos || {};
   tela.innerHTML = `
     <h2>🎲 Sorteio</h2>
     <p class="miudo">Para o dia do evento: quem sortear, o resultado aparece na hora no celular de todo mundo.</p>
@@ -833,10 +859,18 @@ function telaSorteio() {
     </div>` : ""}
     <div class="cartao">
       <h3 style="margin-top:0">👤 Sortear um nome</h3>
-      <p class="miudo">${faltam.length
-        ? `Ainda faltam ${faltam.length} de ${totalMembros} nomes. Quem sai, só volta quando recomeçar.`
-        : "Todos os nomes já saíram! Recomece para sortear de novo."}</p>
-      <button class="grande ok" id="sortear-nome" ${faltam.length ? "" : "disabled"}>🎲 Sortear um nome</button>
+      <p class="miudo">${urna.length
+        ? `A urna tem ${urna.length} ${urna.length === 1 ? "papelzinho" : "papeizinhos"}: ${papeisDoGrupo} de quem está no grupo e ${avulsos.length} avulso(s). Quem sai, só volta quando recomeçar.`
+        : "A urna está vazia: todos os nomes já saíram! Recomece para sortear de novo."}</p>
+      <button class="grande ok" id="sortear-nome" ${urna.length ? "" : "disabled"}>🎲 Sortear um nome</button>
+      <h4 style="margin:18px 0 4px">✏️ Nomes avulsos (de quem não está no app)</h4>
+      <p class="miudo">Pode colocar o mesmo nome mais de uma vez: cada vez é um papelzinho a mais na urna.</p>
+      <div class="linha">
+        <input id="s-avulso-nome" maxlength="40" placeholder="Ex.: Tia Rosa" value="${esc(estado.avulsoNome)}" style="flex:1;min-width:0">
+        <button id="s-avulso-add">➕ Colocar na urna</button>
+      </div>
+      ${avulsos.map(([id, a]) => `<div class="item"><span>✏️ <b>${esc(a.nome)}</b> <span class="miudo">colocado por ${esc(nomeDe(a.por))}</span></span>
+        ${a.por === estado.pessoa ? `<button class="perigo" data-tira-avulso="${esc(id)}" aria-label="Tirar este nome da urna">✕ Tirar</button>` : ""}</div>`).join("") || `<p class="miudo">Nenhum nome avulso na urna.</p>`}
     </div>
     <div class="cartao">
       <h3 style="margin-top:0">🔢 Sortear um número</h3>
@@ -846,12 +880,24 @@ function telaSorteio() {
     </div>
     <div class="cartao">
       <h3 style="margin-top:0">📜 Resultados que já saíram (${hist.length})</h3>
-      ${hist.map(([, h]) => `<div class="item"><span>${h.tipo === "nome" ? "👤" : "🔢"} <b>${esc(h.valor)}</b></span>
+      ${hist.map(([, h]) => `<div class="item"><span>${h.tipo === "nome" ? "👤" : "🔢"} <b>${esc(h.valor)}</b>${h.ref && avulsosTodos[h.ref] ? ` <span class="miudo">(avulso)</span>` : ""}</span>
         <span class="miudo">${esc(nomeDe(h.por))} · ${horaDe(h.em)}</span></div>`).join("") || `<p class="miudo">Nenhum sorteio ainda.</p>`}
     </div>
-    ${atual || hist.length ? `<button class="perigo grande" id="recomecar">🔄 Recomeçar o sorteio</button>` : ""}`;
+    ${atual || hist.length || Object.keys(avulsosTodos).length ? `<button class="perigo grande" id="recomecar">🔄 Recomeçar o sorteio</button>` : ""}`;
   const btnNome = $("#sortear-nome");
   if (btnNome) btnNome.onclick = () => comecaSorteioSuspenso("nome");
+  const inpAvulso = $("#s-avulso-nome");
+  inpAvulso.addEventListener("input", (e) => { estado.avulsoNome = e.target.value; });
+  $("#s-avulso-add").onclick = async () => {
+    const nome = inpAvulso.value.trim();
+    if (!nome) return avisa("Escreva o nome para colocar na urna.");
+    const ok = await erroAmigavel(push(ref(db, caminho("sorteio/avulsos")), { nome, por: estado.pessoa, em: Date.now() }), "Nome colocado na urna!");
+    if (ok) { estado.avulsoNome = ""; inpAvulso.value = ""; }
+  };
+  tela.querySelectorAll("[data-tira-avulso]").forEach((b) => (b.onclick = () => {
+    if (!confirm("Tirar este nome avulso da urna?")) return;
+    erroAmigavel(remove(ref(db, caminho(`sorteio/avulsos/${b.dataset.tiraAvulso}`))), "Nome tirado da urna.");
+  }));
   $("#s-max").addEventListener("input", (e) => { estado.sorteioMax = e.target.value; });
   $("#sortear-numero").onclick = () => {
     const max = parseInt($("#s-max").value, 10);
@@ -861,7 +907,7 @@ function telaSorteio() {
   };
   const btnRe = $("#recomecar");
   if (btnRe) btnRe.onclick = () => {
-    if (!confirm("Recomeçar o sorteio? Some o resultado atual e a lista de resultados, e todos os nomes voltam.")) return;
+    if (!confirm("Recomeçar o sorteio? Some o resultado atual e a lista de resultados, os nomes avulsos saem da urna e todos os nomes do grupo voltam.")) return;
     erroAmigavel(remove(ref(db, caminho("sorteio"))), "Sorteio recomeçado!");
   };
   if (sorteioSuspenso) botoesSorteio(true); // redesenho no meio do suspense não destrava os botões
