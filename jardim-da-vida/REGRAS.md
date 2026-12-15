@@ -189,6 +189,7 @@ Para ninguém precisar preencher um monte de coisas antes de começar, o aplicat
 ## 12. Aplicativo independente (PWA) e instalação
 
 - É um **aplicativo independente**: abre em tela cheia, com ícone próprio (jardim com flores, fundo verde-jardim até as bordas), e **funciona sem internet** depois de instalado. Não é um aplicativo da Play Store.
+- **Nomes dos arquivos de ícone (correção de 15/12/2026)**: os ícones usam os nomes simples `icon-192.png`, `icon-512.png` e `icon-maskable-512.png` no manifesto, no `index.html` e na lista de arquivos do service worker. Os nomes antigos ("Ícone 192 (1).png" etc., com acento, espaços e parênteses) faziam o Chrome de alguns celulares (o da Giovanna) tropeçar na hora de montar o ícone adaptável da tela inicial e cair num ícone reserva quadradinho com bordas brancas. Os arquivos antigos continuam no site, sem uso, para não quebrar instalações antigas.
 - **O cartão "Tenha o app no seu celular" foi removido** (a família já instalou o app em todos os celulares; o cartão só ocupava espaço na primeira página). A instalação continua possível pelo navegador, quando alguém precisar: no Android, abrir o endereço no **Chrome** → menu **⋮** → **"Instalar app"**. No iPhone: **Safari** → Compartilhar → "Adicionar à Tela de Início".
 - **Cada celular guarda a sua cópia do jardim** e, com internet, **sincroniza com a nuvem da família** (ver seção 9B): pontos, figurinhas, perfis e avisinhos aparecem nos outros celulares. Sem internet, cada aparelho segue com os seus dados locais e sincroniza quando a internet voltar. A cópia manual (**Exportar/Importar cópia** no Modo Administrador → Ajustes) continua existindo como segurança extra.
 
@@ -202,7 +203,7 @@ Para ninguém precisar preencher um monte de coisas antes de começar, o aplicat
   - Vínculo do link pessoal: `pontosamadurecimento-personlock` (localStorage) — ver seção 9A
   - Metadados da nuvem (carimbos e últimas versões sincronizadas por seção): `pontosamadurecimento-syncmeta` (localStorage) — ver seção 9B. A **senha do administrador nunca entra** nesse arquivo nem vai para a nuvem.
   - Código da família guardado no aparelho: `pontosamadurecimento-familycode` (localStorage) — ver o "Portão da nuvem" na seção 9B. O código em si **não existe em nenhum arquivo do pacote**; o `index.html` guarda só o hash SHA-256 dele.
-  - Cache do service worker: `pontosamadurecimento-v12`
+  - Cache do service worker: `pontosamadurecimento-v13`
   - Prefixo conferido contra todos os jogos existentes (qgd-, setecraft, pulapula3d/parkourstar-, vidaCidadeRP/vidacidaderp-, rachanitro-, fabrica-, bichinhos3d/corrida-dos-bichinhos-, ilhafusao-): **não colide com nenhum**.
 - **Nunca** usar `localStorage.clear()` e **nunca** apagar chaves ou caches de outro jogo/app. O service worker, ao ativar, apaga **só** os caches com o prefixo `pontosamadurecimento-`.
 - **Manifesto** (`manifest.webmanifest`) na raiz do app:

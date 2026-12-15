@@ -2,15 +2,15 @@
    Cache próprio, com prefixo "pontosamadurecimento-": ao ativar, apaga SÓ os
    caches deste aplicativo. Arquivos próprios: rede primeiro, cache como
    reserva para funcionar sem internet. */
-var CACHE_NAME = "pontosamadurecimento-v12";
+var CACHE_NAME = "pontosamadurecimento-v13";
 var CACHE_PREFIX = "pontosamadurecimento-";
 var CORE_FILES = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./Ícone 192 (1).png",
-  "./Ícone 512 (1).png",
-  "./Ícone maskable (1).png"
+  "./icon-192.png",
+  "./icon-512.png",
+  "./icon-maskable-512.png"
 ];
 
 self.addEventListener("install", function (event) {
