@@ -342,7 +342,7 @@ var FAMILY_ACTIONS = [
 function makeMember(id, name, color, style, role){
   return { id:id, name:name, short:name, nickname:name, color:color, style:style || "flores",
     role:role, target:"", points:0, credits:0, currentRound:1, stickers:{}, awards:[], albumSpots:{},
-    scratchedPages:{}, prizeDone:{}, vault:[], chosen:[] };
+    scratchedPages:{}, prizeDone:{}, vault:[], chosen:[], pagePrizeWins:[] };
 }
 /* Kit da família: roda uma única vez (na migração para a versão 2 e no save
    novo) e só preenche lacunas — nunca duplica nem apaga o que já existe. */
@@ -350,6 +350,7 @@ function applyFamilyUpgrade(s){
   if(!Array.isArray(s.daughters)) s.daughters = [];
   if(!Array.isArray(s.actions)) s.actions = [];
   if(!Array.isArray(s.prizes)) s.prizes = [];
+  if(!Array.isArray(s.pagePrizes)) s.pagePrizes = [];
   function hasMember(id){ return s.daughters.some(function(d){ return d.id===id; }); }
   if(!hasMember("papai")) s.daughters.push(makeMember("papai","Papai","#4a7fc9","sol","pai"));
   if(!hasMember("mamae")) s.daughters.push(makeMember("mamae","Mamãe","#d95763","coracoes","mae"));
@@ -363,6 +364,7 @@ function applyFamilyUpgrade(s){
     if(!d.prizeDone) d.prizeDone = {};
     if(!d.vault) d.vault = [];
     if(!d.chosen) d.chosen = [];
+    if(!Array.isArray(d.pagePrizeWins)) d.pagePrizeWins = [];
     if(typeof d.currentRound !== "number") d.currentRound = 1;
     if(typeof d.credits !== "number") d.credits = 0;
     if(typeof d.points !== "number") d.points = 0;
@@ -451,7 +453,7 @@ function seedState(){
   function newDaughter(id, name, short, color){
     return { id:id, name:name, short:short, nickname:short, color:color, style:"flores",
       points:0, credits:0, currentRound:1, stickers:{}, awards:[], albumSpots:{},
-      scratchedPages:{}, prizeDone:{}, vault:[], chosen:[] };
+      scratchedPages:{}, prizeDone:{}, vault:[], chosen:[], pagePrizeWins:[] };
   }
   return {
     version: SAVE_VERSION,
@@ -462,6 +464,7 @@ function seedState(){
     worlds: worlds,
     actions: A,
     prizes: [],
+    pagePrizes: [],
     letters: { w1:"", w2:"", w3:"", w4:"", w5:"" },
     cheers: []
   };
@@ -504,6 +507,10 @@ function migrateState(raw){
     c.seen = !!c.seen;
     if(c.actionId === undefined) c.actionId = null;
   });
+  /* Prêmios das raspadinhas das páginas (campo novo): garante o formato
+     em qualquer save — antigo ou atual — sem apagar nada do que existe. */
+  if(!Array.isArray(s.pagePrizes)) s.pagePrizes = [];
+  (s.daughters||[]).forEach(function(d){ if(!Array.isArray(d.pagePrizeWins)) d.pagePrizeWins = []; });
   return s;
 }
 function loadState(){
@@ -1364,6 +1371,23 @@ var SLOTS = [
   {x:55, y:76, w:41, h:21, r:1}
 ];
 var SCRATCH_PHRASES = ["✦ Você brilha! ✦","✦ Que orgulho! ✦","✦ Flor rara! ✦","✦ Continue florescendo! ✦","✦ A mamãe te ama! ✦","✦ Estrela do jardim! ✦","✦ Você consegue! ✦"];
+/* O que a raspadinha de uma página revela para esta pessoa: se houver
+   prêmio das páginas cadastrado que ELA ainda não ganhou, ela ganha um
+   (sorteado entre os que faltam para ela) — o prêmio fica gravado no
+   lugar e no histórico dela (pagePrizeWins), para nunca se repetir para
+   a mesma pessoa; outra pessoa pode ganhar o mesmo prêmio no álbum
+   dela. Se ela já ganhou todos — ou não há nenhum cadastrado —, revela
+   a frase de carinho de sempre (o retorno "true" mantém exatamente o
+   comportamento antigo). */
+function revealPageScratch(d, page){
+  if(!Array.isArray(d.pagePrizeWins)) d.pagePrizeWins = [];
+  var wonIds = d.pagePrizeWins.map(function(w){ return w.prizeId; });
+  var pool = (state.pagePrizes || []).filter(function(p){ return wonIds.indexOf(p.id) < 0; });
+  if(!pool.length) return true;
+  var p = pool[Math.floor(Math.random() * pool.length)];
+  d.pagePrizeWins.push({ prizeId: p.id, title: p.title, round: d.currentRound, page: page, at: new Date().toISOString() });
+  return { t:"prize", prizeId: p.id, title: p.title };
+}
 function albumPages(d){
   var pages = [];
   pages.push({type:"cover"});
@@ -1390,8 +1414,12 @@ function renderAlbum(){
         var st = 'left:' + slot.x + '%;top:' + slot.y + '%;width:' + slot.w + '%;height:' + slot.h + '%;transform:rotate(' + slot.r + 'deg);';
         if(si === 6){
           var key = d.currentRound + ":" + pg.page;
-          if(d.scratchedPages[key]){
-            return '<div class="spot scratch-spot" style="' + st + '"><span class="scratch-label">' + SCRATCH_PHRASES[pg.page % SCRATCH_PHRASES.length] + '</span></div>';
+          var sv = d.scratchedPages[key];
+          if(sv){
+            var svLabel = (sv && typeof sv === "object" && sv.t === "prize")
+              ? "🎁 " + esc(sv.title)
+              : SCRATCH_PHRASES[pg.page % SCRATCH_PHRASES.length];
+            return '<div class="spot scratch-spot" style="' + st + '"><span class="scratch-label">' + svLabel + '</span></div>';
           }
           var faltam = 6 - spots.slice(pg.page * 6, pg.page * 6 + 6).length;
           if(faltam > 0){
@@ -1435,8 +1463,11 @@ function renderAlbum(){
   stage.querySelectorAll("canvas[data-scratch-page]").forEach(function(cv){
     setupScratch(cv, "#c9a227", function(){
       var d2 = daughter(ui.daughterId);
-      d2.scratchedPages[d2.currentRound + ":" + cv.getAttribute("data-scratch-page")] = true;
+      var pg2 = parseInt(cv.getAttribute("data-scratch-page"), 10);
+      var revealed = revealPageScratch(d2, pg2);
+      d2.scratchedPages[d2.currentRound + ":" + pg2] = revealed;
       save(); renderAlbum();
+      if(revealed && typeof revealed === "object") toast("🎁 Você ganhou um prêmio da raspadinha: " + revealed.title);
     });
   });
   var nr = $("#nextRoundBtn");
@@ -1719,6 +1750,16 @@ function momPremiosHTML(){
       '<div style="display:flex; gap:.5rem; margin-top:.6rem"><button class="btn small" data-prize-save="' + p.id + '">Salvar</button>' +
       '<button class="btn danger small" data-prize-del="' + p.id + '">Apagar</button></div></div>';
   });
+  var ppList = (state.pagePrizes && state.pagePrizes.length)
+    ? state.pagePrizes.map(function(p){
+        return '<div style="display:flex; gap:.5rem; align-items:center; margin-top:.6rem"><span style="flex:1">🎁 ' + esc(p.title) + '</span>' +
+          '<button class="btn danger small" data-pageprize-del="' + p.id + '">Apagar</button></div>';
+      }).join("")
+    : '<p class="dim small" style="margin-top:.6rem">Nenhum prêmio de página cadastrado ainda.</p>';
+  html += collapsibleCard("mompagepremios", "Prêmios das raspadinhas das páginas 🎁",
+    '<p class="dim small">Quando uma pessoa completar uma página do álbum e raspar a raspadinha dourada da página, ela pode ganhar um destes prêmios — cada pessoa ganha cada um uma vez só, sem repetir para ela (outra pessoa pode ganhar o mesmo no álbum dela). Se ela já ganhou todos, ou não houver nenhum cadastrado, sai a frase de carinho de sempre.</p>' +
+    '<label class="lbl" for="ppTitle">Prêmio da página</label><input id="ppTitle" type="text" maxlength="80">' +
+    '<div style="margin-top:.7rem"><button class="btn primary" id="ppAdd">Adicionar prêmio da página</button></div>' + ppList);
   return html;
 }
 function momCartasHTML(){
@@ -1813,6 +1854,17 @@ function bindMomEvents(){
     var id = b.getAttribute("data-prize-del");
     state.prizes = state.prizes.filter(function(x){ return x.id!==id; });
     save(); renderMomHome(); toast("Prêmio apagado.");
+  });});
+  var pp = $("#ppAdd"); if(pp) pp.addEventListener("click", function(){
+    var title = $("#ppTitle").value.trim(); if(!title){ toast("Escreva o prêmio da página."); return; }
+    if(!Array.isArray(state.pagePrizes)) state.pagePrizes = [];
+    state.pagePrizes.push({ id:"pp"+Date.now(), title:title });
+    save(); renderMomHome(); toast("Prêmio da página cadastrado! 🎁");
+  });
+  v.querySelectorAll("[data-pageprize-del]").forEach(function(b){ b.addEventListener("click", function(){
+    var id = b.getAttribute("data-pageprize-del");
+    state.pagePrizes = (state.pagePrizes || []).filter(function(x){ return x.id!==id; });
+    save(); renderMomHome(); toast("Prêmio da página apagado.");
   });});
   var ls = $("#lettersSave"); if(ls) ls.addEventListener("click", function(){
     v.querySelectorAll("[data-letter]").forEach(function(t){ state.letters[t.getAttribute("data-letter")] = t.value; });
@@ -1967,7 +2019,7 @@ var CloudSync = (function(){
   var codeValidationPromise = null;
   var META_KEY = PREFIX + "syncmeta";
   var PROFILE_FIELDS = ["name","short","nickname","color","style","role","target"];
-  var PROGRESS_FIELDS = ["points","credits","currentRound","stickers","awards","albumSpots","scratchedPages","prizeDone","vault","chosen"];
+  var PROGRESS_FIELDS = ["points","credits","currentRound","stickers","awards","albumSpots","scratchedPages","prizeDone","vault","chosen","pagePrizeWins"];
   var db = null, rootRef = null, uid = null, listenersAttached = false, bootstrapping = false;
   var firebaseStarted = false;
   var dirty = { catalog:false, members:{}, progress:{}, claims:{} };
@@ -2024,7 +2076,7 @@ var CloudSync = (function(){
   }
   function findMember(id){ return state.daughters.find(function(d){ return d.id === id; }) || null; }
   function pickOf(obj, fields){ var o = {}; fields.forEach(function(f){ o[f] = obj[f]; }); return o; }
-  function catalogData(){ return { actions: state.actions, prizes: state.prizes, rules: state.rules, letters: state.letters, worlds: state.worlds }; }
+  function catalogData(){ return { actions: state.actions, prizes: state.prizes, pagePrizes: state.pagePrizes, rules: state.rules, letters: state.letters, worlds: state.worlds }; }
   function catalogJSON(){ return JSON.stringify(catalogData()); }
   function memberJSON(d){ return JSON.stringify(pickOf(d, PROFILE_FIELDS)); }
   function progressJSON(d){ return JSON.stringify(pickOf(d, PROGRESS_FIELDS)); }
@@ -2038,7 +2090,7 @@ var CloudSync = (function(){
   }
   function catalogRichnessOf(data){
     if(!data) return 0;
-    return (data.actions ? data.actions.length : 0) + (data.prizes ? data.prizes.length : 0);
+    return (data.actions ? data.actions.length : 0) + (data.prizes ? data.prizes.length : 0) + (data.pagePrizes ? data.pagePrizes.length : 0);
   }
   function progressRichnessOf(p){
     if(!p) return 0;
@@ -2105,6 +2157,7 @@ var CloudSync = (function(){
     if(!data) return;
     if(data.actions) state.actions = data.actions;
     if(data.prizes) state.prizes = data.prizes;
+    if(data.pagePrizes) state.pagePrizes = data.pagePrizes;
     if(data.rules) state.rules = data.rules;
     if(data.letters) state.letters = data.letters;
     if(data.worlds) state.worlds = data.worlds;
