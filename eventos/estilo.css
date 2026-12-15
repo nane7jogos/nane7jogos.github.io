@@ -118,4 +118,33 @@ label { font-weight: 600; font-size: .95rem; }
   position: fixed; left: 16px; right: 16px; bottom: calc(100px + env(safe-area-inset-bottom));
   background: var(--texto); color: #fff; padding: 12px 16px; border-radius: 14px; text-align: center;
 }
+
+/* Sinal central de sucesso/falha: impossível de perder.
+   Sucesso = ✅ bem grande, some sozinho em ~2s; falha = ❌ bem grande,
+   fica até tocar para fechar (ou ~6s), porque é o caso que ela não pode perder. */
+.sinal-acao {
+  position: fixed; inset: 0; z-index: 60;
+  background: rgba(43, 34, 51, .45);
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+}
+.sinal-acao[hidden] { display: none; }
+.sinal-cartao {
+  background: var(--cartao); border-radius: 24px;
+  padding: 28px 24px 24px; width: 100%; max-width: 320px;
+  text-align: center; box-shadow: 0 18px 48px rgba(43, 34, 51, .35);
+  animation: sinal-pop .18s ease-out;
+}
+@keyframes sinal-pop {
+  from { transform: scale(.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.sinal-icone {
+  margin: 0 auto 10px;
+  text-align: center;
+  font-size: 5.5rem; line-height: 1.1;
+}
+.sinal-titulo { font-size: 1.5rem; font-weight: 800; margin-bottom: 6px; }
+.sinal-texto { color: var(--suave); font-size: 1rem; }
+.sinal-fechar { width: 100%; margin-top: 18px; background: #e63946; }
 .voltar { background: none; color: var(--azul); padding: 0; min-height: 0; margin-bottom: 8px; }

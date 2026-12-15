@@ -42,6 +42,28 @@ function avisa(texto) {
   clearTimeout(avisa.t);
   avisa.t = setTimeout(() => (m.hidden = true), 2600);
 }
+// Sinal central grande de sucesso/falha — o ✅ ou o ❌ que ela pediu,
+// bem grandes no meio da tela, com a palavra curta e a mensagem da ação.
+// Sucesso some sozinho em ~2s; falha fica até ela tocar para fechar (ou ~6s).
+function fechaSinal() {
+  clearTimeout(fechaSinal.t);
+  $("#sinal-acao").hidden = true;
+}
+function mostrarSinal(deuCerto, texto) {
+  const caixa = $("#sinal-acao");
+  $("#sinal-icone").textContent = deuCerto ? "✅" : "❌";
+  $("#sinal-titulo").textContent = deuCerto ? "Feito!" : "Não deu certo";
+  $("#sinal-texto").textContent = texto || (deuCerto ? "Pronto!" : "Confira a internet e toque de novo. Nada foi perdido.");
+  $("#sinal-fechar").hidden = deuCerto;
+  caixa.hidden = false;
+  clearTimeout(fechaSinal.t);
+  fechaSinal.t = setTimeout(fechaSinal, deuCerto ? 2000 : 6000);
+}
+function mostrarSucesso(texto) { mostrarSinal(true, texto); }
+function mostrarFalha(texto) { mostrarSinal(false, texto); }
+$("#sinal-acao").addEventListener("click", (e) => {
+  if (e.target === e.currentTarget || e.target.closest(".sinal-cartao, #sinal-fechar")) fechaSinal();
+});
 function caminho(p = "") {
   return `${RAIZ}/grupos/${estado.grupo}${p ? "/" + p : ""}`;
 }
@@ -63,11 +85,11 @@ function limpaCodigo(c) {
 async function erroAmigavel(promessa, ok) {
   try {
     await promessa;
-    if (ok) avisa(ok);
+    mostrarSucesso(ok);
     return true;
   } catch (e) {
     console.error(e);
-    avisa("Não deu certo. Confira a internet e tente de novo.");
+    mostrarFalha("Confira a internet e toque de novo. Nada foi perdido.");
     return false;
   }
 }
@@ -101,16 +123,18 @@ function telaInicio() {
     </div>`;
   $("#entrar").onclick = async () => {
     const c = limpaCodigo($("#cod").value);
-    if (c.length < 10) return avisa("O código tem 10 letras e números.");
+    if (c.length < 10) return mostrarFalha("O código tem 10 letras e números. Confira e toque de novo.");
     const existe = await get(ref(db, `${RAIZ}/grupos/${c}/info`)).catch(() => null);
-    if (!existe || !existe.exists()) return avisa("Não achei esse código. Confira com quem te mandou.");
+    if (!existe || !existe.exists()) return mostrarFalha("Não achei esse código. Confira com quem te mandou.");
     estado.grupo = c;
     localStorage.setItem("encontrosfam-grupo", c);
+    mostrarSucesso("Você entrou na família!");
     ouvirGrupo();
   };
   $("#criar").onclick = async () => {
     const c = sorteia(10);
-    await erroAmigavel(set(ref(db, `${RAIZ}/grupos/${c}/info`), { criadoEm: Date.now() }));
+    const deu = await erroAmigavel(set(ref(db, `${RAIZ}/grupos/${c}/info`), { criadoEm: Date.now() }), "Grupo criado!");
+    if (!deu) return; // sem grupo criado, não entra em grupo nenhum
     estado.grupo = c;
     localStorage.setItem("encontrosfam-grupo", c);
     ouvirGrupo();
@@ -158,8 +182,8 @@ function telaQuemSou() {
     await erroAmigavel(update(ref(db, caminho()), {
       [`uids/${u}`]: u,
       [`membros/${u}`]: { nome, desde: Date.now() },
-    }));
-    await criaCodigoPessoal(u);
+    }), "Pronto, você entrou!");
+    await criaCodigoPessoal(u); // silencioso de propósito: um sinal só por ação
   };
   tela.querySelectorAll("[data-p]").forEach((b) => (b.onclick = () => recuperar(b.dataset.p)));
 }
@@ -178,9 +202,9 @@ async function recuperar(p) {
       [`grupos/${estado.grupo}/uids/${u}`]: p,
     });
     localStorage.setItem("encontrosfam-segredo", s);
-    avisa("Pronto! Este celular agora é seu.");
+    mostrarSucesso("Pronto! Este celular agora é seu.");
   } catch {
-    avisa("Código pessoal errado. Confira e tente de novo.");
+    mostrarFalha("Código pessoal errado. Confira e tente de novo.");
   }
 }
 
@@ -408,31 +432,32 @@ function telaEncontro(id) {
   $("#editar").onclick = () => vai({ tipo: "novo-encontro", id });
   if (d.quando) $("#agenda").onclick = () => baixaAgenda(d);
   tela.querySelectorAll("[data-pres]").forEach((b) => (b.onclick = () =>
-    erroAmigavel(set(ref(db, caminho(`${base}/presenca/${eu}`)), b.dataset.pres))));
+    erroAmigavel(set(ref(db, caminho(`${base}/presenca/${eu}`)), b.dataset.pres), "Presença marcada!")));
   tela.querySelectorAll("[data-voto]").forEach((b) => (b.onclick = () => {
     const r = ref(db, caminho(`${base}/opcoes/${b.dataset.voto}/votos/${eu}`));
-    erroAmigavel(b.classList.contains("marcado") ? remove(r) : set(r, true));
+    const tirando = b.classList.contains("marcado");
+    erroAmigavel(tirando ? remove(r) : set(r, true), tirando ? "Voto tirado." : "Voto anotado!");
   }));
   tela.querySelectorAll("[data-sugere]").forEach((b) => (b.onclick = () => sugere(base, b.dataset.sugere)));
   tela.querySelectorAll("[data-levo]").forEach((b) => (b.onclick = () =>
-    erroAmigavel(update(ref(db, caminho(`${base}/itens/${b.dataset.levo}`)), { quem: eu }))));
+    erroAmigavel(update(ref(db, caminho(`${base}/itens/${b.dataset.levo}`)), { quem: eu }), "Você vai levar!")));
   tela.querySelectorAll("[data-desisto]").forEach((b) => (b.onclick = () =>
-    erroAmigavel(update(ref(db, caminho(`${base}/itens/${b.dataset.desisto}`)), { quem: null }))));
+    erroAmigavel(update(ref(db, caminho(`${base}/itens/${b.dataset.desisto}`)), { quem: null }), "Tirado de você.")));
   tela.querySelectorAll("[data-tira]").forEach((b) => (b.onclick = () => {
-    if (confirm("Tirar este item da lista?")) erroAmigavel(remove(ref(db, caminho(`${base}/itens/${b.dataset.tira}`))));
+    if (confirm("Tirar este item da lista?")) erroAmigavel(remove(ref(db, caminho(`${base}/itens/${b.dataset.tira}`))), "Item tirado.");
   }));
   $("#add-item").onclick = () => {
     const nome = $("#novo-item").value.trim();
     if (!nome) return;
-    erroAmigavel(push(ref(db, caminho(`${base}/itens`)), { nome }));
+    erroAmigavel(push(ref(db, caminho(`${base}/itens`)), { nome }), "Item adicionado!");
   };
   $("#add-com").onclick = () => {
     const texto = $("#novo-com").value.trim();
     if (!texto) return;
-    erroAmigavel(push(ref(db, caminho(`${base}/comentarios`)), { autor: eu, texto, em: Date.now() }));
+    erroAmigavel(push(ref(db, caminho(`${base}/comentarios`)), { autor: eu, texto, em: Date.now() }), "Opinião enviada!");
   };
   tela.querySelectorAll("[data-apaga-com]").forEach((b) => (b.onclick = () => {
-    if (confirm("Apagar a sua opinião?")) erroAmigavel(remove(ref(db, caminho(`${base}/comentarios/${b.dataset.apagaCom}`))));
+    if (confirm("Apagar a sua opinião?")) erroAmigavel(remove(ref(db, caminho(`${base}/comentarios/${b.dataset.apagaCom}`))), "Opinião apagada.");
   }));
   $("#apagar").onclick = async () => {
     if (!confirm(`Mandar "${d.titulo}" para a lixeira? Qualquer pessoa pode trazer de volta em até ${DIAS_LIXEIRA} dias.`)) return;
@@ -448,7 +473,7 @@ function sugere(base, tipo) {
   const valor = tipo === "data" ? paraData(v) || v.trim().slice(0, 80) : v.trim().slice(0, 80);
   // a regra só deixa gravar em opcoes/<id>/info, então grava direto ali
   const chave = push(ref(db, caminho(`${base}/opcoes`))).key;
-  erroAmigavel(set(ref(db, caminho(`${base}/opcoes/${chave}/info`)), { tipo, valor }));
+  erroAmigavel(set(ref(db, caminho(`${base}/opcoes/${chave}/info`)), { tipo, valor }), "Sugestão anotada!");
 }
 
 // "25/12 às 18h" ou "25/12/2027 18:30" -> "2027-12-25T18:30"
@@ -530,7 +555,7 @@ function telaAvisos() {
     <button class="flutuante" id="novo" aria-label="Novo aviso">➕</button>`;
   tela.querySelectorAll("[data-ler]").forEach((c) => {
     if (!c.dataset.ler) return;
-    c.onclick = () => erroAmigavel(set(ref(db, caminho(`lidos/${c.dataset.ler}/${estado.pessoa}`)), Date.now()));
+    c.onclick = () => erroAmigavel(set(ref(db, caminho(`lidos/${c.dataset.ler}/${estado.pessoa}`)), Date.now()), "Marcado como lido!");
   });
   tela.querySelectorAll("[data-edita]").forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); vai({ tipo: "aviso", id: b.dataset.edita }); }));
   tela.querySelectorAll("[data-apaga]").forEach((b) => (b.onclick = (ev) => {

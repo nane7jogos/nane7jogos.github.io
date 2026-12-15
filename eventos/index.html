@@ -24,6 +24,15 @@
     <button data-aba="sorteio">🎲<span>Sorteio</span></button>
   </nav>
 
+  <div id="sinal-acao" class="sinal-acao" hidden role="alertdialog" aria-modal="false" aria-labelledby="sinal-titulo" aria-describedby="sinal-texto">
+    <div class="sinal-cartao">
+      <div id="sinal-icone" class="sinal-icone" aria-hidden="true">✅</div>
+      <div id="sinal-titulo" class="sinal-titulo">Feito!</div>
+      <div id="sinal-texto" class="sinal-texto"></div>
+      <button id="sinal-fechar" class="sinal-fechar" hidden>Fechar</button>
+    </div>
+  </div>
+
   <div id="msg" class="msg" hidden></div>
 
   <script src="config.js"></script>
