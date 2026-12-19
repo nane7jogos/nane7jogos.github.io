@@ -41,6 +41,7 @@ h1,h2,h3{margin:.2em 0;}
 .btn.danger{background:transparent; color:var(--danger); border-color:var(--danger);}
 .btn.small{padding:.4rem .8rem; font-size:.88rem;}
 .btn:disabled{opacity:.45; cursor:default;}
+.btn.block{display:flex; width:100%; max-width:100%; min-height:3.3rem; white-space:normal; overflow-wrap:anywhere; text-align:center; line-height:1.2;}
 .chip{display:inline-flex; align-items:center; gap:.4rem; border-radius:999px; padding:.55rem 1rem;
   border:2px solid var(--border); background:var(--surface); font-weight:700; font-size:1rem;}
 .chip.sel{border-color:#fff; box-shadow:0 0 0 2px rgba(255,255,255,.25);}
@@ -342,7 +343,7 @@ var FAMILY_ACTIONS = [
 function makeMember(id, name, color, style, role){
   return { id:id, name:name, short:name, nickname:name, color:color, style:style || "flores",
     role:role, target:"", points:0, credits:0, currentRound:1, stickers:{}, awards:[], albumSpots:{},
-    scratchedPages:{}, prizeDone:{}, vault:[], chosen:[], pagePrizeWins:[] };
+    scratchedPages:{}, prizeDone:{}, vault:[], chosen:[], pagePrizeWins:[], scratchResetAt:0 };
 }
 /* Kit da família: roda uma única vez (na migração para a versão 2 e no save
    novo) e só preenche lacunas — nunca duplica nem apaga o que já existe. */
@@ -365,6 +366,7 @@ function applyFamilyUpgrade(s){
     if(!d.vault) d.vault = [];
     if(!d.chosen) d.chosen = [];
     if(!Array.isArray(d.pagePrizeWins)) d.pagePrizeWins = [];
+    if(typeof d.scratchResetAt !== "number") d.scratchResetAt = 0;
     if(typeof d.currentRound !== "number") d.currentRound = 1;
     if(typeof d.credits !== "number") d.credits = 0;
     if(typeof d.points !== "number") d.points = 0;
@@ -453,7 +455,7 @@ function seedState(){
   function newDaughter(id, name, short, color){
     return { id:id, name:name, short:short, nickname:short, color:color, style:"flores",
       points:0, credits:0, currentRound:1, stickers:{}, awards:[], albumSpots:{},
-      scratchedPages:{}, prizeDone:{}, vault:[], chosen:[], pagePrizeWins:[] };
+      scratchedPages:{}, prizeDone:{}, vault:[], chosen:[], pagePrizeWins:[], scratchResetAt:0 };
   }
   return {
     version: SAVE_VERSION,
@@ -510,7 +512,10 @@ function migrateState(raw){
   /* Prêmios das raspadinhas das páginas (campo novo): garante o formato
      em qualquer save — antigo ou atual — sem apagar nada do que existe. */
   if(!Array.isArray(s.pagePrizes)) s.pagePrizes = [];
-  (s.daughters||[]).forEach(function(d){ if(!Array.isArray(d.pagePrizeWins)) d.pagePrizeWins = []; });
+  (s.daughters||[]).forEach(function(d){
+    if(!Array.isArray(d.pagePrizeWins)) d.pagePrizeWins = [];
+    if(typeof d.scratchResetAt !== "number") d.scratchResetAt = 0;
+  });
   return s;
 }
 function loadState(){
@@ -906,7 +911,7 @@ function albumProgressHTML(d){
 function slideInicio(d){
   var locked = isLockedView();
   return '<div class="slide-inner">' +
-    '<h1 style="margin-top:1.6rem">🌷 Jardim da Vida</h1>' +
+    '<h1 style="margin-top:1.6rem">🌷 Jardim da Vida <span class="badge gold">Versão v14</span></h1>' +
     (locked
       ? '<p class="dim">O <strong>seu</strong> jardim-álbum 🌷<br>Neste celular, só a sua parte — o seu jardim, o seu álbum e as suas figurinhas.</p>'
       : '<p class="dim">O jardim-álbum da <strong>família inteira</strong> 🌳<br>Cada um com o seu jardim; o administrador comanda e todos acompanham e comemoram.</p>') +
@@ -1608,7 +1613,7 @@ function momTabsHTML(){
 function renderMomHome(){
   var v = $("#momView");
   var head = '<div class="mom-inner"><div style="display:flex; justify-content:space-between; align-items:center; gap:.6rem; flex-wrap:wrap">' +
-    '<h2>🔒 Modo Administrador</h2><button class="btn small" id="momExit">← Voltar ao jardim</button></div>' + momTabsHTML();
+    '<h2>🔒 Modo Administrador <span class="badge gold">Versão v14</span></h2><button class="btn small" id="momExit">← Voltar ao jardim</button></div>' + momTabsHTML();
   var body = "";
   if(momTab === "pontos") body = momPontosHTML();
   else if(momTab === "avisinhos") body = momAvisinhosHTML();
@@ -1760,22 +1765,22 @@ function momPremiosHTML(){
     '<p class="dim small">Quando uma pessoa completar uma página do álbum e raspar a raspadinha dourada da página, ela pode ganhar um destes prêmios — cada pessoa ganha cada um uma vez só, sem repetir para ela (outra pessoa pode ganhar o mesmo no álbum dela). Se ela já ganhou todos, ou não houver nenhum cadastrado, sai a frase de carinho de sempre.</p>' +
     '<label class="lbl" for="ppTitle">Prêmio da página</label><input id="ppTitle" type="text" maxlength="80">' +
     '<div style="margin-top:.7rem"><button class="btn primary" id="ppAdd">Adicionar prêmio da página</button></div>' + ppList);
-  /* Fechar de novo: cobre outra vez as raspadinhas das páginas que a
-     pessoa já raspou (todos os álbuns/páginas dela) e limpa as vitórias
-     dela nos prêmios das páginas — assim, ao raspar de novo, é um sorteio
-     novinho. Pontos, créditos, figurinhas e os prêmios do álbum completo
-     NÃO são tocados. */
-  var recRows = state.daughters.filter(function(d){
-    return d.scratchedPages && Object.keys(d.scratchedPages).length > 0;
-  }).map(function(d){
-    var n = Object.keys(d.scratchedPages).length;
-    return '<div style="display:flex; gap:.5rem; align-items:center; margin-top:.6rem"><span style="flex:1">' +
-      esc(d.nickname) + ' — ' + n + (n === 1 ? ' raspadinha raspada' : ' raspadinhas raspadas') + '</span>' +
-      '<button class="btn small" data-recover-scratch="' + d.id + '">Fechar de novo as de ' + esc(d.nickname) + '</button></div>';
+  /* Fechar de novo: cobre outra vez as raspadinhas das páginas (todos os
+     álbuns/páginas) e limpa as vitórias nos prêmios das páginas — assim,
+     ao raspar de novo, é um sorteio novinho. Os botões aparecem SEMPRE,
+     mesmo se este aparelho já estiver limpo: é o toque aqui que manda uma
+     ordem nova de fechamento para os outros celulares. Pontos, créditos,
+     figurinhas e os prêmios do álbum completo NÃO são tocados. */
+  var recRows = state.daughters.map(function(d){
+    var n = d.scratchedPages ? Object.keys(d.scratchedPages).length : 0;
+    return '<div style="margin-top:.7rem"><div class="dim small" style="margin-bottom:.3rem">' +
+      esc(d.nickname) + ' — ' + (n === 1 ? '1 raspadinha raspada neste aparelho' : n + ' raspadinhas raspadas neste aparelho') + '</div>' +
+      '<button class="btn block" data-recover-scratch="' + d.id + '">Fechar as raspadinhas de ' + esc(d.nickname) + '</button></div>';
   }).join("");
   html += collapsibleCard("momfecharaspadinhas", "Fechar de novo as raspadinhas das páginas",
-    '<p class="dim small">Se alguém já raspou a raspadinha de uma página e você quer que ela possa raspar de novo, feche as raspadinhas dela aqui: os lugares voltam a ficar cobertos (dourados onde a página está completa, com cadeado onde ainda falta figurinha) e ela pode ganhar um prêmio das páginas outra vez. Pontos, créditos e figurinhas não mudam.</p>' +
-    (recRows || '<p class="dim small" style="margin-top:.6rem">Ninguém raspou nenhuma raspadinha das páginas ainda. 🌷</p>'));
+    '<p class="dim small">Para todo mundo poder raspar de novo e concorrer aos prêmios das páginas, feche as raspadinhas aqui. Os lugares voltam a ficar cobertos em todos os celulares (dourados onde a página está completa, com cadeado onde ainda falta figurinha). Pontos, créditos, figurinhas, avisinhos e prêmios do álbum completo não mudam.</p>' +
+    '<button class="btn gold block" id="closeAllScratches" style="font-size:1.05rem; margin:.8rem 0 .3rem">Fechar todas as raspadinhas</button>' +
+    '<p class="dim small">O botão dourado fecha as raspadinhas de todas as pessoas da família de uma vez. Se quiser só de uma pessoa, use um dos botões abaixo.</p>' + recRows);
   return html;
 }
 function momCartasHTML(){
@@ -1882,23 +1887,45 @@ function bindMomEvents(){
     state.pagePrizes = (state.pagePrizes || []).filter(function(x){ return x.id!==id; });
     save(); renderMomHome(); toast("Prêmio da página apagado.");
   });});
-  /* Fechar de novo as raspadinhas das páginas de uma pessoa: dois toques
-     (o primeiro arma o botão, o segundo confirma). Limpa só os lugares
-     raspados e as vitórias nos prêmios das páginas DELA; o save() empurra
-     o progresso limpo para a nuvem pelo mesmo caminho das aprovações. */
+  /* Fechar raspadinhas: dois toques (o primeiro arma, o segundo confirma).
+     Além de limpar os lugares e vitórias, grava scratchResetAt. Esse
+     marcador numérico é indispensável: o Firebase não guarda {} nem [],
+     então sem ele o celular que recebe não saberia que houve um
+     fechamento e manteria as raspadinhas antigas. */
+  function closeScratchCards(members){
+    var marker = Date.now();
+    members.forEach(function(d){
+      marker = Math.max(marker, (typeof d.scratchResetAt === "number" ? d.scratchResetAt : 0) + 1);
+    });
+    members.forEach(function(d){
+      d.scratchedPages = {};
+      d.pagePrizeWins = [];
+      d.scratchResetAt = marker;
+    });
+    save(); renderMomHome();
+  }
+  var closeAll = $("#closeAllScratches");
+  if(closeAll) closeAll.addEventListener("click", function(){
+    if(closeAll.getAttribute("data-armed") !== "1"){
+      closeAll.setAttribute("data-armed", "1");
+      closeAll.textContent = "Toque de novo para fechar TODAS";
+      closeAll.classList.remove("gold"); closeAll.classList.add("danger");
+      return;
+    }
+    closeScratchCards(state.daughters.slice());
+    toast("Todas as raspadinhas foram fechadas de novo! ✨");
+  });
   v.querySelectorAll("[data-recover-scratch]").forEach(function(b){ b.addEventListener("click", function(){
     var d = state.daughters.find(function(x){ return x.id === b.getAttribute("data-recover-scratch"); });
     if(!d) return;
     if(b.getAttribute("data-armed") !== "1"){
       b.setAttribute("data-armed", "1");
-      b.textContent = "Tem certeza? Toque de novo pra fechar";
+      b.textContent = "Toque de novo para fechar as de " + d.nickname;
       b.classList.add("danger");
       return;
     }
-    d.scratchedPages = {};
-    d.pagePrizeWins = [];
-    save(); renderMomHome();
-    toast("Raspadinhas de " + d.nickname + " fechadas de novo! ✨");
+    closeScratchCards([d]);
+    toast("As raspadinhas de " + d.nickname + " foram fechadas de novo! ✨");
   });});
   var ls = $("#lettersSave"); if(ls) ls.addEventListener("click", function(){
     v.querySelectorAll("[data-letter]").forEach(function(t){ state.letters[t.getAttribute("data-letter")] = t.value; });
@@ -2053,7 +2080,7 @@ var CloudSync = (function(){
   var codeValidationPromise = null;
   var META_KEY = PREFIX + "syncmeta";
   var PROFILE_FIELDS = ["name","short","nickname","color","style","role","target"];
-  var PROGRESS_FIELDS = ["points","credits","currentRound","stickers","awards","albumSpots","scratchedPages","prizeDone","vault","chosen","pagePrizeWins"];
+  var PROGRESS_FIELDS = ["points","credits","currentRound","stickers","awards","albumSpots","scratchedPages","prizeDone","vault","chosen","pagePrizeWins","scratchResetAt"];
   var db = null, rootRef = null, uid = null, listenersAttached = false, bootstrapping = false;
   var firebaseStarted = false;
   var dirty = { catalog:false, members:{}, progress:{}, claims:{} };
@@ -2080,6 +2107,24 @@ var CloudSync = (function(){
     return freshMeta();
   }
   var meta = loadMeta();
+  /* A v14 acrescentou scratchResetAt ao progresso. Acrescenta o campo
+     também às assinaturas já sincronizadas do syncmeta; sem isto, o app
+     acharia que TODO progresso mudou ao abrir e poderia enviar uma cópia
+     velha por cima de um fechamento recém-feito em outro celular. */
+  (function(){
+    var changedMeta = false;
+    Object.keys(meta.last.progress || {}).forEach(function(id){
+      try{
+        var old = JSON.parse(meta.last.progress[id] || "null");
+        if(old && old.scratchResetAt === undefined){
+          var d = state.daughters.find(function(x){ return x.id === id; });
+          old.scratchResetAt = d && typeof d.scratchResetAt === "number" ? d.scratchResetAt : 0;
+          meta.last.progress[id] = JSON.stringify(old); changedMeta = true;
+        }
+      }catch(e){}
+    });
+    if(changedMeta) persistMeta();
+  })();
   function persistMeta(){ try{ localStorage.setItem(META_KEY, JSON.stringify(meta)); }catch(e){} }
   function clearStoredFamilyCode(){
     familyCode = "";
@@ -2189,9 +2234,16 @@ var CloudSync = (function(){
   /* ---------- adoção / mesclagem do que vem da nuvem ---------- */
   function adoptCatalog(data, ts){
     if(!data) return;
+    /* Um catálogo completo sempre traz ações, regras e mundos. Nesse caso,
+       prêmio/página ausente significa lista vazia, porque o Firebase não
+       guarda []; assim apagar todos também chega aos outros celulares.
+       Num registro parcial/antigo, campo ausente continua sendo ignorado. */
+    var full = !!(data.actions && data.rules && data.worlds);
     if(data.actions) state.actions = data.actions;
-    if(data.prizes) state.prizes = data.prizes;
-    if(data.pagePrizes) state.pagePrizes = data.pagePrizes;
+    if(data.prizes !== undefined) state.prizes = Array.isArray(data.prizes) ? data.prizes : [];
+    else if(full) state.prizes = [];
+    if(data.pagePrizes !== undefined) state.pagePrizes = Array.isArray(data.pagePrizes) ? data.pagePrizes : [];
+    else if(full) state.pagePrizes = [];
     if(data.rules) state.rules = data.rules;
     if(data.letters) state.letters = data.letters;
     if(data.worlds) state.worlds = data.worlds;
@@ -2209,6 +2261,18 @@ var CloudSync = (function(){
     if(profile) PROFILE_FIELDS.forEach(function(f){ if(profile[f] !== undefined) d[f] = profile[f]; });
     meta.ts.members[id] = ts; meta.last.members[id] = memberJSON(d);
   }
+  function resetAtOf(x){ return x && typeof x.scratchResetAt === "number" ? x.scratchResetAt : 0; }
+  function scratchStateOf(x){
+    return { scratchedPages: x && x.scratchedPages && typeof x.scratchedPages === "object" ? x.scratchedPages : {},
+             pagePrizeWins: x && Array.isArray(x.pagePrizeWins) ? x.pagePrizeWins : [],
+             scratchResetAt: resetAtOf(x) };
+  }
+  function applyScratchState(d, x){
+    var st = scratchStateOf(x);
+    d.scratchedPages = st.scratchedPages;
+    d.pagePrizeWins = st.pagePrizeWins;
+    d.scratchResetAt = st.scratchResetAt;
+  }
   function adoptProgress(id, prog, ts){
     var d = findMember(id);
     if(!d){
@@ -2217,8 +2281,62 @@ var CloudSync = (function(){
       /* O perfil provisório não deve subir por cima do perfil da nuvem. */
       meta.last.members[id] = memberJSON(d);
     }
-    if(prog) PROGRESS_FIELDS.forEach(function(f){ if(prog[f] !== undefined) d[f] = prog[f]; });
+    prog = prog || {};
+    var localScratch = scratchStateOf(d);
+    var incomingReset = resetAtOf(prog);
+    /* scratchResetAt identifica um progresso completo da v14 (0 também é
+       guardado pelo Firebase). Só nesse formato coleção ausente quer dizer
+       vazia; registro antigo/parcial sem o marcador não apaga campo novo
+       nem qualquer coleção local apenas por não conhecê-la. */
+    var fullV14 = prog.scratchResetAt !== undefined;
+    var empty = { stickers:{}, awards:[], albumSpots:{}, scratchedPages:{},
+                  prizeDone:{}, vault:[], chosen:[], pagePrizeWins:[] };
+    PROGRESS_FIELDS.forEach(function(f){
+      if(prog[f] !== undefined) d[f] = prog[f];
+      else if(fullV14 && Object.prototype.hasOwnProperty.call(empty, f)) d[f] = empty[f];
+    });
+    if(incomingReset > localScratch.scratchResetAt){
+      /* A ordem nova manda nas raspadinhas: campos omitidos são vazios;
+         se a pessoa já raspou depois do fechamento, o resultado presente
+         neste mesmo retrato é preservado. */
+      applyScratchState(d, prog);
+    }
     meta.ts.progress[id] = ts; meta.last.progress[id] = progressJSON(d);
+    if(incomingReset < localScratch.scratchResetAt){
+      /* Retrato atrasado (inclusive de uma versão antiga) não ressuscita
+         raspadinha. A assinatura acima guarda o que veio da nuvem; depois
+         restauramos o estado corrigido e marcamos para enviar de volta,
+         em vez de fingir que ele já estava sincronizado. */
+      applyScratchState(d, localScratch);
+      dirty.progress[id] = true;
+    }
+  }
+  function mergeProgressEntry(id, entry){
+    if(!entry) return false;
+    var ts = entry.updatedAt || 0, prog = entry.progress || {}, local = findMember(id);
+    if(!local){ adoptProgress(id, prog, ts); return true; }
+    var newerReset = resetAtOf(prog) > resetAtOf(local);
+    if(!meta.ts.progress[id]){
+      if(progressRichness(local) > progressRichnessOf(prog)){
+        /* Não perde progresso local mais rico na primeira ligação, mas uma
+           ordem de fechamento mais nova ainda fecha as raspadinhas e volta
+           para a nuvem junto do restante. */
+        if(newerReset) applyScratchState(local, prog);
+        dirty.progress[id] = true;
+        return newerReset;
+      }
+      adoptProgress(id, prog, ts); return true;
+    }
+    if(ts > meta.ts.progress[id]){ adoptProgress(id, prog, ts); return true; }
+    if(newerReset){
+      /* Relógio/ordem do retrato inteiro pode atrasar; o marcador é a
+         autoridade só para as raspadinhas. Mantém os demais dados locais
+         mais novos e agenda o envio do estado corrigido. */
+      applyScratchState(local, prog);
+      dirty.progress[id] = true;
+      return true;
+    }
+    return false;
   }
   function mergeClaims(cloudClaims){
     var changed = false;
@@ -2278,14 +2396,7 @@ var CloudSync = (function(){
       else if(ts > meta.ts.members[id]){ adoptMember(id, entry.profile || {}, ts); changed = true; }
     });
     Object.keys(cp).forEach(function(id){
-      var entry = cp[id]; if(!entry) return;
-      var ts = entry.updatedAt || 0, local = findMember(id);
-      if(!local){ adoptProgress(id, entry.progress || {}, ts); changed = true; }
-      else if(!meta.ts.progress[id]){
-        if(progressRichness(local) > progressRichnessOf(entry.progress)) dirty.progress[id] = true;
-        else { adoptProgress(id, entry.progress || {}, ts); changed = true; }
-      }
-      else if(ts > meta.ts.progress[id]){ adoptProgress(id, entry.progress || {}, ts); changed = true; }
+      if(mergeProgressEntry(id, cp[id])) changed = true;
     });
     if(root.claims && mergeClaimsWithCelebration(root.claims)) changed = true;
     if(changed) persistMeta();
@@ -2345,7 +2456,7 @@ var CloudSync = (function(){
     rootRef.child("progress").on("value", function(snap){
       var v = snap.val() || {}, changed = false;
       Object.keys(v).forEach(function(id){
-        if(v[id] && (v[id].updatedAt || 0) > (meta.ts.progress[id] || 0)){ adoptProgress(id, v[id].progress || {}, v[id].updatedAt || 0); changed = true; }
+        if(mergeProgressEntry(id, v[id])) changed = true;
       });
       if(changed) afterRemoteChange();
     });
