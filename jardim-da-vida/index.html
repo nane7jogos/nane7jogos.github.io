@@ -407,6 +407,93 @@ function awardTargets(action, member){
 function kindLabel(a){
   return a.kind==="duo" ? "entre irmãos" : a.kind==="familia" ? "em família" : a.kind==="casal" ? "do casal" : "";
 }
+/* ---------------- Avisinhos "entre irmãos" em grupo ----------------
+   Uma ação duo só vira ponto quando TODAS as pessoas exigidas marcarem
+   a mesma ação. As marcações pendentes são agrupadas de forma
+   determinística a partir dos próprios avisinhos sincronizados (ação +
+   janela de 24 horas desde a primeira marcação do grupo), sem depender
+   de um id de grupo criado num aparelho só — assim, marcações feitas em
+   celulares diferentes se encontram sozinhas quando chegam pela nuvem.
+   Avisinhos antigos, sem nenhum campo novo, agrupam pela mesma regra. */
+var DUO_GROUP_WINDOW_MS = 24 * 60 * 60 * 1000;
+function claimTimeMs(c){
+  var t = Date.parse((c && c.at) || "");
+  return isFinite(t) ? t : 0;
+}
+function memberByIdSafe(id){
+  return state.daughters.find(function(x){ return x.id===id; }) || null;
+}
+function memberNames(members){
+  return (members || []).map(function(d){ return d ? (d.nickname || d.short || d.name || "") : ""; })
+    .filter(function(n){ return !!n; }).join(", ");
+}
+function duoGroupsFromClaims(claims){
+  var sorted = (claims || []).filter(function(c){
+    var a = c && actionById(c.actionId);
+    return !!(a && a.kind === "duo");
+  }).slice().sort(function(a, b){
+    var dt = claimTimeMs(a) - claimTimeMs(b);
+    return dt !== 0 ? dt : String(a.id).localeCompare(String(b.id));
+  });
+  var groups = [];
+  sorted.forEach(function(c){
+    var t = claimTimeMs(c), chosen = null, firstFit = null, i, g;
+    for(i=0; i<groups.length; i++){
+      g = groups[i];
+      if(g.actionId !== c.actionId) continue;
+      if(t < g.firstAt || (t - g.firstAt) > DUO_GROUP_WINDOW_MS) continue;
+      if(!firstFit) firstFit = g;
+      if(g.memberIds.indexOf(c.daughterId) < 0){ chosen = g; break; }
+    }
+    g = chosen || firstFit;
+    if(!g){
+      g = { actionId: c.actionId, action: actionById(c.actionId), firstAt: t, latestAt: t,
+            claims: [], memberIds: [] };
+      groups.push(g);
+    }
+    g.claims.push(c);
+    if(t > g.latestAt) g.latestAt = t;
+    if(g.memberIds.indexOf(c.daughterId) < 0) g.memberIds.push(c.daughterId);
+  });
+  groups.forEach(function(g){
+    var rep = g.claims[0];
+    g.key = rep ? rep.id : g.actionId;
+    g.required = rep ? awardTargets(g.action, daughter(rep.daughterId)) : [];
+    g.requiredIds = g.required.map(function(d){ return d.id; });
+    g.missing = g.required.filter(function(d){ return g.memberIds.indexOf(d.id) < 0; });
+    g.complete = g.required.length > 0 && g.missing.length === 0;
+  });
+  return groups;
+}
+function pendingDuoGroups(){
+  return duoGroupsFromClaims(state.cheers.filter(function(c){
+    return (c.status || "pendente") === "pendente";
+  }));
+}
+function duoGroupForClaim(c, groups){
+  if(!c) return null;
+  var gs = groups || pendingDuoGroups();
+  for(var i=0; i<gs.length; i++){
+    for(var j=0; j<gs[i].claims.length; j++){
+      if(gs[i].claims[j].id === c.id) return gs[i];
+    }
+  }
+  return null;
+}
+function groupedPendingClaimIds(groups){
+  var ids = {};
+  (groups || pendingDuoGroups()).forEach(function(g){
+    g.claims.forEach(function(c){ ids[c.id] = true; });
+  });
+  return ids;
+}
+function adminPendingEntryCount(){
+  var groups = pendingDuoGroups(), grouped = groupedPendingClaimIds(groups), n = groups.length;
+  state.cheers.forEach(function(c){
+    if((c.status || "pendente") === "pendente" && !grouped[c.id]) n++;
+  });
+  return n;
+}
 function roleOptions(sel){
   return Object.keys(ROLE_LABELS).map(function(k){
     return '<option value="' + k + '"' + (k===sel ? ' selected' : '') + '>' + ROLE_LABELS[k] + '</option>';
@@ -666,6 +753,8 @@ function clearPersonLock(){
 window.PAM = { get state(){ return state; }, applyAward:applyAward, albumComplete:albumComplete,
   tierOf:tierOf, roundActions:roundActions, memberRoundActions:memberRoundActions,
   actionAppliesTo:actionAppliesTo, awardTargets:awardTargets, applyFamilyUpgrade:applyFamilyUpgrade,
+  duoGroupsFromClaims:duoGroupsFromClaims, pendingDuoGroups:pendingDuoGroups,
+  duoGroupForClaim:duoGroupForClaim, adminPendingEntryCount:adminPendingEntryCount,
   migrateState:migrateState, PREFIX:PREFIX, SAVE_KEY:SAVE_KEY,
   LOCK_KEY:LOCK_KEY, personLock:personLock, slugOf:slugOf, memberBySlug:memberBySlug,
   isLockedView:isLockedView, lockedMember:lockedMember, personalLinkOf:personalLinkOf };
@@ -911,7 +1000,7 @@ function albumProgressHTML(d){
 function slideInicio(d){
   var locked = isLockedView();
   return '<div class="slide-inner">' +
-    '<h1 style="margin-top:1.6rem">🌷 Jardim da Vida <span class="badge gold">Versão v14</span></h1>' +
+    '<h1 style="margin-top:1.6rem">🌷 Jardim da Vida <span class="badge gold">Versão v15</span></h1>' +
     (locked
       ? '<p class="dim">O <strong>seu</strong> jardim-álbum 🌷<br>Neste celular, só a sua parte — o seu jardim, o seu álbum e as suas figurinhas.</p>'
       : '<p class="dim">O jardim-álbum da <strong>família inteira</strong> 🌳<br>Cada um com o seu jardim; o administrador comanda e todos acompanham e comemoram.</p>') +
@@ -967,9 +1056,19 @@ function slideInicio(d){
 }
 function claimStatusLabel(c){
   var st = c.status || "pendente";
-  if(st === "aprovado") return "⭐ Aprovado — ponto dado!";
+  var a = c.actionId ? actionById(c.actionId) : null;
+  if(st === "aprovado") return (a && a.kind === "duo")
+    ? "⭐ Aprovado — ponto dado para todas!" : "⭐ Aprovado — ponto dado!";
   if(st === "recusado") return "🌷 O administrador viu";
   if(st === "visto") return "👀 O administrador viu";
+  if(a && a.kind === "duo"){
+    var g = duoGroupForClaim(c);
+    if(g){
+      return g.complete
+        ? "👥 Todas marcaram — esperando o administrador"
+        : "👥 Esperando " + memberNames(g.missing) + " marcar";
+    }
+  }
   return "⏳ Esperando o administrador ver";
 }
 /* Cartão recolhível — REGRA UNIVERSAL do aplicativo (pedido da Marilane):
@@ -1011,7 +1110,16 @@ function wireCollapseToggles(scope){
 function myClaimsHTML(d){
   var mine = state.cheers.filter(function(c){ return c.daughterId === d.id; });
   if(!mine.length) return "";
-  var pending = mine.filter(function(c){ return (c.status || "pendente") === "pendente"; }).length;
+  var myGroups = duoGroupsFromClaims(mine.filter(function(c){
+    return (c.status || "pendente") === "pendente";
+  }));
+  var myGrouped = groupedPendingClaimIds(myGroups), pendingKeys = {};
+  mine.forEach(function(c){
+    if((c.status || "pendente") !== "pendente") return;
+    var g = myGrouped[c.id] ? duoGroupForClaim(c, myGroups) : null;
+    pendingKeys[g ? ("duo:" + g.key) : ("claim:" + c.id)] = true;
+  });
+  var pending = Object.keys(pendingKeys).length;
   var badge = pending ? '<span class="badge gold">⏳ ' + pending + ' esperando</span>' : '';
   var body = mine.slice(-6).reverse().map(function(c){
     var a = c.actionId ? actionById(c.actionId) : null;
@@ -1269,10 +1377,67 @@ function bindDeckEvents(){
    nuvem. O administrador aprova (o ponto entra, a figurinha floresce) ou
    recusa (sem ponto, sem punição). Ela acompanha em "Meus avisinhos". */
 function createClaim(kind, actionId){
-  state.cheers.push({ id:"c"+Date.now()+Math.floor(Math.random()*9999), daughterId: ui.daughterId,
-    kind: kind, actionId: actionId || null, at: new Date().toISOString(), seen:false, status:"pendente" });
+  var a = actionId ? actionById(actionId) : null;
+  if(a && a.kind === "duo"){
+    var existing = null;
+    pendingDuoGroups().forEach(function(g){
+      if(g.actionId === a.id && g.memberIds.indexOf(ui.daughterId) >= 0) existing = g;
+    });
+    if(existing){
+      renderDeck();
+      toast(existing.complete
+        ? "Você já marcou esta ação. Todas já marcaram — esperando o administrador aprovar. 👥"
+        : "Você já marcou esta ação. Falta marcar: " + memberNames(existing.missing) + ". 👥");
+      return;
+    }
+  }
+  var claim = { id:"c"+Date.now()+Math.floor(Math.random()*9999), daughterId: ui.daughterId,
+    kind: kind, actionId: actionId || null, at: new Date().toISOString(), seen:false, status:"pendente" };
+  state.cheers.push(claim);
   save(); renderDeck();
+  if(a && a.kind === "duo"){
+    var g = duoGroupForClaim(claim);
+    if(g && g.complete){
+      toast("Todas marcaram! 👥 Agora é só esperar o administrador aprovar.");
+    } else if(g){
+      toast("Você marcou! 👥 Falta marcar: " + memberNames(g.missing) + ".");
+    } else {
+      toast("Avisinho enviado! 💌 O administrador vai ver e confirmar.");
+    }
+    return;
+  }
   toast("Avisinho enviado! 💌 O administrador vai ver e confirmar.");
+}
+/* Aprovar/recusar um grupo "entre irmãos": a aprovação chama applyAward
+   UMA vez só e resolve todas as marcações do grupo juntas; a recusa
+   também fecha o grupo inteiro, sem ponto e sem punição. Grupo
+   incompleto NUNCA aprova — nem se o botão for chamado à força. */
+function resolveDuoGroup(group, approved){
+  if(!group || !group.action) return false;
+  if(approved && !group.complete){
+    toast("Entre irmãos: só libera quando todas marcarem. 👥");
+    return false;
+  }
+  if(approved) applyAward(group.claims[0].daughterId, group.action, "");
+  group.claims.forEach(function(c){
+    c.status = approved ? "aprovado" : "recusado";
+    c.seen = true;
+  });
+  save(); renderMomHome();
+  toast(approved
+    ? "Ponto dado para todas! ⭐"
+    : "Avisinhos recusados — sem ponto e sem punição. 🌷");
+  return true;
+}
+function duoGroupByRepresentative(id){
+  var groups = pendingDuoGroups();
+  for(var i=0; i<groups.length; i++){
+    if(groups[i].key === id) return groups[i];
+    for(var j=0; j<groups[i].claims.length; j++){
+      if(groups[i].claims[j].id === id) return groups[i];
+    }
+  }
+  return null;
 }
 var pendingClaimKind = null;
 function openClaimPicker(kind){
@@ -1603,7 +1768,7 @@ function renderPinGate(){
   }
 }
 function momTabsHTML(){
-  var unseen = state.cheers.filter(function(c){ return (c.status || "pendente") === "pendente"; }).length;
+  var unseen = adminPendingEntryCount();
   var tabs = [["pontos","⭐ Dar pontos"],["avisinhos","🔔 Avisinhos" + (unseen ? " (" + unseen + ")" : "")],
     ["familia","👨‍👩‍👧 Família"],["acoes","🌱 Ações e regras"],["premios","🎁 Prêmios"],["cartas","💌 Cartas"],["ajustes","⚙️ Ajustes"]];
   return '<div class="mom-tabs">' + tabs.map(function(t){
@@ -1613,7 +1778,7 @@ function momTabsHTML(){
 function renderMomHome(){
   var v = $("#momView");
   var head = '<div class="mom-inner"><div style="display:flex; justify-content:space-between; align-items:center; gap:.6rem; flex-wrap:wrap">' +
-    '<h2>🔒 Modo Administrador <span class="badge gold">Versão v14</span></h2><button class="btn small" id="momExit">← Voltar ao jardim</button></div>' + momTabsHTML();
+    '<h2>🔒 Modo Administrador <span class="badge gold">Versão v15</span></h2><button class="btn small" id="momExit">← Voltar ao jardim</button></div>' + momTabsHTML();
   var body = "";
   if(momTab === "pontos") body = momPontosHTML();
   else if(momTab === "avisinhos") body = momAvisinhosHTML();
@@ -1656,17 +1821,51 @@ function claimWhen(c){
   catch(e){ return fmtDate(c.at); }
 }
 function momAvisinhosHTML(){
-  var pend = state.cheers.filter(function(c){ return (c.status || "pendente") === "pendente"; }).slice().reverse();
+  var pendRaw = state.cheers.filter(function(c){ return (c.status || "pendente") === "pendente"; });
   var done = state.cheers.filter(function(c){ return (c.status || "pendente") !== "pendente"; }).slice().reverse();
-  var html = '<p class="dim small">Aqui chegam os avisinhos de todos os celulares da família (pela nuvem ☁️). <strong>Aprovar</strong> dá o ponto naquela ação para aquela pessoa — a figurinha floresce no aparelho dela na próxima atualização. <strong>Recusar</strong> só marca como visto: sem ponto e sem punição.</p>';
+  var html = '<p class="dim small">Aqui chegam os avisinhos de todos os celulares da família (pela nuvem ☁️). <strong>Aprovar</strong> dá o ponto naquela ação — a figurinha floresce no aparelho de quem ganhou na próxima atualização. <strong>Recusar</strong> só marca como visto: sem ponto e sem punição. Nas ações <strong>entre irmãos</strong>, as marcações da mesma ação viram <strong>um avisinho só</strong>: ele só libera quando <strong>todas marcarem</strong>.</p>';
   /* "Avisinhos esperando" recolhível, como o "Meus avisinhos": nasce
      fechado, só o título — com um selo bem visível de quantos esperam.
      O estado aberto vive em ui.openCards, então a atualização da nuvem
-     (que redesenha esta vista) não fecha o que a administradora abriu. */
-  var momBadge = pend.length ? '<span class="badge gold">⏳ ' + pend.length + ' esperando</span>' : '';
+     (que redesenha esta vista) não fecha o que a administradora abriu.
+     A contagem é por ENTRADA: um grupo "entre irmãos" conta 1, mesmo
+     com duas ou mais marcações dentro dele. */
+  var groups = pendingDuoGroups(), grouped = groupedPendingClaimIds(groups);
+  var entries = [];
+  groups.forEach(function(g){ entries.push({ duo:true, group:g, at:g.latestAt }); });
+  pendRaw.forEach(function(c){
+    if(!grouped[c.id]) entries.push({ duo:false, claim:c, at:claimTimeMs(c) });
+  });
+  entries.sort(function(x, y){ return y.at - x.at; });
+  var momBadge = entries.length ? '<span class="badge gold">⏳ ' + entries.length + ' esperando</span>' : '';
   var pendBody = '';
-  if(!pend.length) pendBody = '<div class="dim">Nenhum avisinho esperando. Quando alguém tocar em “Fiz sozinha!”, “Consegui!” ou “Quero ajudar!”, o avisinho aparece aqui.</div>';
-  pend.forEach(function(c){
+  if(!entries.length) pendBody = '<div class="dim">Nenhum avisinho esperando. Quando alguém tocar em “Fiz sozinha!”, “Consegui!” ou “Quero ajudar!”, o avisinho aparece aqui.</div>';
+  entries.forEach(function(entry){
+    if(entry.duo){
+      var g = entry.group, a = g.action;
+      var markedSeen = {}, markedList = [];
+      g.claims.forEach(function(c){
+        if(markedSeen[c.daughterId]) return;
+        markedSeen[c.daughterId] = true;
+        var md = memberByIdSafe(c.daughterId);
+        markedList.push(esc(md ? md.nickname : "") + ' <span class="dim small">(' + claimWhen(c) + ')</span>');
+      });
+      pendBody += '<div class="card"><strong>👥 Entre irmãos</strong>' +
+        (a ? '<div class="small dim">' + esc(a.title) + '</div>' : '') +
+        '<div class="small" style="margin-top:.35rem"><strong>Já marcou:</strong> ' + markedList.join(', ') + '</div>' +
+        (g.complete
+          ? '<div class="small" style="margin-top:.25rem"><strong>Todas marcaram</strong> — o ponto entra uma vez só, para todas.</div>'
+          : '<div class="small" style="margin-top:.25rem"><strong>Falta marcar:</strong> ' + esc(memberNames(g.missing)) + '</div>' +
+            '<div class="small dim">Só libera quando todas marcarem.</div>') +
+        '<div style="display:flex; gap:.5rem; margin-top:.5rem; flex-wrap:wrap">' +
+        (g.complete
+          ? '<button class="btn primary small" data-duo-approve="' + g.key + '">⭐ Aprovar e dar o ponto para todas</button>'
+          : '') +
+        '<button class="btn small" data-duo-reject="' + g.key + '">Recusar</button>' +
+        '</div></div>';
+      return;
+    }
+    var c = entry.claim;
     var d = daughter(c.daughterId), a = c.actionId ? actionById(c.actionId) : null;
     pendBody += '<div class="card"><strong>' + esc(d.nickname) + '</strong>: ' + esc(CHEERS[c.kind] || c.kind) +
       (a ? '<div class="small dim">' + esc(a.title) + '</div>' : '<div class="small dim">Um avisinho sem ação específica (oferta de ajuda 💌).</div>') +
@@ -1682,7 +1881,9 @@ function momAvisinhosHTML(){
   if(done.length){
     html += collapsibleCard("momresolvidos", "Já resolvidos", done.slice(0, 20).map(function(c){
       var d = daughter(c.daughterId), a = c.actionId ? actionById(c.actionId) : null;
-      var badge = c.status === "aprovado" ? '<span class="badge gold">⭐ aprovado — ponto dado</span>' : '<span class="badge">visto pelo administrador</span>';
+      var badge = c.status === "aprovado"
+        ? '<span class="badge gold">⭐ aprovado — ' + ((a && a.kind === "duo") ? 'ponto dado para todas' : 'ponto dado') + '</span>'
+        : '<span class="badge">visto pelo administrador</span>';
       return '<div class="card" style="opacity:.7"><strong>' + esc(d.nickname) + '</strong>: ' + esc(CHEERS[c.kind] || c.kind) +
         (a ? '<div class="small dim">' + esc(a.title) + '</div>' : '') +
         '<div class="small dim">' + claimWhen(c) + '</div><div style="margin-top:.35rem">' + badge + '</div></div>';
@@ -1828,14 +2029,37 @@ function bindMomEvents(){
     var c = state.cheers.find(function(x){ return x.id===b.getAttribute("data-claim-approve"); });
     if(!c) return;
     var a = actionById(c.actionId);
+    /* Ação "entre irmãos" nunca aprova por uma marcação solta: só pelo
+       grupo completo (a trava vale também se chamarem o botão à força). */
+    if(a && a.kind === "duo"){
+      var g = duoGroupForClaim(c);
+      if(!g || !g.complete){ toast("Entre irmãos: só libera quando todas marcarem. 👥"); return; }
+      resolveDuoGroup(g, true);
+      return;
+    }
     if(a){ applyAward(c.daughterId, a, ""); toast("Ponto dado para " + daughter(c.daughterId).nickname + "! ⭐"); }
     c.status = "aprovado"; c.seen = true; save(); renderMomHome();
   });});
   v.querySelectorAll("[data-claim-reject]").forEach(function(b){ b.addEventListener("click", function(){
     var c = state.cheers.find(function(x){ return x.id===b.getAttribute("data-claim-reject"); });
     if(!c) return;
+    var a = actionById(c.actionId);
+    if(a && a.kind === "duo"){
+      var g = duoGroupForClaim(c);
+      if(g){ resolveDuoGroup(g, false); return; }
+    }
     c.status = "recusado"; c.seen = true; save(); renderMomHome();
     toast("Avisinho recusado — sem ponto e sem punição. 🌷");
+  });});
+  v.querySelectorAll("[data-duo-approve]").forEach(function(b){ b.addEventListener("click", function(){
+    var g = duoGroupByRepresentative(b.getAttribute("data-duo-approve"));
+    if(!g){ toast("Este avisinho já foi resolvido. 🌷"); return; }
+    resolveDuoGroup(g, true);
+  });});
+  v.querySelectorAll("[data-duo-reject]").forEach(function(b){ b.addEventListener("click", function(){
+    var g = duoGroupByRepresentative(b.getAttribute("data-duo-reject"));
+    if(!g){ toast("Este avisinho já foi resolvido. 🌷"); return; }
+    resolveDuoGroup(g, false);
   });});
   var rs = $("#rulesSave"); if(rs) rs.addEventListener("click", function(){
     var p = parseInt($("#rulePoint").value,10), h = parseInt($("#ruleHelp").value,10);
