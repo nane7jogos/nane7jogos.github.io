@@ -41,7 +41,7 @@
 
   <section id="trava">
     <h2>Seu código</h2>
-    <p>Digite o seu código pessoal para abrir o painel. Ele fica guardado neste celular — você só digita de novo se trocar de aparelho ou sair do painel.</p>
+    <p>Digite o seu código pessoal para abrir o painel. Por segurança, o painel <strong>não guarda o seu código</strong>: ele é pedido <strong>toda vez</strong> que você entra. Fechou o painel, ou ele ficou parado por alguns minutos, o código é pedido de novo. É a garantia de que só você escreve recados.</p>
     <input id="codigo" type="password" inputmode="text" autocomplete="off" placeholder="XXXX-XXXX-XXXX" style="text-align:center; letter-spacing:.1em;">
     <p class="erro" id="erroTrava"></p>
     <button id="abrir" style="width:100%">Abrir o painel</button>
@@ -109,8 +109,8 @@
     </section>
 
     <section>
-      <button id="sair" class="claro" style="width:100%">Sair do painel neste celular</button>
-      <p class="rot">Sair apaga o código guardado neste celular. O painel continua existindo — é só abrir o endereço e digitar o código de novo.</p>
+      <button id="sair" class="claro" style="width:100%">Travar o painel agora</button>
+      <p class="rot">Travar volta pra tela do código na hora. O painel também trava sozinho se ficar parado por alguns minutos — e o código nunca fica guardado no aparelho.</p>
     </section>
   </div>
 </main>
@@ -124,7 +124,10 @@ var CFG = {
   chaveApi: Q.get('chaveApi') || 'AIzaSyBPOlx9c4simRytWWj3J_nE4I5cPQ37kyM',
   copia: Q.get('copia') || '96ec39e52b643552d1c9fef9a8834c1e4d97761bcf285623ac113340c393bef5'
 };
-var sessao = null; // {uid, token, renovacao, ate}
+var sessao = null; // {uid, token, renovacao, ate} — SÓ na memória da página
+var codigoMemoria = ''; // o código dela, SÓ na memória: nunca em localStorage/cookie
+var ultimaAtividade = Date.now();
+var INATIVIDADE_MS = 3 * 60 * 1000; // parado por 3 minutos -> trava e pede o código de novo
 function $(id) { return document.getElementById(id); }
 function normalizar(s) { return (s || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); }
 async function sha256hex(texto) {
@@ -158,7 +161,7 @@ async function entrar() {
              ate: Date.now() + (+n.corpo.expiresIn || 3600) * 1000 };
   guardarSessao(); return sessao.token;
 }
-function guardarSessao() { try { localStorage.setItem('painelSessao', JSON.stringify(sessao)); } catch (e) {} }
+function guardarSessao() { /* de propósito: nada é guardado no aparelho */ }
 function base() { return CFG.banco + '/anatriz_copias/' + CFG.copia; }
 // Garante que a identidade deste aparelho está cadastrada como administradora.
 // O cadastro compara, no servidor, o resumo (hash) do código pessoal dela com
@@ -167,10 +170,8 @@ async function garantirAdmin() {
   var token = await entrar();
   var meu = await pedir('GET', CFG.banco + '/administradores/' + sessao.uid + '.json?auth=' + token);
   if (meu.codigo === 200 && meu.corpo) return;
-  var guardado = null;
-  try { guardado = localStorage.getItem('painelCodigo'); } catch (e) {}
-  if (!guardado) throw new Error('Falta digitar o seu código.');
-  var prova = await sha256hex('anatriz-painel-v1:' + normalizar(guardado));
+  if (!codigoMemoria) throw new Error('Falta digitar o seu código.');
+  var prova = await sha256hex('anatriz-painel-v1:' + normalizar(codigoMemoria));
   var reg = await pedir('PUT', CFG.banco + '/administradores/' + sessao.uid + '.json?auth=' + token, { prova: prova });
   if (reg.codigo !== 200) throw new Error('Este código não conferiu. Confira as letras e tente de novo.');
 }
@@ -193,9 +194,18 @@ async function escrever(metodo, caminho, corpo) {
 async function destravar(codigoDigitado) {
   var codigo = normalizar(codigoDigitado);
   if (codigo.length < 8) throw new Error('O código está incompleto.');
-  try { localStorage.setItem('painelCodigo', codigoDigitado); } catch (e) {}
+  codigoMemoria = codigoDigitado; // só na memória desta página aberta
   await garantirAdmin();
+  ultimaAtividade = Date.now();
   return true;
+}
+function travar() {
+  // Esquece tudo: código e sessão saem da memória e a tela do código volta.
+  sessao = null; codigoMemoria = '';
+  var c = $('codigo'); if (c) c.value = '';
+  var nt = $('novoTexto'); if (nt) nt.value = '';
+  $('conteudo').classList.add('escondido');
+  $('trava').classList.remove('escondido');
 }
 function quando(em) {
   if (!em) return '';
@@ -276,17 +286,21 @@ $('encerrar').addEventListener('click', function () {
   if (!confirm('Encerrar a conversa? A pétala some do livro e todas as mensagens são apagadas.')) return;
   acao(function () { return escrever('DELETE', '/recado.json'); }, 'okConversa', 'Conversa encerrada.');
 });
-$('sair').addEventListener('click', function () {
-  try { localStorage.removeItem('painelCodigo'); localStorage.removeItem('painelSessao'); } catch (e) {}
-  location.reload();
+$('sair').addEventListener('click', function () { travar(); });
+// Trava por inatividade: qualquer toque/tecla renova o prazo; passou de
+// INATIVIDADE_MS sem mexer (ou com a aba escondida), o painel trava.
+['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+  document.addEventListener(ev, function () { ultimaAtividade = Date.now(); }, { passive: true });
 });
+document.addEventListener('visibilitychange', function () {
+  if (!document.hidden && codigoMemoria && Date.now() - ultimaAtividade > INATIVIDADE_MS) travar();
+});
+setInterval(function () {
+  if (codigoMemoria && Date.now() - ultimaAtividade > INATIVIDADE_MS) travar();
+}, 15000);
 (function () {
-  try {
-    var s = localStorage.getItem('painelSessao');
-    if (s) sessao = JSON.parse(s);
-    var c = localStorage.getItem('painelCodigo');
-    if (c) { $('codigo').value = c; $('abrir').click(); }
-  } catch (e) {}
+  // Nada de sessão salva: toda abertura do painel começa na tela do código.
+  try { localStorage.removeItem('painelCodigo'); localStorage.removeItem('painelSessao'); } catch (e) {}
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 })();
 </script>
