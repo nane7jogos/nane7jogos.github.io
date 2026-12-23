@@ -169,11 +169,16 @@ function base() { return CFG.banco + '/anatriz_copias/' + CFG.copia; }
 async function garantirAdmin() {
   var token = await entrar();
   var meu = await pedir('GET', CFG.banco + '/administradores/' + sessao.uid + '.json?auth=' + token);
-  if (meu.codigo === 200 && meu.corpo) return;
+  if (meu.codigo === 200 && meu.corpo && meu.corpo.prova) return;
   if (!codigoMemoria) throw new Error('Falta digitar o seu código.');
   var prova = await sha256hex('anatriz-painel-v1:' + normalizar(codigoMemoria));
   var reg = await pedir('PUT', CFG.banco + '/administradores/' + sessao.uid + '.json?auth=' + token, { prova: prova });
   if (reg.codigo !== 200) throw new Error('Este código não conferiu. Confira as letras e tente de novo.');
+  // Confirma no servidor: a tela principal só abre depois de RELER o cadastro
+  // e ver a prova gravada. Sem essa confirmação, o painel fica na tela do código.
+  var conf = await pedir('GET', CFG.banco + '/administradores/' + sessao.uid + '.json?auth=' + token);
+  if (conf.codigo !== 200 || !conf.corpo || conf.corpo.prova !== prova)
+    throw new Error('O cadastro não foi confirmado pelo servidor. Confira a internet e tente de novo.');
 }
 async function lerRegistro() {
   var token = await entrar();
@@ -195,7 +200,8 @@ async function destravar(codigoDigitado) {
   var codigo = normalizar(codigoDigitado);
   if (codigo.length < 8) throw new Error('O código está incompleto.');
   codigoMemoria = codigoDigitado; // só na memória desta página aberta
-  await garantirAdmin();
+  try { await garantirAdmin(); }
+  catch (e) { codigoMemoria = ''; throw e; } // cadastro recusado: esquece o código e fica na tela do código
   ultimaAtividade = Date.now();
   return true;
 }
