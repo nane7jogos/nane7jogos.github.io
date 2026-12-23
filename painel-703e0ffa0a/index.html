@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel da cópia — Anatriz</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#8c2b2b">
+<link rel="icon" href="/icon-192.png">
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:#f4ede1; color:#2b2320; font-family:Georgia, serif; }
+  main { max-width:560px; margin:0 auto; padding:18px 16px 40px; }
+  h1 { font-size:24px; text-align:center; color:#3a2f28; margin:8px 0 2px; }
+  .sub { text-align:center; color:#8c2b2b; font-size:14px; margin-bottom:18px; }
+  section { background:#fffdf8; border:1px solid #eadfce; border-radius:10px; padding:14px 16px; margin-bottom:14px; }
+  h2 { font-size:18px; margin:0 0 8px; color:#8c2b2b; }
+  p { font-size:16px; line-height:1.4; margin:6px 0; }
+  .rot { font-size:13px; color:#9a8a7a; }
+  button { background:#8c2b2b; color:#fff; border:0; border-radius:8px; padding:12px 16px; font-size:16.5px; font-family:Georgia,serif; cursor:pointer; }
+  button.claro { background:#efe7d8; color:#5a4632; border:1px solid #d8c9b4; }
+  button.perigo { background:#a11111; }
+  button:disabled { opacity:.55; }
+  input[type=text], input[type=password], select, textarea { width:100%; font-size:16.5px; padding:11px; border:1px solid #d8c9b4; border-radius:8px; font-family:Georgia,serif; background:#fff; color:#2b2320; }
+  .linha { display:flex; gap:8px; } .linha > * { flex:1; }
+  .msg { max-width:86%; padding:8px 11px; border-radius:12px; margin:7px 0; font-size:16px; line-height:1.35; white-space:pre-wrap; word-wrap:break-word; }
+  .dela { background:#f7e3e6; margin-right:auto; border-bottom-left-radius:3px; }
+  .minha { background:#efe7d8; margin-left:auto; border-bottom-right-radius:3px; }
+  .quem { font-size:11.5px; color:#9a8a7a; margin-bottom:2px; }
+  .aviso { background:#fdf3d8; border:1px solid #e5d194; border-radius:8px; padding:10px 12px; font-size:15px; }
+  .erro { color:#a11111; min-height:20px; font-size:15px; }
+  .ok { color:#2e6b2e; font-size:15px; min-height:20px; }
+  #lista { max-height:46vh; overflow-y:auto; }
+  .escondido { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Painel da cópia</h1>
+  <div class="sub">Anatriz — cópia online de controle máximo</div>
+
+  <section id="trava">
+    <h2>Seu código</h2>
+    <p>Digite o seu código pessoal para abrir o painel. Ele fica guardado neste celular — você só digita de novo se trocar de aparelho ou sair do painel.</p>
+    <input id="codigo" type="password" inputmode="text" autocomplete="off" placeholder="XXXX-XXXX-XXXX" style="text-align:center; letter-spacing:.1em;">
+    <p class="erro" id="erroTrava"></p>
+    <button id="abrir" style="width:100%">Abrir o painel</button>
+  </section>
+
+  <div id="conteudo" class="escondido">
+    <section>
+      <h2>A cópia</h2>
+      <p id="status">Carregando...</p>
+      <p class="rot" id="detalhes"></p>
+      <div class="linha">
+        <button id="bloquear" class="perigo">Bloquear a cópia</button>
+        <button id="reativar" class="claro">Reativar a cópia</button>
+      </div>
+      <p class="ok" id="okCopia"></p>
+    </section>
+
+    <section>
+      <h2>A pétala</h2>
+      <p>A pétala com o recado aparece na página de abertura do capítulo que você escolher. Sem capítulo escolhido, não aparece pétala nenhuma.</p>
+      <label class="rot" for="ancora">Capítulo da pétala</label>
+      <select id="ancora">
+      <option value="">Nenhum — sem pétala</option>
+      <option value="capitulo-1">Capítulo 1 — Madrugada</option>
+      <option value="capitulo-2">Capítulo 2 — Algo sem nome</option>
+      <option value="capitulo-3">Capítulo 3 — Meio salário mínimo</option>
+      <option value="capitulo-4">Capítulo 4 — Aceito</option>
+      <option value="capitulo-5">Capítulo 5 — Casa dividida</option>
+      <option value="capitulo-6">Capítulo 6 — A mãe que encontrou Deus</option>
+      <option value="capitulo-7">Capítulo 7 — A menina do louvor</option>
+      <option value="capitulo-8">Capítulo 8 — A noite mais escura</option>
+      <option value="capitulo-9">Capítulo 9 — A porta trancada</option>
+      <option value="capitulo-10">Capítulo 10 — Vinte anos num piscar</option>
+      <option value="capitulo-11">Capítulo 11 — Uma nova no grupo</option>
+      <option value="capitulo-12">Capítulo 12 — Mensagens de madrugada</option>
+      <option value="capitulo-13">Capítulo 13 — O nome do que sentem</option>
+      <option value="capitulo-14">Capítulo 14 — “Estou te vendo”</option>
+      <option value="capitulo-15">Capítulo 15 — O encontro</option>
+      <option value="capitulo-16">Capítulo 16 — O gravador</option>
+      <option value="capitulo-17">Capítulo 17 — Quase o fim</option>
+      <option value="capitulo-18">Capítulo 18 — Unanimidade</option>
+      <option value="capitulo-19">Capítulo 19 — Um ano de silêncio</option>
+      <option value="capitulo-20">Capítulo 20 — Um sonho gostoso</option>
+      </select>
+      <p></p>
+      <button id="mover" style="width:100%">Guardar o capítulo da pétala</button>
+      <p class="ok" id="okPetala"></p>
+    </section>
+
+    <section>
+      <h2>A conversa da pétala</h2>
+      <div id="lista"><p class="rot">Carregando...</p></div>
+      <p></p>
+      <textarea id="novoTexto" rows="3" placeholder="Escreva um recado pra ela..."></textarea>
+      <p></p>
+      <button id="enviar" style="width:100%">Enviar o recado</button>
+      <p class="ok" id="okConversa"></p>
+      <div class="linha">
+        <button id="atualizar" class="claro">Atualizar a conversa</button>
+        <button id="apagarMensagens" class="claro">Apagar as mensagens</button>
+      </div>
+      <p></p>
+      <button id="encerrar" class="perigo" style="width:100%">Encerrar a conversa (some a pétala e apaga tudo)</button>
+    </section>
+
+    <section>
+      <button id="sair" class="claro" style="width:100%">Sair do painel neste celular</button>
+      <p class="rot">Sair apaga o código guardado neste celular. O painel continua existindo — é só abrir o endereço e digitar o código de novo.</p>
+    </section>
+  </div>
+</main>
+<script>
+"use strict";
+var Q = new URLSearchParams(location.search);
+var CFG = {
+  banco: Q.get('banco') || 'https://leitura-privada-default-rtdb.firebaseio.com',
+  autenticacao: Q.get('autenticacao') || 'https://identitytoolkit.googleapis.com/v1/accounts:signUp',
+  renovacao: Q.get('renovacao') || 'https://securetoken.googleapis.com/v1/token',
+  chaveApi: Q.get('chaveApi') || 'AIzaSyBPOlx9c4simRytWWj3J_nE4I5cPQ37kyM',
+  copia: Q.get('copia') || '96ec39e52b643552d1c9fef9a8834c1e4d97761bcf285623ac113340c393bef5'
+};
+var sessao = null; // {uid, token, renovacao, ate}
+function $(id) { return document.getElementById(id); }
+function normalizar(s) { return (s || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); }
+async function sha256hex(texto) {
+  var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto));
+  return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+}
+async function pedir(metodo, url, corpo, tipo) {
+  var op = { method: metodo, headers: { 'Content-Type': tipo || 'application/json' } };
+  if (corpo !== undefined) op.body = typeof corpo === 'string' ? corpo : JSON.stringify(corpo);
+  var r = await fetch(url, op);
+  var t = await r.text();
+  var j = null; try { j = JSON.parse(t); } catch (e) {}
+  return { codigo: r.status, corpo: j, texto: t };
+}
+async function entrar() {
+  if (sessao && Date.now() < sessao.ate - 60000) return sessao.token;
+  if (sessao && sessao.renovacao) {
+    var r = await pedir('POST', CFG.renovacao + '?key=' + CFG.chaveApi,
+      'grant_type=refresh_token&refresh_token=' + encodeURIComponent(sessao.renovacao),
+      'application/x-www-form-urlencoded');
+    if (r.codigo === 200 && r.corpo) {
+      sessao.uid = r.corpo.user_id; sessao.token = r.corpo.id_token;
+      sessao.renovacao = r.corpo.refresh_token || sessao.renovacao;
+      sessao.ate = Date.now() + (+r.corpo.expires_in || 3600) * 1000;
+      guardarSessao(); return sessao.token;
+    }
+  }
+  var n = await pedir('POST', CFG.autenticacao + '?key=' + CFG.chaveApi, { returnSecureToken: true });
+  if (n.codigo !== 200 || !n.corpo) throw new Error('autenticação ' + n.codigo);
+  sessao = { uid: n.corpo.localId, token: n.corpo.idToken, renovacao: n.corpo.refreshToken,
+             ate: Date.now() + (+n.corpo.expiresIn || 3600) * 1000 };
+  guardarSessao(); return sessao.token;
+}
+function guardarSessao() { try { localStorage.setItem('painelSessao', JSON.stringify(sessao)); } catch (e) {} }
+function base() { return CFG.banco + '/anatriz_copias/' + CFG.copia; }
+// Garante que a identidade deste aparelho está cadastrada como administradora.
+// O cadastro compara, no servidor, o resumo (hash) do código pessoal dela com
+// o resumo guardado em config_painel — o código em si nunca sai do aparelho.
+async function garantirAdmin() {
+  var token = await entrar();
+  var meu = await pedir('GET', CFG.banco + '/administradores/' + sessao.uid + '.json?auth=' + token);
+  if (meu.codigo === 200 && meu.corpo) return;
+  var guardado = null;
+  try { guardado = localStorage.getItem('painelCodigo'); } catch (e) {}
+  if (!guardado) throw new Error('Falta digitar o seu código.');
+  var prova = await sha256hex('anatriz-painel-v1:' + normalizar(guardado));
+  var reg = await pedir('PUT', CFG.banco + '/administradores/' + sessao.uid + '.json?auth=' + token, { prova: prova });
+  if (reg.codigo !== 200) throw new Error('Este código não conferiu. Confira as letras e tente de novo.');
+}
+async function lerRegistro() {
+  var token = await entrar();
+  var r = await pedir('GET', base() + '.json?auth=' + token);
+  if (r.codigo === 401 || r.codigo === 403) { await garantirAdmin(); token = await entrar();
+    r = await pedir('GET', base() + '.json?auth=' + token); }
+  if (r.codigo !== 200) throw new Error('leitura respondeu ' + r.codigo);
+  return r.corpo || {};
+}
+async function escrever(metodo, caminho, corpo) {
+  var token = await entrar();
+  var r = await pedir(metodo, base() + caminho + '?auth=' + token, corpo);
+  if (r.codigo === 401 || r.codigo === 403) { await garantirAdmin(); token = await entrar();
+    r = await pedir(metodo, base() + caminho + '?auth=' + token, corpo); }
+  if (r.codigo !== 200) throw new Error('escrita respondeu ' + r.codigo);
+  return r.corpo;
+}
+async function destravar(codigoDigitado) {
+  var codigo = normalizar(codigoDigitado);
+  if (codigo.length < 8) throw new Error('O código está incompleto.');
+  try { localStorage.setItem('painelCodigo', codigoDigitado); } catch (e) {}
+  await garantirAdmin();
+  return true;
+}
+function quando(em) {
+  if (!em) return '';
+  var d = new Date(em);
+  return d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}
+var registro = {};
+async function mostrar() {
+  registro = await lerRegistro();
+  var st = $('status'), det = $('detalhes');
+  if (registro.cortado) st.textContent = 'A cópia está BLOQUEADA agora.';
+  else if (registro.ativacao) st.textContent = 'A cópia está liberada e já foi ativada.';
+  else st.textContent = 'A cópia está liberada, esperando a primeira ativação.';
+  var partes = [];
+  if (registro.ativacao && registro.ativacao.em) partes.push('Ativada em ' + quando(registro.ativacao.em) + '.');
+  if (registro.aberturas) partes.push('Aberturas registradas: ' + Object.keys(registro.aberturas).length + '.');
+  det.textContent = partes.join(' ');
+  $('bloquear').disabled = !!registro.cortado;
+  $('reativar').disabled = !registro.cortado;
+  var anc = (registro.recado && registro.recado.ancora) || '';
+  $('ancora').value = anc;
+  var lista = $('lista'); lista.innerHTML = '';
+  var ms = [];
+  if (registro.recado && registro.recado.mensagens)
+    ms = Object.keys(registro.recado.mensagens).map(function (k) { return registro.recado.mensagens[k]; })
+      .sort(function (a, b) { return (a.em || 0) - (b.em || 0); });
+  if (!ms.length) lista.innerHTML = '<p class="rot">Ainda não há mensagens. Escreva o primeiro recado aqui embaixo — ele aparece pra ela quando tocar na pétala.</p>';
+  ms.forEach(function (x) {
+    var d = document.createElement('div');
+    d.className = 'msg ' + (x.de === 'marilane' ? 'minha' : 'dela');
+    var q = document.createElement('div'); q.className = 'quem';
+    q.textContent = (x.de === 'marilane' ? 'Você' : 'Ela') + (x.em ? ' · ' + quando(x.em) : '');
+    var t = document.createElement('div'); t.textContent = x.texto || '';
+    d.appendChild(q); d.appendChild(t); lista.appendChild(d);
+  });
+  lista.scrollTop = lista.scrollHeight;
+}
+async function acao(fn, okEl, okMsg) {
+  try { await fn(); if (okEl) { $(okEl).textContent = okMsg || 'Pronto.'; } await mostrar(); }
+  catch (e) { if (okEl) { $(okEl).textContent = ''; } alert('Não consegui agora: ' + e.message + ' Confira a internet e tente de novo.'); }
+}
+$('abrir').addEventListener('click', async function () {
+  $('erroTrava').textContent = '';
+  try {
+    await destravar($('codigo').value);
+    $('trava').classList.add('escondido');
+    $('conteudo').classList.remove('escondido');
+    await mostrar();
+  } catch (e) { $('erroTrava').textContent = e.message; }
+});
+$('bloquear').addEventListener('click', function () {
+  if (!confirm('Bloquear a cópia? Ela não abre mais até você reativar.')) return;
+  acao(function () { return escrever('PUT', '/cortado.json', true); }, 'okCopia', 'Cópia bloqueada.');
+});
+$('reativar').addEventListener('click', function () {
+  acao(function () { return escrever('DELETE', '/cortado.json'); }, 'okCopia', 'Cópia reativada.');
+});
+$('mover').addEventListener('click', function () {
+  var v = $('ancora').value;
+  acao(function () {
+    return v ? escrever('PUT', '/recado/ancora.json', v) : escrever('DELETE', '/recado/ancora.json');
+  }, 'okPetala', v ? 'Pétala guardada nesse capítulo.' : 'Pétala retirada.');
+});
+$('enviar').addEventListener('click', function () {
+  var t = $('novoTexto').value.trim();
+  if (!t) return;
+  acao(async function () {
+    await escrever('POST', '/recado/mensagens.json', { de: 'marilane', texto: t, em: { '.sv': 'timestamp' } });
+    $('novoTexto').value = '';
+  }, 'okConversa', 'Recado enviado.');
+});
+$('atualizar').addEventListener('click', function () { acao(async function () {}, 'okConversa', 'Conversa atualizada.'); });
+$('apagarMensagens').addEventListener('click', function () {
+  if (!confirm('Apagar todas as mensagens da conversa? A pétala continua no mesmo capítulo.')) return;
+  acao(function () { return escrever('DELETE', '/recado/mensagens.json'); }, 'okConversa', 'Mensagens apagadas.');
+});
+$('encerrar').addEventListener('click', function () {
+  if (!confirm('Encerrar a conversa? A pétala some do livro e todas as mensagens são apagadas.')) return;
+  acao(function () { return escrever('DELETE', '/recado.json'); }, 'okConversa', 'Conversa encerrada.');
+});
+$('sair').addEventListener('click', function () {
+  try { localStorage.removeItem('painelCodigo'); localStorage.removeItem('painelSessao'); } catch (e) {}
+  location.reload();
+});
+(function () {
+  try {
+    var s = localStorage.getItem('painelSessao');
+    if (s) sessao = JSON.parse(s);
+    var c = localStorage.getItem('painelCodigo');
+    if (c) { $('codigo').value = c; $('abrir').click(); }
+  } catch (e) {}
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>
