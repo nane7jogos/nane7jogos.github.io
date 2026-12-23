@@ -61,10 +61,11 @@
 
     <section>
       <h2>A pétala</h2>
-      <p>A pétala com o recado aparece na página de abertura do capítulo que você escolher. Sem capítulo escolhido, não aparece pétala nenhuma.</p>
-      <label class="rot" for="ancora">Capítulo da pétala</label>
+      <p>A pétala com o recado aparece pertinho do trecho que você escolher: no trecho do nascimento da bebê, ou na página de abertura de um capítulo. Sem nada escolhido, não aparece pétala nenhuma.</p>
+      <label class="rot" for="ancora">Onde a pétala aparece</label>
       <select id="ancora">
       <option value="">Nenhum — sem pétala</option>
+      <option value="fala-e-menina">Trecho escolhido: o nascimento da bebê — “É menina”, disse a enfermeira</option>
       <option value="capitulo-1">Capítulo 1 — Madrugada</option>
       <option value="capitulo-2">Capítulo 2 — Algo sem nome</option>
       <option value="capitulo-3">Capítulo 3 — Meio salário mínimo</option>
@@ -87,7 +88,7 @@
       <option value="capitulo-20">Capítulo 20 — Um sonho gostoso</option>
       </select>
       <p></p>
-      <button id="mover" style="width:100%">Guardar o capítulo da pétala</button>
+      <button id="mover" style="width:100%">Guardar onde a pétala aparece</button>
       <p class="ok" id="okPetala"></p>
     </section>
 
@@ -256,7 +257,7 @@ $('mover').addEventListener('click', function () {
   var v = $('ancora').value;
   acao(function () {
     return v ? escrever('PUT', '/recado/ancora.json', v) : escrever('DELETE', '/recado/ancora.json');
-  }, 'okPetala', v ? 'Pétala guardada nesse capítulo.' : 'Pétala retirada.');
+  }, 'okPetala', v ? 'Pétala guardada nesse lugar.' : 'Pétala retirada.');
 });
 $('enviar').addEventListener('click', function () {
   var t = $('novoTexto').value.trim();
