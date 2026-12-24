@@ -256,6 +256,30 @@ function quandoSP(em) {
   return d.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + ' às ' +
          d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
 }
+// Estado do aviso de leitura — os 5 casos da correção F1 (revisão cruzada
+// da Ordem 020). Função pura e testável: recebe o nó recado/leitura (ou
+// null) e o objeto de mensagens do registro (ou null) e devolve o texto.
+// O marcador F2 (leitura com ate vazio, gravado pelo app da versão nova a
+// cada abertura) é o que separa "ligado, nada visto" de "ainda não ligado".
+function estadoLeitura(leitura, mensagens) {
+  var dela = [];
+  if (mensagens) Object.keys(mensagens).forEach(function (k) {
+    if (mensagens[k] && mensagens[k].de === 'marilane') dela.push(k);
+  });
+  dela.sort(function (a, b) {
+    var ea = (mensagens[a] && mensagens[a].em) || 0;
+    var eb = (mensagens[b] && mensagens[b].em) || 0;
+    if (ea !== eb) return ea - eb;
+    return a < b ? -1 : (a > b ? 1 : 0);
+  });
+  if (!leitura) return 'Aviso de leitura ainda não ligado nesta cópia';
+  if (!dela.length) return 'Aviso de leitura ligado nesta cópia';
+  var ate = (leitura.ate == null ? '' : '' + leitura.ate);
+  if (ate === dela[dela.length - 1])
+    return 'Ela viu o recado em ' + quandoSP(leitura.em);
+  if (ate === '') return 'Ela ainda não viu o recado';
+  return 'Ela ainda não viu o recado novo (viu o anterior em ' + quandoSP(leitura.em) + ')';
+}
 var registro = {};
 async function mostrar() {
   registro = await lerRegistro();
@@ -272,9 +296,8 @@ async function mostrar() {
   var anc = (registro.recado && registro.recado.ancora) || '';
   $('ancora').value = anc;
   var lei = (registro.recado && registro.recado.leitura) || null;
-  $('leitura').textContent = (lei && lei.em)
-    ? 'Ela viu o recado em ' + quandoSP(lei.em) + '.'
-    : 'Ela ainda não viu o recado.';
+  var msgsObj = (registro.recado && registro.recado.mensagens) || null;
+  $('leitura').textContent = estadoLeitura(lei, msgsObj);
   var lista = $('lista'); lista.innerHTML = '';
   var ms = [];
   if (registro.recado && registro.recado.mensagens)
@@ -327,8 +350,11 @@ $('enviar').addEventListener('click', function () {
 });
 $('atualizar').addEventListener('click', function () { acao(async function () {}, 'okConversa', 'Conversa atualizada.'); });
 $('apagarMensagens').addEventListener('click', function () {
-  if (!confirm('Apagar todas as mensagens da conversa? A pétala continua no mesmo capítulo.')) return;
-  acao(function () { return escrever('DELETE', '/recado/mensagens.json'); }, 'okConversa', 'Mensagens apagadas.');
+  if (!confirm('Apagar todas as mensagens da conversa? O aviso de leitura também é apagado junto. A pétala continua no mesmo capítulo.')) return;
+  acao(async function () {
+    await escrever('DELETE', '/recado/mensagens.json');
+    await escrever('DELETE', '/recado/leitura.json');
+  }, 'okConversa', 'Mensagens apagadas.');
 });
 $('encerrar').addEventListener('click', function () {
   if (!confirm('Encerrar a conversa? A pétala some do livro e todas as mensagens são apagadas.')) return;
