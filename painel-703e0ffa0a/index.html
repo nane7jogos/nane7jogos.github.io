@@ -95,6 +95,7 @@
     <section>
       <h2>A conversa da pétala</h2>
       <div id="lista"><p class="rot">Carregando...</p></div>
+      <p class="rot" id="leitura"></p>
       <p></p>
       <textarea id="novoTexto" rows="3" placeholder="Escreva um recado pra ela..."></textarea>
       <p></p>
@@ -218,6 +219,13 @@ function quando(em) {
   var d = new Date(em);
   return d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 }
+function quandoSP(em) {
+  // Data e hora do aviso de leitura, sempre no fuso da Marilane.
+  if (!em) return '';
+  var d = new Date(em);
+  return d.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + ' às ' +
+         d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
+}
 var registro = {};
 async function mostrar() {
   registro = await lerRegistro();
@@ -233,6 +241,10 @@ async function mostrar() {
   $('reativar').disabled = !registro.cortado;
   var anc = (registro.recado && registro.recado.ancora) || '';
   $('ancora').value = anc;
+  var lei = (registro.recado && registro.recado.leitura) || null;
+  $('leitura').textContent = (lei && lei.em)
+    ? 'Ela viu o recado em ' + quandoSP(lei.em) + '.'
+    : 'Ela ainda não viu o recado.';
   var lista = $('lista'); lista.innerHTML = '';
   var ms = [];
   if (registro.recado && registro.recado.mensagens)
