@@ -8,28 +8,44 @@
 <meta name="theme-color" content="#8c2b2b">
 <link rel="icon" href="/icon-192.png">
 <style>
+  :root {
+    --fundo:#f4ede1; --cartao:#fffdf8; --borda:#eadfce; --texto:#2b2320; --titulo:#3a2f28;
+    --marca:#8c2b2b; --botao:#8c2b2b; --perigo:#a11111; --suave:#9a8a7a;
+    --campo:#ffffff; --borda-campo:#d8c9b4; --claro-fundo:#efe7d8; --claro-texto:#5a4632;
+    --dela:#f7e3e6; --minha:#efe7d8; --aviso-fundo:#fdf3d8; --aviso-borda:#e5d194;
+    --erro:#a11111; --ok:#2e6b2e;
+  }
+  html[data-tema="escuro"] {
+    --fundo:#17120e; --cartao:#251c15; --borda:#473829; --texto:#f3e9dc; --titulo:#f8f0e2;
+    --marca:#eda3a3; --botao:#a52f2f; --perigo:#c22424; --suave:#c2b09a;
+    --campo:#1d1611; --borda-campo:#5f4a36; --claro-fundo:#372a1f; --claro-texto:#eedfc9;
+    --dela:#4d2c33; --minha:#3b2f23; --aviso-fundo:#4a3d1e; --aviso-borda:#8a743a;
+    --erro:#ff9d9d; --ok:#a5dba5;
+  }
   * { box-sizing: border-box; }
-  body { margin:0; background:#f4ede1; color:#2b2320; font-family:Georgia, serif; }
+  body { margin:0; background:var(--fundo); color:var(--texto); font-family:Georgia, serif; }
   main { max-width:560px; margin:0 auto; padding:18px 16px 40px; }
-  h1 { font-size:24px; text-align:center; color:#3a2f28; margin:8px 0 2px; }
-  .sub { text-align:center; color:#8c2b2b; font-size:14px; margin-bottom:18px; }
-  section { background:#fffdf8; border:1px solid #eadfce; border-radius:10px; padding:14px 16px; margin-bottom:14px; }
-  h2 { font-size:18px; margin:0 0 8px; color:#8c2b2b; }
+  h1 { font-size:24px; text-align:center; color:var(--titulo); margin:8px 0 2px; }
+  .sub { text-align:center; color:var(--marca); font-size:14px; margin-bottom:10px; }
+  .tema { text-align:center; margin-bottom:14px; }
+  button.temaBtn { background:var(--claro-fundo); color:var(--claro-texto); border:1px solid var(--borda-campo); font-size:14.5px; padding:9px 16px; }
+  section { background:var(--cartao); border:1px solid var(--borda); border-radius:10px; padding:14px 16px; margin-bottom:14px; }
+  h2 { font-size:18px; margin:0 0 8px; color:var(--marca); }
   p { font-size:16px; line-height:1.4; margin:6px 0; }
-  .rot { font-size:13px; color:#9a8a7a; }
-  button { background:#8c2b2b; color:#fff; border:0; border-radius:8px; padding:12px 16px; font-size:16.5px; font-family:Georgia,serif; cursor:pointer; }
-  button.claro { background:#efe7d8; color:#5a4632; border:1px solid #d8c9b4; }
-  button.perigo { background:#a11111; }
+  .rot { font-size:13px; color:var(--suave); }
+  button { background:var(--botao); color:#fff; border:0; border-radius:8px; padding:12px 16px; font-size:16.5px; font-family:Georgia,serif; cursor:pointer; }
+  button.claro { background:var(--claro-fundo); color:var(--claro-texto); border:1px solid var(--borda-campo); }
+  button.perigo { background:var(--perigo); }
   button:disabled { opacity:.55; }
-  input[type=text], input[type=password], select, textarea { width:100%; font-size:16.5px; padding:11px; border:1px solid #d8c9b4; border-radius:8px; font-family:Georgia,serif; background:#fff; color:#2b2320; }
+  input[type=text], input[type=password], select, textarea { width:100%; font-size:16.5px; padding:11px; border:1px solid var(--borda-campo); border-radius:8px; font-family:Georgia,serif; background:var(--campo); color:var(--texto); }
   .linha { display:flex; gap:8px; } .linha > * { flex:1; }
   .msg { max-width:86%; padding:8px 11px; border-radius:12px; margin:7px 0; font-size:16px; line-height:1.35; white-space:pre-wrap; word-wrap:break-word; }
-  .dela { background:#f7e3e6; margin-right:auto; border-bottom-left-radius:3px; }
-  .minha { background:#efe7d8; margin-left:auto; border-bottom-right-radius:3px; }
-  .quem { font-size:11.5px; color:#9a8a7a; margin-bottom:2px; }
-  .aviso { background:#fdf3d8; border:1px solid #e5d194; border-radius:8px; padding:10px 12px; font-size:15px; }
-  .erro { color:#a11111; min-height:20px; font-size:15px; }
-  .ok { color:#2e6b2e; font-size:15px; min-height:20px; }
+  .dela { background:var(--dela); margin-right:auto; border-bottom-left-radius:3px; }
+  .minha { background:var(--minha); margin-left:auto; border-bottom-right-radius:3px; }
+  .quem { font-size:11.5px; color:var(--suave); margin-bottom:2px; }
+  .aviso { background:var(--aviso-fundo); border:1px solid var(--aviso-borda); border-radius:8px; padding:10px 12px; font-size:15px; }
+  .erro { color:var(--erro); min-height:20px; font-size:15px; }
+  .ok { color:var(--ok); font-size:15px; min-height:20px; }
   #lista { max-height:46vh; overflow-y:auto; }
   .escondido { display:none; }
 </style>
@@ -38,6 +54,7 @@
 <main>
   <h1>Painel da cópia</h1>
   <div class="sub">Anatriz — cópia online de controle máximo</div>
+  <div class="tema"><button id="temaBtn" class="temaBtn" type="button">🌙 Tema escuro</button></div>
 
   <section id="trava">
     <h2>Seu código</h2>
@@ -130,6 +147,19 @@ var codigoMemoria = ''; // o código dela, SÓ na memória: nunca em localStorag
 var ultimaAtividade = Date.now();
 var INATIVIDADE_MS = 3 * 60 * 1000; // parado por 3 minutos -> trava e pede o código de novo
 function $(id) { return document.getElementById(id); }
+// Tema da tela: SÓ na memória desta página aberta — nada gravado no aparelho
+// (sem localStorage/cookie), igual ao código e à sessão. Ao abrir, segue a
+// preferência do sistema do celular (prefers-color-scheme).
+var temaAtual = 'claro';
+function aplicarTema(t) {
+  temaAtual = t;
+  if (t === 'escuro') document.documentElement.setAttribute('data-tema', 'escuro');
+  else document.documentElement.removeAttribute('data-tema');
+  var b = $('temaBtn');
+  if (b) b.textContent = (t === 'escuro') ? '☀️ Tema claro' : '🌙 Tema escuro';
+  var mc = document.querySelector('meta[name="theme-color"]');
+  if (mc) mc.setAttribute('content', (t === 'escuro') ? '#17120e' : '#8c2b2b');
+}
 function normalizar(s) { return (s || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); }
 async function sha256hex(texto) {
   var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto));
@@ -305,6 +335,9 @@ $('encerrar').addEventListener('click', function () {
   acao(function () { return escrever('DELETE', '/recado.json'); }, 'okConversa', 'Conversa encerrada.');
 });
 $('sair').addEventListener('click', function () { travar(); });
+$('temaBtn').addEventListener('click', function () {
+  aplicarTema(temaAtual === 'escuro' ? 'claro' : 'escuro');
+});
 // Trava por inatividade: qualquer toque/tecla renova o prazo; passou de
 // INATIVIDADE_MS sem mexer (ou com a aba escondida), o painel trava.
 ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
@@ -317,6 +350,8 @@ setInterval(function () {
   if (codigoMemoria && Date.now() - ultimaAtividade > INATIVIDADE_MS) travar();
 }, 15000);
 (function () {
+  // Tema inicial: o que o celular dela prefere (escuro/claro do sistema).
+  aplicarTema((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'escuro' : 'claro');
   // Nada de sessão salva: toda abertura do painel começa na tela do código.
   try { localStorage.removeItem('painelCodigo'); localStorage.removeItem('painelSessao'); } catch (e) {}
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
