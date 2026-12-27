@@ -1,7 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#14161c"/>
-  <path d="M56 256 C 130 150, 382 150, 456 256 C 382 362, 130 362, 56 256 Z" fill="none" stroke="#f0f0f3" stroke-width="26" stroke-linejoin="round"/>
-  <circle cx="256" cy="256" r="86" fill="#6c4bd8"/>
-  <circle cx="256" cy="256" r="40" fill="#14161c"/>
-  <circle cx="286" cy="226" r="14" fill="#f0f0f3"/>
+  <!-- Icone SVG secundario derivado da arte aprovada (fundo preto + claquete vermelha).
+       O icone principal do app e o PNG gerado da arte aprovada. -->
+  <rect width="512" height="512" fill="#000000"/>
+  <circle cx="70" cy="70" r="9" fill="#e0231c"/>
+  <circle cx="256" cy="46" r="9" fill="#e0231c"/>
+  <circle cx="442" cy="70" r="9" fill="#e0231c"/>
+  <circle cx="52" cy="256" r="9" fill="#e0231c"/>
+  <circle cx="460" cy="256" r="9" fill="#e0231c"/>
+  <circle cx="82" cy="436" r="9" fill="#e0231c"/>
+  <circle cx="430" cy="436" r="9" fill="#e0231c"/>
+  <g transform="rotate(-7 256 190)">
+    <rect x="126" y="158" width="260" height="42" rx="7" fill="#e0231c"/>
+    <polygon points="150,158 182,158 164,200 132,200" fill="#ffffff"/>
+    <polygon points="216,158 248,158 230,200 198,200" fill="#ffffff"/>
+    <polygon points="282,158 314,158 296,200 264,200" fill="#ffffff"/>
+    <polygon points="348,158 380,158 362,200 330,200" fill="#ffffff"/>
+  </g>
+  <rect x="126" y="206" width="260" height="140" rx="12" fill="#e0231c"/>
+  <polygon points="132,206 164,206 146,240 126,240 126,218" fill="#ffffff"/>
+  <polygon points="198,206 230,206 212,240 180,240" fill="#ffffff"/>
+  <polygon points="264,206 296,206 278,240 246,240" fill="#ffffff"/>
+  <polygon points="330,206 362,206 344,240 312,240" fill="#ffffff"/>
+  <text x="256" y="316" font-family="Arial, Helvetica, sans-serif" font-size="72" font-weight="bold" fill="#ffffff" text-anchor="middle">IA</text>
+  <text x="256" y="398" font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="bold" fill="#ffffff" text-anchor="middle">Studio</text>
 </svg>

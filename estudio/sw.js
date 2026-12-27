@@ -1,12 +1,18 @@
-/* Estúdio — service worker
+/* Estúdio — service worker (v2)
    REGRA (lição do FASES): este cache usa o prefixo "estudio-" e a ativação
    só apaga caches "estudio-" antigos. NUNCA apaga caches de outros apps. */
-var CACHE = "estudio-v1";
+var CACHE = "estudio-v2";
 var CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
+var ICONES = ["./icon-192.png", "./icon-512.png", "./icon-180.png", "./icon-maskable-512.png"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(
-    caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); })
+    caches.open(CACHE).then(function (c) {
+      return c.addAll(CORE).then(function () {
+        // icones entram um a um: se algum ainda nao subiu, o resto nao quebra
+        return Promise.all(ICONES.map(function (u) { return c.add(u).catch(function () {}); }));
+      });
+    }).then(function () { return self.skipWaiting(); })
   );
 });
 
