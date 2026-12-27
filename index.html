@@ -98,7 +98,9 @@
     <li>🔎 <b>Pesquisador</b> — busca e confere fontes.</li>
     <li>🧪 <b>Testador</b> — testa de ponta a ponta.</li>
     <li>✔️ <b>Conferente</b> — versículo, nomes e regras, palavra por palavra.</li>
-  </ul></div>
+  </ul>
+  <p style="font-size:13px; color:var(--mut); margin:8px 0 2px">🔄 <b>Rodízio:</b> quem termina, pega a próxima parte — o trabalho não para. (A Marilane dirige e decide, fora do rodízio.)</p>
+  </div>
   <button class="btnRegras" id="btnRegras">📏 Regras do Estúdio ▾</button>
   <div id="regrasBox"><ul id="listaRegras"></ul></div>
 </header>
@@ -171,6 +173,7 @@
       var turnos = listaDe(m.turnos).sort(function(a,b){ return (a.quando||0)-(b.quando||0); });
       var h = '<section class="missao">';
       h += '<button class="mHead" data-abrir="'+esc(m._id)+'"><span class="tit">'+esc(m.titulo)+'</span><span class="pill st-'+st+'">'+ROT_STATUS[st]+'</span><span class="chev">'+(aberta?"▴":"▾")+'</span></button>';
+      if (m.vezDe && ROT_ATOR[m.vezDe]) h += '<div style="padding:0 12px 8px; font-size:12px; color:var(--mut)">🔄 Vez de: <span class="selo ator-'+m.vezDe+'">'+ROT_ATOR[m.vezDe]+'</span></div>';
       h += '<div class="mBody'+(aberta?" aberto":"")+'">';
       if (m.objetivo) h += '<p class="obj">'+esc(m.objetivo)+'</p>';
       h += turnos.map(function(t){
