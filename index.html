@@ -59,11 +59,9 @@
   .ator-PESQUISADOR{background:#dbeafe; color:#1d4ed8}
   .ator-TESTADOR{background:#fde8e8; color:#9b1c1c}
   .ator-CONFERENTE{background:#e0e7ff; color:#3730a3}
-  .ator-CONSTRUTOR{background:#fef3c7; color:#92400e}
   html[data-tema="escuro"] .ator-PESQUISADOR{background:#1e3a5f; color:#93c5fd}
   html[data-tema="escuro"] .ator-TESTADOR{background:#4a1515; color:#fca5a5}
   html[data-tema="escuro"] .ator-CONFERENTE{background:#262b4d; color:#a5b4fc}
-  html[data-tema="escuro"] .ator-CONSTRUTOR{background:#4a3208; color:#fcd34d}
   html[data-tema="escuro"] .ator-MUSE{background:#2e2456; color:#c4b5fd}
   html[data-tema="escuro"] .ator-GEMINI{background:#0d3a32; color:#6ee7cf}
   html[data-tema="escuro"] .ator-CRITICO{background:#4a2f08; color:#ffcf99}
@@ -93,13 +91,13 @@
   </div>
   <button class="btnRegras" id="btnEquipe">👥 Equipe ▾</button>
   <div id="equipeBox"><ul>
-    <li>🤖 <b>Muse</b> — seu braço direito: coordena e executa.</li>
+    <li>👩 <b>Marilane</b> — diretora: decide.</li>
+    <li>🤖 <b>Muse</b> — braço direito: coordena e executa.</li>
     <li>👁️ <b>Gemini</b> — revisor de olhos e ouvidos.</li>
-    <li>🕵️ <b>Crítico</b> — procura furos no que o Muse fez.</li>
+    <li>🕵️ <b>Crítico</b> — procura furos.</li>
     <li>🔎 <b>Pesquisador</b> — busca e confere fontes.</li>
-    <li>🧪 <b>Testador</b> — testa de ponta a ponta antes de entregar.</li>
-    <li>✔️ <b>Conferente</b> — confere versículo, nomes e regras, palavra por palavra.</li>
-    <li>🛠️ <b>Construtor</b> — monta arquivos, vídeos e páginas sob ordem do Muse.</li>
+    <li>🧪 <b>Testador</b> — testa de ponta a ponta.</li>
+    <li>✔️ <b>Conferente</b> — versículo, nomes e regras, palavra por palavra.</li>
   </ul></div>
   <button class="btnRegras" id="btnRegras">📏 Regras do Estúdio ▾</button>
   <div id="regrasBox"><ul id="listaRegras"></ul></div>
@@ -155,7 +153,7 @@
   $("btnRegras").addEventListener("click", function(){ $("regrasBox").classList.toggle("aberto"); });
   $("btnEquipe").addEventListener("click", function(){ $("equipeBox").classList.toggle("aberto"); });
 
-  var ROT_ATOR = { "MUSE":"Muse", "GEMINI":"Gemini", "CRITICO":"🕵️ Crítico", "PESQUISADOR":"🔎 Pesquisador", "TESTADOR":"🧪 Testador", "CONFERENTE":"✔️ Conferente", "CONSTRUTOR":"🛠️ Construtor", "CLAUDE":"Claude", "MARILANE":"Marilane" };
+  var ROT_ATOR = { "MUSE":"Muse", "GEMINI":"Gemini", "CRITICO":"🕵️ Crítico", "PESQUISADOR":"🔎 Pesquisador", "TESTADOR":"🧪 Testador", "CONFERENTE":"✔️ Conferente", "CLAUDE":"Claude", "MARILANE":"Marilane" };
 
   function listaDe(obj){ if(!obj) return []; return Object.keys(obj).map(function(k){ var v = obj[k] || {}; v._id = k; return v; }); }
 
