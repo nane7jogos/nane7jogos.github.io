@@ -98,7 +98,7 @@
     <p id="senhaTexto">Sua senha fica só neste aparelho.</p>
     <input type="password" id="senhaCampo" placeholder="Sua senha" autocomplete="off">
     <input type="password" id="senhaCampo2" placeholder="Repita a senha" autocomplete="off" style="display:none">
-    <button id="senhaOlho" style="margin-top:6px; font-size:13px">👁 Mostrar senha</button>
+    <button id="senhaOlho" title="Mostrar ou esconder a senha" aria-label="Mostrar ou esconder a senha" style="margin-top:6px; font-size:20px; line-height:1; padding:6px 12px"></button>
     <button class="grande" id="senhaBotao">Entrar</button>
     <div id="senhaErro"></div>
   </div>
@@ -221,11 +221,15 @@
         }
       });
     });
-    $("senhaOlho").addEventListener("click", function(){
+    var OLHO_ABERTO = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12 C 5 5, 19 5, 22 12 C 19 19, 5 19, 2 12 Z"/><circle cx="12" cy="12" r="3.2"/></svg>';
+    var OLHO_FECHADO = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12 C 5 18, 19 18, 22 12"/><path d="M6 15.5 L 5 19"/><path d="M12 17 L 12 20.5"/><path d="M18 15.5 L 19 19"/></svg>';
+    var olhoBtn = $("senhaOlho");
+    olhoBtn.innerHTML = OLHO_FECHADO; // comeca escondida: olhinho fechado
+    olhoBtn.addEventListener("click", function(){
       var mostrar = campo.type === "password";
       campo.type = mostrar ? "text" : "password";
       campo2.type = mostrar ? "text" : "password";
-      this.textContent = mostrar ? "🙈 Esconder senha" : "👁 Mostrar senha";
+      olhoBtn.innerHTML = mostrar ? OLHO_ABERTO : OLHO_FECHADO; // icone mostra o estado atual
     });
     campo.addEventListener("keydown", function(ev){ if (ev.key === "Enter") botao.click(); });
     campo2.addEventListener("keydown", function(ev){ if (ev.key === "Enter") botao.click(); });
