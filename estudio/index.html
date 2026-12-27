@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Estúdio</title>
+<meta name="theme-color" content="#14161c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root{
+    --bg:#f4f4f6; --card:#ffffff; --txt:#1a1b1e; --mut:#5c6068; --lin:#e2e2e8;
+    --ac:#6c4bd8;
+  }
+  html[data-tema="escuro"]{
+    --bg:#101116; --card:#1a1b22; --txt:#f0f0f3; --mut:#a2a6b0; --lin:#2c2e38;
+    --ac:#9d86ff;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--txt)}
+  header{position:sticky; top:0; z-index:5; background:var(--bg); padding:12px 14px 8px; border-bottom:1px solid var(--lin)}
+  .topo{display:flex; align-items:center; gap:8px}
+  .topo h1{font-size:20px; margin:0; flex:1}
+  button{font:inherit; cursor:pointer; border:1px solid var(--lin); background:var(--card); color:var(--txt); border-radius:10px; padding:8px 10px}
+  button:active{transform:scale(.98)}
+  .btnRegras{width:100%; margin-top:10px; font-weight:600}
+  #regrasBox{display:none; margin-top:8px; background:var(--card); border:1px solid var(--lin); border-radius:12px; padding:10px 12px}
+  #regrasBox.aberto{display:block}
+  #regrasBox ul{margin:6px 0; padding-left:18px}
+  #regrasBox li{margin:6px 0; font-size:14px}
+  #equipeBox{display:none; margin-top:8px; background:var(--card); border:1px solid var(--lin); border-radius:12px; padding:10px 12px}
+  #equipeBox.aberto{display:block}
+  #equipeBox ul{margin:6px 0; padding-left:18px}
+  #equipeBox li{margin:6px 0; font-size:14px}
+  main{padding:12px 14px 20px; max-width:640px; margin:0 auto}
+  .missao{background:var(--card); border:1px solid var(--lin); border-radius:14px; margin-bottom:10px; overflow:hidden}
+  .mHead{width:100%; display:flex; align-items:center; gap:8px; text-align:left; border:0; background:none; padding:12px}
+  .mHead .tit{flex:1; font-weight:700; font-size:16px}
+  .chev{color:var(--mut); font-size:14px}
+  .pill{font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; white-space:nowrap}
+  .st-trabalhando{background:#d9f5e3; color:#146c2e}
+  .st-esperando-ela{background:#fdf0c9; color:#7a5b00}
+  .st-pronto{background:#dbeafe; color:#1d4ed8}
+  .st-pausada{background:#e5e7eb; color:#374151}
+  html[data-tema="escuro"] .st-trabalhando{background:#173d26; color:#7be2a0}
+  html[data-tema="escuro"] .st-esperando-ela{background:#4a3a08; color:#ffd964}
+  html[data-tema="escuro"] .st-pronto{background:#1e3a5f; color:#93c5fd}
+  html[data-tema="escuro"] .st-pausada{background:#2c2e38; color:#c9ccd4}
+  .mBody{display:none; padding:0 12px 12px}
+  .mBody.aberto{display:block}
+  .obj{font-size:13px; color:var(--mut); margin:2px 0 10px}
+  .turno{display:flex; gap:8px; margin:8px 0; align-items:flex-start}
+  .selo{font-size:10px; font-weight:800; padding:3px 7px; border-radius:6px; white-space:nowrap; margin-top:1px}
+  .ator-MUSE{background:#e4defc; color:#4c2fb3}
+  .ator-GEMINI{background:#d2f2ea; color:#0b6e5d}
+  .ator-CRITICO{background:#ffe3c2; color:#8a4d00}
+  .ator-CLAUDE{background:#e8e4f5; color:#5b4a8a}
+  .ator-MARILANE{background:#d9f5e3; color:#146c2e}
+  .ator-PESQUISADOR{background:#dbeafe; color:#1d4ed8}
+  .ator-TESTADOR{background:#fde8e8; color:#9b1c1c}
+  .ator-CONFERENTE{background:#e0e7ff; color:#3730a3}
+  html[data-tema="escuro"] .ator-PESQUISADOR{background:#1e3a5f; color:#93c5fd}
+  html[data-tema="escuro"] .ator-TESTADOR{background:#4a1515; color:#fca5a5}
+  html[data-tema="escuro"] .ator-CONFERENTE{background:#262b4d; color:#a5b4fc}
+  html[data-tema="escuro"] .ator-MUSE{background:#2e2456; color:#c4b5fd}
+  html[data-tema="escuro"] .ator-GEMINI{background:#0d3a32; color:#6ee7cf}
+  html[data-tema="escuro"] .ator-CRITICO{background:#4a2f08; color:#ffcf99}
+  html[data-tema="escuro"] .ator-CLAUDE{background:#2c2745; color:#c9bffa}
+  html[data-tema="escuro"] .ator-MARILANE{background:#173d26; color:#7be2a0}
+  .turno .tx{font-size:14px; line-height:1.4; flex:1}
+  .turno .dt{font-size:11px; color:var(--mut)}
+  .acoes{display:flex; flex-wrap:wrap; gap:6px; margin-top:12px}
+  .acoes button{flex:1; min-width:70px; font-size:13px; font-weight:600}
+  .caixa{display:none; margin-top:10px}
+  .caixa.aberta{display:block}
+  .caixa textarea{width:100%; min-height:64px; font:inherit; font-size:14px; padding:8px; border-radius:10px; border:1px solid var(--lin); background:var(--bg); color:var(--txt); resize:vertical}
+  .caixa .row{display:flex; gap:6px; margin-top:6px}
+  .caixa .row button{flex:1}
+  .enviar{background:var(--ac); color:#fff; border-color:var(--ac); font-weight:700}
+  .ok{font-size:13px; color:#146c2e; margin-top:6px; display:none}
+  #avisoOff{display:none; background:#fdf0c9; color:#7a5b00; border-radius:10px; padding:8px 10px; font-size:13px; margin-bottom:10px}
+  footer{max-width:640px; margin:0 auto; padding:0 14px 24px; font-size:12px; color:var(--mut); line-height:1.5}
+  .vazio{font-size:14px; color:var(--mut); text-align:center; padding:24px 0}
+  #telaSenha{position:fixed; inset:0; z-index:50; background:var(--bg); display:flex; align-items:center; justify-content:center; padding:20px}
+  #telaSenha .cartao{background:var(--card); border:1px solid var(--lin); border-radius:16px; padding:22px 18px; max-width:340px; width:100%; text-align:center}
+  #telaSenha h2{margin:4px 0 6px; font-size:20px}
+  #telaSenha p{font-size:13px; color:var(--mut); margin:6px 0 14px}
+  #telaSenha input{width:100%; font:inherit; font-size:16px; padding:10px; margin:5px 0; border-radius:10px; border:1px solid var(--lin); background:var(--bg); color:var(--txt)}
+  #telaSenha .grande{width:100%; margin-top:10px; padding:12px; font-weight:700; background:var(--ac); color:#fff; border-color:var(--ac)}
+  #senhaErro{font-size:13px; color:#c0392b; min-height:18px; margin-top:8px}
+</style>
+</head>
+<body>
+<div id="telaSenha">
+  <div class="cartao">
+    <div style="font-size:38px">🔒</div>
+    <h2 id="senhaTitulo">Estúdio</h2>
+    <p id="senhaTexto">Sua senha fica só neste aparelho.</p>
+    <input type="password" id="senhaCampo" placeholder="Sua senha" autocomplete="off">
+    <input type="password" id="senhaCampo2" placeholder="Repita a senha" autocomplete="off" style="display:none">
+    <button id="senhaOlho" style="margin-top:6px; font-size:13px">👁 Mostrar senha</button>
+    <button class="grande" id="senhaBotao">Entrar</button>
+    <div id="senhaErro"></div>
+  </div>
+</div>
+<header>
+  <div class="topo">
+    <h1>🎬 Estúdio</h1>
+    <button id="btnTema" title="Tema claro/escuro">🌙</button>
+  </div>
+  <button class="btnRegras" id="btnEquipe">👥 Equipe ▾</button>
+  <div id="equipeBox"><ul>
+    <li>👩 <b>Marilane</b> — diretora: decide.</li>
+    <li>🤖 <b>Muse</b> — braço direito: coordena e executa.</li>
+    <li>👁️ <b>Gemini</b> — revisor de olhos e ouvidos.</li>
+    <li>🕵️ <b>Crítico</b> — procura furos.</li>
+    <li>🔎 <b>Pesquisador</b> — busca e confere fontes.</li>
+    <li>🧪 <b>Testador</b> — testa de ponta a ponta.</li>
+    <li>✔️ <b>Conferente</b> — versículo, nomes e regras, palavra por palavra.</li>
+  </ul>
+  <p style="font-size:13px; color:var(--mut); margin:8px 0 2px">🔄 <b>Rodízio:</b> quem termina, pega a próxima parte — o trabalho não para. (A Marilane dirige e decide, fora do rodízio.)</p>
+  </div>
+  <button class="btnRegras" id="btnRegras">📏 Regras do Estúdio ▾</button>
+  <div id="regrasBox"><ul id="listaRegras"></ul></div>
+</header>
+
+<main>
+  <div id="avisoOff">Sem ligação agora — mostrando a última cópia guardada.</div>
+  <div id="missoes"><p class="vazio">Carregando as missões…</p></div>
+</main>
+
+<footer>
+  Espelho do trabalho na sala: aqui você vê o Muse, o Gemini e os agentes, missão por missão.<br>
+  ⚠️ O <b>Parar</b> vale a partir do momento em que o Muse lê aqui — ele confere este painel a cada turno de trabalho.
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+(function(){
+  "use strict";
+  var PREFIX = "estudio-";
+  var CACHE_KEY = PREFIX + "cache-v1";
+  var firebaseConfig = {
+    apiKey: "AIzaSyA7Bsg0VDu7X23b7vcRP5J0oiACgN2c91s",
+    authDomain: "jardim-da-vida.firebaseapp.com",
+    databaseURL: "https://jardim-da-vida-default-rtdb.firebaseio.com",
+    projectId: "jardim-da-vida",
+    storageBucket: "jardim-da-vida.firebasestorage.app",
+    messagingSenderId: "500129820280",
+    appId: "1:500129820280:web:8af52d96c93ef28474478d"
+  };
+  var dados = null;
+  var db = null;
+  var abertas = {};   // missoes abertas (acordeao)
+  var caixaAberta = {}; // "missaoId:tipo"
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function salvarCache(){ try { if (dados) localStorage.setItem(CACHE_KEY, JSON.stringify(dados)); } catch(e){} }
+  function lerCache(){ try { var c = localStorage.getItem(CACHE_KEY); return c ? JSON.parse(c) : null; } catch(e){ return null; } }
+  function fmtData(ms){ if(!ms) return ""; var d = new Date(ms); function p(n){ return (n<10?"0":"")+n; } return p(d.getDate())+"/"+p(d.getMonth()+1)+" "+p(d.getHours())+":"+p(d.getMinutes()); }
+
+  // ===== Senha de acesso (só neste aparelho; hash com sal, 2000 rodadas — padrão FASES) =====
+  var K_HASH = PREFIX+"senha-hash", K_SAL = PREFIX+"senha-sal", K_ERROS = PREFIX+"senha-erros", K_TRAVA = PREFIX+"senha-trava";
+  function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function lsSet(k,v){ try { localStorage.setItem(k, v); } catch(e){} }
+  function gerarSal(){ var a = new Uint8Array(16); crypto.getRandomValues(a); return Array.prototype.map.call(a, function(b){ return ("0"+b.toString(16)).slice(-2); }).join(""); }
+  function hashSenha(senha, sal){
+    var enc = new TextEncoder();
+    var dados = Promise.resolve(enc.encode(sal+":"+senha));
+    var i;
+    for (i = 0; i < 2000; i++){ (function(p){ dados = p.then(function(buf){ return crypto.subtle.digest("SHA-256", buf); }); })(dados); }
+    return dados.then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ("0"+b.toString(16)).slice(-2); }).join("");
+    });
+  }
+  (function senha(){
+    var tela = $("telaSenha"), campo = $("senhaCampo"), campo2 = $("senhaCampo2"), botao = $("senhaBotao"), erro = $("senhaErro"), titulo = $("senhaTitulo");
+    var criando = !lsGet(K_HASH);
+    function travaAtiva(){ var t = parseInt(lsGet(K_TRAVA) || "0", 10); return t > Date.now() ? t : 0; }
+    function mostrarTrava(){ var t = travaAtiva(); if (t){ var min = Math.ceil((t - Date.now())/60000); erro.textContent = "Muitas tentativas. Travado por " + min + " min. Tente de novo depois."; botao.disabled = true; campo.disabled = true; return true; } return false; }
+    if (criando){
+      titulo.textContent = "Crie sua senha do Estúdio";
+      campo2.style.display = "block";
+      botao.textContent = "Criar e entrar";
+    } else {
+      titulo.textContent = "Senha do Estúdio";
+      botao.textContent = "Entrar";
+    }
+    mostrarTrava();
+    botao.addEventListener("click", function(){
+      if (mostrarTrava()) return;
+      var s = campo.value || "";
+      if (s.length < 4){ erro.textContent = "A senha precisa de pelo menos 4 caracteres."; return; }
+      if (criando){
+        if (s !== (campo2.value || "")){ erro.textContent = "As duas senhas não são iguais. Digite de novo."; return; }
+        var sal = gerarSal();
+        hashSenha(s, sal).then(function(h){
+          lsSet(K_SAL, sal); lsSet(K_HASH, h); lsSet(K_ERROS, "0");
+          tela.style.display = "none";
+        });
+        return;
+      }
+      hashSenha(s, lsGet(K_SAL)).then(function(h){
+        if (h === lsGet(K_HASH)){
+          lsSet(K_ERROS, "0");
+          tela.style.display = "none";
+        } else {
+          var e = parseInt(lsGet(K_ERROS) || "0", 10) + 1;
+          if (e >= 5){
+            lsSet(K_TRAVA, String(Date.now() + 5*60000)); lsSet(K_ERROS, "0");
+            erro.textContent = "5 erros. Travado por 5 minutos.";
+            mostrarTrava();
+          } else {
+            lsSet(K_ERROS, String(e));
+            erro.textContent = "Senha errada. Tentativa " + e + " de 5.";
+          }
+          campo.value = "";
+        }
+      });
+    });
+    $("senhaOlho").addEventListener("click", function(){
+      var mostrar = campo.type === "password";
+      campo.type = mostrar ? "text" : "password";
+      campo2.type = mostrar ? "text" : "password";
+      this.textContent = mostrar ? "🙈 Esconder senha" : "👁 Mostrar senha";
+    });
+    campo.addEventListener("keydown", function(ev){ if (ev.key === "Enter") botao.click(); });
+    campo2.addEventListener("keydown", function(ev){ if (ev.key === "Enter") botao.click(); });
+  })();
+
+  var ROT_STATUS = { "trabalhando":"🟢 Trabalhando", "esperando-ela":"🟡 Esperando você", "pronto":"✅ Pronto", "pausada":"⏸ Pausada" };
+  var ROT_TIPO = { "parar":"⏸ Parar", "continuar":"▶ Continuar", "opiniao":"💬 Opinião", "mudanca":"✏️ Mudança", "regra":"📏 Regra" };
+
+  // Tema
+  function aplicarTema(t){ document.documentElement.setAttribute("data-tema", t); $("btnTema").textContent = (t === "escuro") ? "☀️" : "🌙"; try{ localStorage.setItem(PREFIX+"tema", t); }catch(e){} }
+  var temaSalvo = null; try{ temaSalvo = localStorage.getItem(PREFIX+"tema"); }catch(e){}
+  aplicarTema(temaSalvo || ((window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "escuro" : "claro"));
+  $("btnTema").addEventListener("click", function(){ aplicarTema(document.documentElement.getAttribute("data-tema") === "escuro" ? "claro" : "escuro"); });
+
+  $("btnRegras").addEventListener("click", function(){ $("regrasBox").classList.toggle("aberto"); });
+  $("btnEquipe").addEventListener("click", function(){ $("equipeBox").classList.toggle("aberto"); });
+
+  var ROT_ATOR = { "MUSE":"Muse", "GEMINI":"Gemini", "CRITICO":"🕵️ Crítico", "PESQUISADOR":"🔎 Pesquisador", "TESTADOR":"🧪 Testador", "CONFERENTE":"✔️ Conferente", "CLAUDE":"Claude", "MARILANE":"Marilane" };
+
+  function listaDe(obj){ if(!obj) return []; return Object.keys(obj).map(function(k){ var v = obj[k] || {}; v._id = k; return v; }); }
+
+  function render(){
+    // Regras
+    var regras = listaDe(dados && dados.regras).sort(function(a,b){ return (a.quando||0)-(b.quando||0); });
+    $("listaRegras").innerHTML = regras.length ? regras.map(function(r){ return "<li>"+esc(r.texto)+"</li>"; }).join("") : "<li>Nenhuma regra ainda. Coloque a primeira no botão 📏 Regra de uma missão.</li>";
+
+    // Missoes
+    var ms = listaDe(dados && dados.missoes).sort(function(a,b){ return (a.ordem||0)-(b.ordem||0); });
+    if (!ms.length){ $("missoes").innerHTML = '<p class="vazio">Nenhuma missão ainda.</p>'; return; }
+    $("missoes").innerHTML = ms.map(function(m){
+      var st = ROT_STATUS[m.status] ? m.status : "trabalhando";
+      var aberta = !!abertas[m._id];
+      var turnos = listaDe(m.turnos).sort(function(a,b){ return (a.quando||0)-(b.quando||0); });
+      var h = '<section class="missao">';
+      h += '<button class="mHead" data-abrir="'+esc(m._id)+'"><span class="tit">'+esc(m.titulo)+'</span><span class="pill st-'+st+'">'+ROT_STATUS[st]+'</span><span class="chev">'+(aberta?"▴":"▾")+'</span></button>';
+      if (m.vezDe && ROT_ATOR[m.vezDe]) h += '<div style="padding:0 12px 8px; font-size:12px; color:var(--mut)">🔄 Vez de: <span class="selo ator-'+m.vezDe+'">'+ROT_ATOR[m.vezDe]+'</span></div>';
+      h += '<div class="mBody'+(aberta?" aberto":"")+'">';
+      if (m.objetivo) h += '<p class="obj">'+esc(m.objetivo)+'</p>';
+      h += turnos.map(function(t){
+        var ator = ROT_ATOR[t.ator] ? t.ator : "MUSE";
+        return '<div class="turno"><span class="selo ator-'+ator+'">'+ROT_ATOR[ator]+'</span><span class="tx">'+esc(t.texto)+'<br><span class="dt">'+fmtData(t.quando)+'</span></span></div>';
+      }).join("");
+      // Acoes
+      h += '<div class="acoes">';
+      if (m.status === "pausada") h += '<button data-acao="continuar" data-m="'+esc(m._id)+'">▶ Continuar</button>';
+      else h += '<button data-acao="parar" data-m="'+esc(m._id)+'">⏸ Parar</button>';
+      h += '<button data-acao="opiniao" data-m="'+esc(m._id)+'">💬 Opinar</button>';
+      h += '<button data-acao="mudanca" data-m="'+esc(m._id)+'">✏️ Mudar</button>';
+      h += '<button data-acao="regra" data-m="'+esc(m._id)+'">📏 Regra</button>';
+      h += '</div>';
+      ["opiniao","mudanca","regra"].forEach(function(tipo){
+        var chave = m._id+":"+tipo;
+        var ab = caixaAberta[chave];
+        h += '<div class="caixa'+(ab?" aberta":"")+'" id="cx-'+esc(chave)+'"><textarea id="ta-'+esc(chave)+'" placeholder="'+(tipo==="opiniao"?"Sua opinião sobre esta missão…":tipo==="mudanca"?"O que você quer mudar nesta missão…":"A regra, do seu jeito…")+'"></textarea><div class="row"><button data-enviar="'+esc(tipo)+'" data-m="'+esc(m._id)+'">Enviar</button><button data-fechar="'+esc(chave)+'">Cancelar</button></div><div class="ok" id="ok-'+esc(chave)+'">✅ Guardado! O Muse lê na próxima conferência do painel.</div></div>';
+      });
+      h += '</div></section>';
+      return h;
+    }).join("");
+
+    // Liga os botoes
+    Array.prototype.forEach.call(document.querySelectorAll("[data-abrir]"), function(b){
+      b.addEventListener("click", function(){ var id = b.getAttribute("data-abrir"); abertas[id] = !abertas[id]; render(); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-acao]"), function(b){
+      b.addEventListener("click", function(){
+        var tipo = b.getAttribute("data-acao"), id = b.getAttribute("data-m");
+        if (tipo === "parar" || tipo === "continuar"){ enviarParticipacao(id, tipo, tipo === "parar" ? "Parei esta missão pelo Estúdio." : "Continuei esta missão pelo Estúdio.", tipo === "parar" ? "pausada" : "trabalhando"); return; }
+        var chave = id+":"+tipo; caixaAberta[chave] = !caixaAberta[chave]; render();
+        var ta = $("ta-"+chave); if (ta) ta.focus();
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-enviar]"), function(b){
+      b.addEventListener("click", function(){
+        var tipo = b.getAttribute("data-enviar"), id = b.getAttribute("data-m"), chave = id+":"+tipo;
+        var ta = $("ta-"+chave); var texto = ta ? ta.value.trim() : "";
+        if (!texto){ if (ta) ta.focus(); return; }
+        enviarParticipacao(id, tipo, texto, null, chave);
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-fechar]"), function(b){
+      b.addEventListener("click", function(){ caixaAberta[b.getAttribute("data-fechar")] = false; render(); });
+    });
+  }
+
+  function enviarParticipacao(missaoId, tipo, texto, novoStatus, chave){
+    if (!db){ alert("Sem ligação agora. Tente de novo quando a internet voltar."); return; }
+    var agora = Date.now();
+    var p = { missaoId: missaoId, tipo: tipo, texto: texto, quando: agora, lida: false };
+    db.ref("estudio/participacao").push(p).then(function(){
+      if (tipo === "regra") db.ref("estudio/regras").push({ texto: texto, quando: agora });
+      if (novoStatus) db.ref("estudio/missoes/"+missaoId+"/status").set(novoStatus);
+      if (chave){ var ok = $("ok-"+chave); if (ok){ ok.style.display = "block"; } var ta = $("ta-"+chave); if (ta) ta.value = ""; setTimeout(function(){ caixaAberta[chave] = false; render(); }, 1200); }
+    }).catch(function(){ alert("Não consegui guardar agora. Tente de novo."); });
+  }
+
+  var cache = lerCache();
+  if (cache){ dados = cache; render(); }
+
+  try {
+    firebase.initializeApp(firebaseConfig);
+    firebase.auth().signInAnonymously().catch(function(){});
+    firebase.auth().onAuthStateChanged(function(user){
+      if (user){
+        db = firebase.database();
+        db.ref("estudio").on("value", function(snap){
+          dados = snap.val();
+          $("avisoOff").style.display = "none";
+          salvarCache(); render();
+        }, function(){ $("avisoOff").style.display = "block"; });
+      }
+    });
+  } catch(e){ $("avisoOff").style.display = "block"; }
+
+  if ("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(function(){}); }
+})();
+</script>
+</body>
+</html>
