@@ -318,6 +318,21 @@ async function mostrar() {
     d.appendChild(q); d.appendChild(t); lista.appendChild(d);
   });
   lista.scrollTop = lista.scrollHeight;
+  // Ponte com o aplicativo PERGA (Android): ela destravou e viu as
+  // mensagens, então avisa a última mensagem dela já vista pra
+  // bolinha do ícone apagar. No navegador/atalho window.PergaNative
+  // não existe e nada muda.
+  try {
+    if (window.PergaNative && window.PergaNative.mensagensVistas && msgsObj) {
+      var ultimaVista = null;
+      Object.keys(msgsObj).forEach(function (k) {
+        var x = msgsObj[k];
+        if (x && x.de === 'pessoa' && (!ultimaVista || (x.em || 0) > ultimaVista.em))
+          ultimaVista = { chave: k, em: x.em || 0 };
+      });
+      if (ultimaVista) window.PergaNative.mensagensVistas(ultimaVista.chave, ultimaVista.em);
+    }
+  } catch (e) {}
 }
 async function acao(fn, okEl, okMsg) {
   try { await fn(); if (okEl) { $(okEl).textContent = okMsg || 'Pronto.'; } await mostrar(); }
